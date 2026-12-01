@@ -1,0 +1,275 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{--bg:#0A0B0D;--card:#14161A;--card2:#1C1F24;--line:#24282F;--ink:#F4F5F7;--muted:#8A909A;--gold:#F2BE1A;--gold2:#FFE08A;--ok:#34D399}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+  body{font-family:Cairo,Inter,"Noto Color Emoji",sans-serif;color:var(--ink);position:relative}
+  body.fr{font-family:Inter,Cairo,"Noto Color Emoji",sans-serif}
+  .abs{position:absolute}
+  #bg{inset:0;background:radial-gradient(900px 900px at 50% 30%,#1A1C21 0%,#08090B 70%)}
+  #glow{width:1400px;height:1400px;left:-160px;top:200px;border-radius:50%;
+        background:radial-gradient(circle,rgba(242,190,26,.22) 0%,rgba(242,190,26,0) 60%);filter:blur(20px)}
+  .grid{inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:90px 90px;
+        mask-image:radial-gradient(circle at 50% 45%,#000 0%,transparent 70%)}
+  /* intro */
+  #intro{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+  #intro svg{width:300px;height:300px}
+  #brand{font-family:Inter;font-weight:800;font-size:120px;letter-spacing:-2px}
+  #brand span{color:var(--gold)}
+  #tag{font-size:54px;font-weight:700;color:var(--muted)}
+  /* caption */
+  #cap{left:60px;right:60px;top:120px;height:240px;text-align:center}
+  #cap div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:900;line-height:1.15}
+  #cap b{color:var(--gold)}
+  /* phone */
+  #phone{left:170px;top:400px;width:740px;height:1480px;border-radius:110px;background:#000;
+         box-shadow:0 0 0 14px #2A2D33,0 0 0 18px #3A3E45,0 60px 160px rgba(0,0,0,.7),0 0 220px rgba(242,190,26,.18);transform-origin:50% 40%}
+  #screen{position:absolute;inset:22px;border-radius:90px;overflow:hidden;background:var(--bg)}
+  #island{position:absolute;left:50%;top:22px;width:210px;height:58px;margin-left:-105px;background:#000;border-radius:40px;z-index:20}
+  .status{position:absolute;top:30px;left:70px;right:70px;display:flex;justify-content:space-between;font-family:Inter;font-weight:700;font-size:30px;z-index:19;direction:ltr}
+  .scr{position:absolute;inset:0;padding:130px 44px 40px}
+  .appbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
+  .appbar .lg{display:flex;align-items:center;gap:14px;font-family:Inter;font-weight:800;font-size:40px}
+  .appbar .lg svg{width:64px;height:64px;border-radius:16px}
+  .av{width:64px;height:64px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:32px}
+  h3{font-size:50px;font-weight:900;margin-bottom:8px}
+  .sub{font-size:30px;color:var(--muted);margin-bottom:34px}
+  .countries{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .cc{background:var(--card);border:2px solid var(--line);border-radius:34px;padding:24px 26px;display:flex;align-items:center;gap:18px}
+  .cc .fl{font-size:66px;line-height:1}
+  .cc b{display:block;font-size:34px;font-weight:800}
+  .cc small{font-size:26px;color:var(--muted);font-family:Inter;font-weight:600}
+  .cc.sel{border-color:var(--gold);background:#1d1a0e}
+  /* amount */
+  .steps{display:flex;gap:12px;margin-bottom:40px}
+  .st{flex:1}
+  .st i{display:block;height:10px;border-radius:6px;background:var(--line);margin-bottom:12px}
+  .st.on i{background:var(--gold)}
+  .st span{font-size:26px;color:var(--muted);font-weight:700}
+  .st.on span{color:var(--ink)}
+  .field{background:var(--card);border:2px solid var(--line);border-radius:36px;padding:28px 34px;margin-bottom:20px}
+  .field label{font-size:28px;color:var(--muted);font-weight:700}
+  .field .v{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;direction:ltr}
+  .field .num{font-family:Inter;font-weight:800;font-size:84px;letter-spacing:-1px}
+  .field .cur{font-family:Inter;font-weight:800;font-size:38px;color:var(--gold);display:flex;align-items:center;gap:10px}
+  .field.focus{border-color:var(--gold)}
+  .caret{display:inline-block;width:5px;height:70px;background:var(--gold);margin-left:6px;vertical-align:-8px}
+  .swap{width:84px;height:84px;margin:-40px auto -40px;position:relative;z-index:2;border-radius:50%;background:var(--gold);color:#151100;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;border:8px solid var(--bg)}
+  .rows{background:var(--card);border-radius:32px;padding:10px 32px;margin-top:22px}
+  .row{display:flex;justify-content:space-between;padding:20px 0;font-size:30px;border-bottom:2px solid var(--line)}
+  .row:last-child{border:0}
+  .row span{color:var(--muted)}
+  .row b{font-family:Inter;font-weight:700;direction:ltr}
+  .note{margin-top:22px;font-size:26px;color:var(--muted);text-align:center}
+  .btn{margin-top:30px;height:120px;border-radius:40px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#B8860B);color:#151100;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900}
+  /* tracking */
+  .hero{background:linear-gradient(160deg,#1f1b0c,#14161A);border:2px solid #3a3215;border-radius:40px;padding:36px;margin-bottom:30px}
+  .hero .to{display:flex;align-items:center;gap:20px;font-size:34px;font-weight:800}
+  .hero .to .fl{font-size:72px}
+  .hero .amt{font-family:Inter;font-weight:800;font-size:76px;margin-top:14px;direction:ltr;text-align:start}
+  .bar{height:16px;border-radius:10px;background:var(--line);margin-top:26px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--ok));border-radius:10px}
+  .tl{position:relative;padding:10px 0}
+  .tli{display:flex;align-items:center;gap:28px;padding:26px 0}
+  .dot{width:72px;height:72px;border-radius:50%;border:5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#06281c;flex:none;background:var(--bg)}
+  .dot.done{background:var(--ok);border-color:var(--ok)}
+  .dot.cur{border-color:var(--gold)}
+  .tli b{font-size:36px;font-weight:800;display:block}
+  .tli small{font-size:26px;color:var(--muted);font-family:Inter;font-weight:600}
+  .badge{margin-top:24px;text-align:center;font-size:40px;font-weight:900;color:var(--ok);background:rgba(52,211,153,.12);border-radius:30px;padding:24px}
+  /* tap */
+  #tap{width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:4px solid rgba(255,255,255,.8);z-index:30;pointer-events:none}
+  /* end */
+  #end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px;padding:0 70px}
+  #end svg{width:250px;height:250px;border-radius:60px;box-shadow:0 30px 120px rgba(242,190,26,.3)}
+  #end h1{font-size:110px;font-weight:900;line-height:1.1}
+  #end h1 b{color:var(--gold)}
+  #end p{font-size:46px;color:var(--muted);font-weight:700}
+  #flags{font-size:70px;letter-spacing:4px;direction:ltr;white-space:nowrap}
+  #cta{margin-top:20px;padding:0 110px;height:150px;border-radius:75px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#B8860B);color:#151100;display:flex;align-items:center;justify-content:center;gap:24px;font-size:62px;font-weight:900;box-shadow:0 20px 80px rgba(242,190,26,.35)}
+  #url{font-family:Inter;font-weight:700;font-size:40px;color:var(--ink);opacity:.85;direction:ltr}
+</style>
+</head>
+<body>
+<div id="bg" class="abs"></div>
+<div id="glow" class="abs"></div>
+<div class="grid abs"></div>
+
+<div id="intro" class="abs">
+  <svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2BE1A"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs>
+    <path id="mpath" d="M138 370V150l118 128 118-128v206" fill="none" stroke="url(#g)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="mdot" cx="374" cy="392" r="22" fill="#F2BE1A"/></svg>
+  <div id="brand">Minas<span>sa</span></div>
+  <div id="tag" data-t="tag"></div>
+</div>
+
+<div id="cap" class="abs"><div id="c1"></div><div id="c2"></div><div id="c3"></div></div>
+
+<div id="phone" class="abs">
+  <div id="screen">
+    <div id="island"></div>
+    <div class="status"><span>9:41</span><span>●●●● 5G ▮</span></div>
+
+    <!-- S1 countries -->
+    <div class="scr" id="s1">
+      <div class="appbar"><div class="lg"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#111"/><path d="M138 370V150l118 128 118-128v206" fill="none" stroke="#F2BE1A" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>Minassa</div><div class="av">👤</div></div>
+      <h3 data-t="where"></h3>
+      <div class="sub" data-t="pick"></div>
+      <div class="countries" id="countries"></div>
+    </div>
+
+    <!-- S2 amount -->
+    <div class="scr" id="s2">
+      <div class="steps"><div class="st on"><i></i><span data-t="st1"></span></div><div class="st"><i></i><span data-t="st2"></span></div><div class="st"><i></i><span data-t="st3"></span></div></div>
+      <h3 data-t="howmuch"></h3>
+      <div class="sub" data-t="ratefirst"></div>
+      <div class="field focus"><label data-t="send"></label><div class="v"><span class="num"><span id="sendv">0</span><i class="caret" id="caret"></i></span><span class="cur">🇲🇷 MRU</span></div></div>
+      <div class="swap">⇅</div>
+      <div class="field"><label data-t="recv"></label><div class="v"><span class="num" id="recvv">0</span><span class="cur">🇸🇳 CFA</span></div></div>
+      <div class="rows">
+        <div class="row"><span data-t="rate"></span><b>1 MRU = 13.33 CFA</b></div>
+        <div class="row"><span data-t="fee"></span><b>0.1%</b></div>
+      </div>
+      <div class="note" data-t="demo"></div>
+      <div class="btn" id="cont" data-t="continue"></div>
+    </div>
+
+    <!-- S3 tracking -->
+    <div class="scr" id="s3">
+      <h3 data-t="tracking"></h3>
+      <div class="sub" data-t="live"></div>
+      <div class="hero">
+        <div class="to"><span class="fl">🇸🇳</span><span data-t="toSn"></span></div>
+        <div class="amt">133 333 CFA</div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+      <div class="tl" id="tl"></div>
+      <div class="badge" id="badge" data-t="delivered"></div>
+    </div>
+
+    <div id="tap" class="abs"></div>
+  </div>
+</div>
+
+<div id="end" class="abs">
+  <svg viewBox="0 0 512 512"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2BE1A"/><stop offset="1" stop-color="#B8860B"/></linearGradient><radialGradient id="b2" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#1A1C21"/><stop offset="1" stop-color="#08090B"/></radialGradient></defs><rect width="512" height="512" fill="url(#b2)"/><path d="M138 370V150l118 128 118-128v206" fill="none" stroke="url(#g2)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="374" cy="392" r="22" fill="#F2BE1A"/></svg>
+  <h1 data-t="endH"></h1>
+  <div id="flags">🇸🇳 🇸🇱 🇲🇦 🇨🇳 🇹🇷 🇮🇩 🇦🇪</div>
+  <p data-t="endP"></p>
+  <div id="cta"><span>⬇</span><span data-t="install"></span></div>
+  <div id="url">minassa-mr.vercel.app</div>
+</div>
+
+<script>
+const LANG = (new URLSearchParams(location.search).get('lang')) || 'ar';
+const T = {
+ ar:{tag:'حوالاتك أسهل',where:'إلى أين تريد الإرسال؟',pick:'اختر الدولة',st1:'المبلغ',st2:'المستفيد',st3:'الدفع',
+     howmuch:'كم تريد أن ترسل؟',ratefirst:'ترى السعر والرسوم قبل التأكيد',send:'ترسل',recv:'يستلم',rate:'السعر',fee:'الرسوم',
+     demo:'مثال توضيحي · الأسعار قابلة للتغيير',continue:'متابعة',tracking:'تتبع الحوالة',live:'تحديث مباشر لحالة حوالتك',
+     toSn:'إلى السنغال',delivered:'✓ تم التسليم',
+     tl:[['تم استلام الطلب','10:02'],['جارٍ التحويل','10:04'],['تم التسليم','10:09']],
+     c1:'أرسل إلى <b>7 دول</b><br>من موريتانيا',c2:'السعر <b>واضح</b><br>قبل الإرسال',c3:'تتبّع حوالتك<br><b>لحظة بلحظة</b>',
+     endH:'حمّل <b>Minassa</b><br>الآن',endP:'حوالات من موريتانيا بسعر معلن وتتبع مباشر',install:'تثبيت',
+     countries:[['🇸🇳','السنغال','CFA'],['🇸🇱','سيراليون','SLE'],['🇲🇦','المغرب','MAD'],['🇨🇳','الصين','RMB'],['🇹🇷','تركيا','TRY'],['🇮🇩','إندونيسيا','IDR'],['🇦🇪','الإمارات','AED']]},
+ fr:{tag:'Vos transferts, simplement',where:'Où envoyer&nbsp;?',pick:'Choisissez un pays',st1:'Montant',st2:'Bénéficiaire',st3:'Paiement',
+     howmuch:'Combien envoyer&nbsp;?',ratefirst:'Taux et frais affichés avant de confirmer',send:'Vous envoyez',recv:'Il reçoit',rate:'Taux',fee:'Frais',
+     demo:'Exemple illustratif · taux variables',continue:'Continuer',tracking:'Suivi du transfert',live:'Statut mis à jour en direct',
+     toSn:'Vers le Sénégal',delivered:'✓ Livré',
+     tl:[['Demande reçue','10:02'],['Transfert en cours','10:04'],['Livré','10:09']],
+     c1:'Envoyez vers <b>7 pays</b><br>depuis la Mauritanie',c2:'Un taux <b>clair</b><br>avant l\'envoi',c3:'Suivez votre envoi<br><b>en temps réel</b>',
+     endH:'Installez<br><b>Minassa</b>',endP:'Transferts depuis la Mauritanie, taux affiché, suivi en direct',install:'Installer',
+     countries:[['🇸🇳','Sénégal','CFA'],['🇸🇱','Sierra Leone','SLE'],['🇲🇦','Maroc','MAD'],['🇨🇳','Chine','RMB'],['🇹🇷','Turquie','TRY'],['🇮🇩','Indonésie','IDR'],['🇦🇪','Émirats','AED']]}
+}[LANG];
+document.documentElement.dir = LANG==='ar'?'rtl':'ltr';
+document.body.classList.add(LANG);
+document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=T[e.dataset.t]);
+c1.innerHTML='<span>'+T.c1+'</span>';c2.innerHTML='<span>'+T.c2+'</span>';c3.innerHTML='<span>'+T.c3+'</span>';
+countries.innerHTML=T.countries.map((c,i)=>`<div class="cc" id="cc${i}"><span class="fl">${c[0]}</span><div><b>${c[1]}</b><small>${c[2]}</small></div></div>`).join('');
+tl.innerHTML=T.tl.map((x,i)=>`<div class="tli"><div class="dot" id="d${i}">${i+1}</div><div><b>${x[0]}</b><small>${x[1]}</small></div></div>`).join('');
+
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));                 // progress 0..1
+const eo=x=>1-Math.pow(1-x,3);                      // ease out
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;   // ease in-out
+const back=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const S=(el,o,tr)=>{el.style.opacity=o;if(tr!==undefined)el.style.transform=tr};
+const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ');
+const mpath=document.getElementById('mpath'); const ML=mpath.getTotalLength(); mpath.style.strokeDasharray=ML;
+const dir = LANG==='ar'?-1:1;
+
+window.render = function(t){
+  // background glow drift
+  glow.style.transform=`translate(${Math.sin(t*.6)*120}px,${Math.cos(t*.45)*160}px)`;
+
+  // INTRO 0 - 2.4
+  mpath.style.strokeDashoffset = ML*(1-eio(p(t,.1,1.2)));
+  mdot.style.opacity = p(t,1.1,1.4); mdot.style.transform=`scale(${back(p(t,1.1,1.5))})`; mdot.style.transformOrigin='374px 392px';
+  S(brand, eo(p(t,.7,1.3)), `translateY(${40*(1-eo(p(t,.7,1.3)))}px)`);
+  S(tag, eo(p(t,1.0,1.6)), `translateY(${30*(1-eo(p(t,1.0,1.6)))}px)`);
+  const io = 1-p(t,2.0,2.4);
+  intro.style.opacity=io; intro.style.transform=`scale(${1+0.15*p(t,2.0,2.4)})`;
+
+  // PHONE 2.2 - 13
+  const pin=eo(p(t,2.2,2.9)), pout=p(t,12.6,13.2);
+  S(phone, Math.min(pin,1-pout), `translateY(${(1-pin)*500 + eio(pout)*-60}px) scale(${(0.88+0.12*pin)*(1-0.25*eio(pout))}) rotateX(${(1-pin)*18}deg)`);
+
+  // captions
+  const capA=(a,b)=>Math.min(eo(p(t,a,a+.4)),1-p(t,b-.3,b));
+  [[c1,2.6,5.6],[c2,5.8,9.2],[c3,9.4,12.8]].forEach(([el,a,b])=>{const o=capA(a,b);S(el,o,`translateY(${(1-o)*30}px)`)});
+
+  // screen slides (app navigation)
+  const W=696;
+  const n1=eio(p(t,5.3,5.75)), n2=eio(p(t,9.0,9.45));
+  s1.style.transform=`translateX(${-dir*W*n1}px)`;
+  s2.style.transform=`translateX(${dir*W*(1-n1) - dir*W*n2}px)`;
+  s3.style.transform=`translateX(${dir*W*(1-n2)}px)`;
+
+  // S1 countries pop
+  T.countries.forEach((c,i)=>{const e=document.getElementById('cc'+i),k=p(t,2.8+i*.14,3.25+i*.14);S(e,k,`scale(${.8+.2*back(k)})`)});
+  const sel = t>4.95; document.getElementById('cc0').classList.toggle('sel',sel);
+  if(sel){const k=p(t,4.95,5.15);document.getElementById('cc0').style.transform=`scale(${1-.05*Math.sin(k*Math.PI)})`}
+
+  // S2 typing amount
+  const typed = ['0','1','10','100','1 000','10 000'][Math.min(5,Math.floor(p(t,6.0,7.0)*6))];
+  sendv.textContent=typed;
+  caret.style.opacity = (t<7.4 && Math.floor(t*2.5)%2===0)?1:(t<7.4?0:0);
+  const rv = 133333*eo(p(t,6.9,7.7)); recvv.textContent=fmt(rv);
+  const bp = t>8.55 && t<8.8; cont.style.transform=`scale(${bp?.96:1})`;
+
+  // S3 tracking
+  prog.style.width = (10+90*eio(p(t,9.6,12.0)))+'%';
+  [9.7,10.6,11.6].forEach((a,i)=>{const d=document.getElementById('d'+i);
+     const done=t>a; d.className='dot'+(done?' done':(t>a-0.9?' cur':'')); d.textContent=done?'✓':(i+1);
+     if(done){const k=p(t,a,a+.3);d.style.transform=`scale(${.7+.3*back(k)})`} else d.style.transform='';});
+  S(badge, eo(p(t,11.7,12.1)), `scale(${.85+.15*back(p(t,11.7,12.1))})`);
+
+  // tap indicator
+  const taps=[[4.75,5.2,'cc0'],[8.4,8.85,'cont']];
+  let shown=false;
+  for(const [a,b,id] of taps){ if(t>=a&&t<=b){ const el=document.getElementById(id), r=el.getBoundingClientRect(), sr=document.getElementById("screen").getBoundingClientRect();
+      const sc = phone.getBoundingClientRect().width/740;
+      const x=(r.left+r.width/2-sr.left)/sc, y=(r.top+r.height/2-sr.top)/sc, k=p(t,a,b);
+      tap.style.left=(x-60)+'px'; tap.style.top=(y-60)+'px';
+      tap.style.opacity = k<.3? k/.3 : 1-(k-.3)/.7; tap.style.transform=`scale(${k<.35?1.3-k:0.9+k*.8})`; shown=true;}}
+  if(!shown) tap.style.opacity=0;
+
+  // END 13 - 16
+  const e=p(t,13.0,13.6);
+  end.style.opacity=eo(e);
+  end.querySelector('svg').style.transform=`scale(${.6+.4*back(p(t,13.0,13.6))})`;
+  S(end.querySelector('h1'),eo(p(t,13.2,13.7)),`translateY(${40*(1-eo(p(t,13.2,13.7)))}px)`);
+  S(flags,eo(p(t,13.4,13.9)),`translateY(${30*(1-eo(p(t,13.4,13.9)))}px)`);
+  S(end.querySelector('p'),eo(p(t,13.5,14.0)));
+  const pulse = t>14.2 ? 1+0.04*Math.sin((t-14.2)*6) : .8+.2*back(p(t,13.7,14.2));
+  S(cta,eo(p(t,13.7,14.1)),`scale(${pulse})`);
+  S(url,eo(p(t,14.0,14.4)));
+};
+window.DURATION=16;
+window.render(0);
+</script>
+</body>
+</html>
