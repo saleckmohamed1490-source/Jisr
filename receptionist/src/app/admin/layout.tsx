@@ -1,0 +1,12 @@
+import { requireAdmin } from "@/lib/auth";
+import { AppHeader } from "@/components/app-header";
+
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  const user = await requireAdmin();
+  return (
+    <>
+      <AppHeader email={user.email} isAdmin />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+    </>
+  );
+}

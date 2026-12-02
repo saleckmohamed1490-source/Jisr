@@ -1,0 +1,120 @@
+# AI Receptionist for Restaurants
+
+Answers a restaurant's phone calls, website chat and Instagram/Facebook DMs 24/7,
+takes reservations and pickup orders, and sends the owner a summary.
+
+**Status:** Phase 1 done (database + admin dashboard + restaurant owner dashboard).
+
+---
+
+## What is inside (Phase 1)
+
+| Who | Page | What they can do |
+|---|---|---|
+| You (admin) | `/admin` | See all restaurants, trial status, conversation count, monthly revenue. Add/edit/remove restaurants. Create the owner's login. |
+| Restaurant owner | `/dashboard` | Edit opening hours, menu, FAQs, details. See conversations, reservations, orders. Confirm/cancel them. Change password. |
+| Both | `/login` | Email + password login. |
+
+**Security in one sentence:** the browser can't read the database at all. Every
+page and button runs on our server, which first checks "is this the admin, or the
+owner of THIS restaurant?" and only then reads/writes data with the secret key.
+
+---
+
+## Setup (step by step)
+
+You need: [Node.js 22+](https://nodejs.org) and a free [Supabase](https://supabase.com) account.
+
+### 1. Create the Supabase project
+1. Go to supabase.com → **New project**. Name: `ai-receptionist`. Region: **East US** (your customers are in the US).
+   Save the database password somewhere safe.
+2. Open **SQL Editor** → **New query**. Open the file `supabase/migrations/20261202000000_init.sql`,
+   copy everything, paste, click **Run**. You should see "Success".
+3. (Optional, recommended) New query again → paste `supabase/seed.sql` → **Run**.
+   This adds the demo restaurant "Saleck's Grill" with a full menu, FAQs and sample conversations.
+
+### 2. Put your keys in `.env.local`
+```bash
+cd receptionist
+cp .env.example .env.local
+```
+In Supabase: **Project Settings → API Keys**. Copy into `.env.local`:
+- `SUPABASE_URL` → the Project URL (`https://xxxx.supabase.co`)
+- `SUPABASE_PUBLISHABLE_KEY` → the **publishable** key
+- `SUPABASE_SECRET_KEY` → the **secret** key (never share this!)
+- `ADMIN_EMAILS` → your own email
+
+### 3. Install and create your login
+```bash
+npm install
+npm run create-user -- you@example.com "choose-a-strong-password"
+```
+(Use the same email you put in `ADMIN_EMAILS`.)
+
+To try the demo owner view too:
+```bash
+npm run create-user -- demo-owner@example.com "demo-password-123"
+```
+
+### 4. Start the app
+```bash
+npm run dev
+```
+Open http://localhost:3000/login and log in.
+
+---
+
+## How to test Phase 1 (5 minutes)
+
+1. Log in with your admin email → you land on **/admin**.
+2. Click **+ Add restaurant**, fill in a name, save. You are taken to its page.
+3. In **Owner login**, type an email → **Create login / reset password**. Copy the temporary password shown.
+4. Click **Open restaurant dashboard** → add a few menu items, FAQs and opening hours.
+5. Open a private/incognito window, go to `/login`, log in with the owner email + temporary password.
+   The owner sees ONLY their restaurant. Try `/admin` → they are sent back.
+6. Log in as `demo-owner@example.com` to see the demo data: confirm a reservation,
+   mark an order picked up, open a conversation and read the transcript.
+
+Automated checks:
+```bash
+npm test          # unit tests (hours, validation, timezones, trial status)
+npm run typecheck # TypeScript
+npm run lint
+npm run build
+```
+
+---
+
+## Everyday tasks
+
+- **Owner forgot their password:** /admin → the restaurant → *Create login / reset password*.
+- **Trial:** new restaurants get a 7-day trial automatically. Change status to *active* when they pay, or *paused* if they stop.
+- **Remove a restaurant:** /admin → the restaurant → bottom of page (type the name to confirm).
+  Prefer *paused* if you may need the data later.
+
+---
+
+## Folder map
+
+```
+receptionist/
+├── supabase/migrations/   database tables (run once)
+├── supabase/seed.sql      demo restaurant "Saleck's Grill"
+├── scripts/create-user.mjs   create a login from the terminal
+├── src/proxy.ts           keeps people logged in, sends visitors to /login
+├── src/lib/auth.ts        WHO can see WHAT (the important security file)
+├── src/lib/validation.ts  form rules (prices, emails, phone numbers…)
+├── src/lib/hours.ts       opening hours helpers
+├── src/app/admin/         your admin pages
+├── src/app/dashboard/     restaurant owner pages
+└── tests/                 automated tests
+```
+
+## Errors and logs
+Every server error is printed as one JSON line, e.g.
+`{"level":"error","event":"dashboard.save_menu_item_failed",...}`.
+Locally they appear in the terminal running `npm run dev`; on Vercel under **Project → Logs**.
+
+## Running Supabase on your own computer (optional, for developers)
+`npx supabase start` runs a local copy of the database using Docker (settings in `supabase/config.jsonc`),
+applies the migration and the seed automatically. Then use the local URL/keys from `npx supabase status`.
