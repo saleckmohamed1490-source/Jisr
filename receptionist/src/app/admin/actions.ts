@@ -3,7 +3,7 @@
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { isAdminEmail, requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { log } from "@/lib/logger";
 import { defaultOpeningHours } from "@/lib/hours";
@@ -130,20 +130,39 @@ export async function createOwnerLogin(_prev: ActionResult, form: FormData): Pro
   const password = tempPassword();
   try {
     const { error } = await db.auth.admin.createUser({ email, password, email_confirm: true });
-    let action = "created";
+    let action: "created" | "reset" | "linked" = "created";
     if (error) {
-      // Already exists -> reset password instead.
       const userId = await findUserIdByEmail(email);
       if (!userId) throw error;
-      const { error: updErr } = await db.auth.admin.updateUserById(userId, { password });
-      if (updErr) throw updErr;
-      action = "reset";
+
+      // This database is shared with another app (Jisr). Only reset the password
+      // of people who are ALREADY restaurant owners — never of someone who only
+      // has an account in the other app.
+      const { count, error: ownErr } = await db
+        .from("restaurants")
+        .select("id", { count: "exact", head: true })
+        .ilike("owner_email", email);
+      if (ownErr) throw ownErr;
+
+      if ((count ?? 0) > 0 || isAdminEmail(email)) {
+        const { error: updErr } = await db.auth.admin.updateUserById(userId, { password });
+        if (updErr) throw updErr;
+        action = "reset";
+      } else {
+        action = "linked";
+      }
     }
     const { error: linkErr } = await db.from("restaurants").update({ owner_email: email }).eq("id", id);
     if (linkErr) throw linkErr;
 
     log.info("admin.owner_login", { restaurantId: id, action });
     revalidatePath(`/admin/restaurants/${id}`);
+    if (action === "linked") {
+      return {
+        ok: true,
+        message: `${email} already has an account (from another app). It is now linked to this restaurant — the owner logs in with their EXISTING password. Their password was not changed.`,
+      };
+    }
     return {
       ok: true,
       message: `Login ${action}. Email: ${email} — Temporary password: ${password}  (copy it now and send it to the owner; it won't be shown again)`,

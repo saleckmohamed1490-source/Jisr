@@ -1,9 +1,11 @@
 // Creates a login (or resets its password if it already exists).
-// Usage:  npm run create-user -- you@example.com "a-strong-password"
+// Usage:  npm run create-user -- you@example.com "a-strong-password"   (add --reset to change an existing password)
 // Reads SUPABASE_URL and SUPABASE_SECRET_KEY from .env.local
 import { createClient } from "@supabase/supabase-js";
 
-const [email, password] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const allowReset = args.includes("--reset");
+const [email, password] = args.filter((a) => a !== "--reset");
 if (!email || !password || password.length < 8) {
   console.error('Usage: npm run create-user -- you@example.com "password-of-8+-characters"');
   process.exit(1);
@@ -22,7 +24,12 @@ if (!error) {
   process.exit(0);
 }
 
-// Already exists? Reset the password instead.
+// Already exists? Only reset the password if --reset was given
+// (the database may be shared with another app whose users must not be touched).
+if (!allowReset) {
+  console.error(`❌ ${email} already has an account. To change its password, run again with --reset at the end.`);
+  process.exit(1);
+}
 const { data: list, error: listErr } = await db.auth.admin.listUsers({ perPage: 1000 });
 const user = list?.users.find((u) => u.email?.toLowerCase() === email.toLowerCase());
 if (listErr || !user) {

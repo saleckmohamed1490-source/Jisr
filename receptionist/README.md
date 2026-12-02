@@ -25,7 +25,16 @@ owner of THIS restaurant?" and only then reads/writes data with the secret key.
 
 You need: [Node.js 22+](https://nodejs.org) and a free [Supabase](https://supabase.com) account.
 
-### 1. Create the Supabase project
+### 1. The database
+> ✅ **Already done:** the tables and the demo restaurant are installed in your existing
+> Supabase project **"jisr"** (next to the Jisr money-transfer tables, which were not touched).
+> Skip to step 2. The steps below are only if you ever move to a separate project.
+
+> ⚠️ **Shared logins:** the "jisr" project's logins are shared by both apps. To protect Jisr
+> customers, the app never resets the password of an account that is not already a restaurant
+> owner, and `create-user` refuses to change an existing password unless you add `--reset`.
+
+#### (Only for a new, separate project)
 1. Go to supabase.com → **New project**. Name: `ai-receptionist`. Region: **East US** (your customers are in the US).
    Save the database password somewhere safe.
 2. Open **SQL Editor** → **New query**. Open the file `supabase/migrations/20261202000000_init.sql`,
@@ -38,9 +47,9 @@ You need: [Node.js 22+](https://nodejs.org) and a free [Supabase](https://supaba
 cd receptionist
 cp .env.example .env.local
 ```
-In Supabase: **Project Settings → API Keys**. Copy into `.env.local`:
-- `SUPABASE_URL` → the Project URL (`https://xxxx.supabase.co`)
-- `SUPABASE_PUBLISHABLE_KEY` → the **publishable** key
+In Supabase open the **jisr** project → **Project Settings → API Keys**. Copy into `.env.local`:
+- `SUPABASE_URL` → `https://vhebmnoiqwqilpnqutmm.supabase.co`
+- `SUPABASE_PUBLISHABLE_KEY` → the **publishable** key (`sb_publishable_tHJo…`)
 - `SUPABASE_SECRET_KEY` → the **secret** key (never share this!)
 - `ADMIN_EMAILS` → your own email
 
@@ -49,7 +58,8 @@ In Supabase: **Project Settings → API Keys**. Copy into `.env.local`:
 npm install
 npm run create-user -- you@example.com "choose-a-strong-password"
 ```
-(Use the same email you put in `ADMIN_EMAILS`.)
+(Use the same email you put in `ADMIN_EMAILS`.) If that email already has a Jisr account,
+you don't need this step — just log in with your existing Jisr password.
 
 To try the demo owner view too:
 ```bash

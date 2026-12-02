@@ -4,8 +4,8 @@
 -- =====================================================================
 
 -- Helper: keep updated_at fresh automatically
-create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+create or replace function public.rcp_set_updated_at()
+returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
@@ -39,7 +39,7 @@ create table public.restaurants (
 );
 create index restaurants_owner_email_idx on public.restaurants (lower(owner_email));
 create trigger restaurants_updated_at before update on public.restaurants
-  for each row execute function public.set_updated_at();
+  for each row execute function public.rcp_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- menu_items
@@ -59,7 +59,7 @@ create table public.menu_items (
 );
 create index menu_items_restaurant_idx on public.menu_items (restaurant_id, category, sort_order);
 create trigger menu_items_updated_at before update on public.menu_items
-  for each row execute function public.set_updated_at();
+  for each row execute function public.rcp_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- faqs
@@ -75,7 +75,7 @@ create table public.faqs (
 );
 create index faqs_restaurant_idx on public.faqs (restaurant_id, sort_order);
 create trigger faqs_updated_at before update on public.faqs
-  for each row execute function public.set_updated_at();
+  for each row execute function public.rcp_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- conversations
@@ -100,7 +100,7 @@ create index conversations_restaurant_idx on public.conversations (restaurant_id
 create unique index conversations_external_idx on public.conversations (channel, external_id)
   where external_id is not null;
 create trigger conversations_updated_at before update on public.conversations
-  for each row execute function public.set_updated_at();
+  for each row execute function public.rcp_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- reservations
@@ -120,7 +120,7 @@ create table public.reservations (
 );
 create index reservations_restaurant_idx on public.reservations (restaurant_id, date_time);
 create trigger reservations_updated_at before update on public.reservations
-  for each row execute function public.set_updated_at();
+  for each row execute function public.rcp_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- orders (pickup)
@@ -143,7 +143,7 @@ create table public.orders (
 );
 create index orders_restaurant_idx on public.orders (restaurant_id, created_at desc);
 create trigger orders_updated_at before update on public.orders
-  for each row execute function public.set_updated_at();
+  for each row execute function public.rcp_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- Security
@@ -160,5 +160,7 @@ alter table public.orders        enable row level security;
 
 -- Our server uses the secret (service_role) key. Grant it explicitly, in case
 -- the project does not auto-expose new tables to the Data API.
+-- (Only OUR tables — this database may also host other apps.)
 grant usage on schema public to service_role;
-grant all on all tables in schema public to service_role;
+grant all on public.restaurants, public.menu_items, public.faqs,
+             public.conversations, public.reservations, public.orders to service_role;
