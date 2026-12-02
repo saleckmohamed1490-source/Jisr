@@ -5,7 +5,27 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  color-scheme: light;
+}
+
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: #fafafa; /* zinc-50 */
+  color: #18181b; /* zinc-900 */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin, quiet scrollbars for horizontal tab bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Nicer native time / date inputs */
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.45;
+  cursor: pointer;
 }

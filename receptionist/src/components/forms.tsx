@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, type ReactNode } from "react";
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import type { ActionResult } from "@/lib/types";
+import { buttonClass, type ButtonVariant } from "@/components/ui";
 
 type FormAction = (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
 
@@ -49,8 +51,12 @@ export function ActionForm({
     >
       <PendingContext value={pending}>{children}</PendingContext>
       {state?.message ? (
-        <p role="status" className={`mt-2 text-sm ${state.ok ? "text-emerald-700" : "text-red-700"}`}>
-          {state.message}
+        <p
+          role="status"
+          className={`mt-3 flex items-start gap-1.5 text-sm ${state.ok ? "text-emerald-700" : "text-rose-600"}`}
+        >
+          {state.ok ? <CircleCheck className="mt-0.5 size-4 shrink-0" /> : <CircleAlert className="mt-0.5 size-4 shrink-0" />}
+          <span className="break-words">{state.message}</span>
         </p>
       ) : null}
     </form>
@@ -63,22 +69,13 @@ export function SubmitButton({
   className = "",
 }: {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "danger" | "ghost";
+  variant?: ButtonVariant;
   className?: string;
 }) {
   const pending = useContext(PendingContext);
-  const styles = {
-    primary: "bg-slate-900 text-white hover:bg-slate-700",
-    secondary: "bg-white text-slate-900 border border-slate-300 hover:bg-slate-50",
-    danger: "bg-white text-red-700 border border-red-300 hover:bg-red-50",
-    ghost: "text-slate-600 hover:text-slate-900 hover:bg-slate-100",
-  }[variant];
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className={`inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50 ${styles} ${className}`}
-    >
+    <button type="submit" disabled={pending} className={buttonClass(variant, className)}>
+      {pending ? <LoaderCircle className="size-4 animate-spin" /> : null}
       {pending ? "Saving…" : children}
     </button>
   );

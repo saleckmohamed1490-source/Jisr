@@ -28,7 +28,7 @@ export function RestaurantFields({
   const tzOptions = US_TIMEZONES.some(([v]) => v === tz) ? US_TIMEZONES : [[tz, tz] as const, ...US_TIMEZONES];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
       <Field label="Restaurant name">
         <input name="name" required defaultValue={r.name ?? ""} className={inputClass} placeholder="Saleck's Grill" />
       </Field>
@@ -56,14 +56,20 @@ export function RestaurantFields({
         </select>
       </Field>
       <fieldset>
-        <legend className="mb-1 block text-sm font-medium text-slate-700">Languages the AI speaks</legend>
-        <div className="flex gap-4 py-2 text-sm">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="languages" value="en" defaultChecked={langs.includes("en")} /> English
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="languages" value="es" defaultChecked={langs.includes("es")} /> Spanish
-          </label>
+        <legend className="mb-1.5 block text-[13px] font-medium text-zinc-700">Languages the AI speaks</legend>
+        <div className="flex gap-2">
+          {[
+            ["en", "🇺🇸 English"],
+            ["es", "🇲🇽 Spanish"],
+          ].map(([value, label]) => (
+            <label
+              key={value}
+              className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-sm shadow-xs transition has-[:checked]:border-indigo-300 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700"
+            >
+              <input type="checkbox" name="languages" value={value} defaultChecked={langs.includes(value)} className="size-4 accent-indigo-600" />
+              {label}
+            </label>
+          ))}
         </div>
       </fieldset>
       <Field label="Send summaries to (email)">
@@ -75,6 +81,9 @@ export function RestaurantFields({
 
       {admin ? (
         <>
+          <div className="border-t border-zinc-100 pt-4 sm:col-span-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Account (admin only)</p>
+          </div>
           <Field label="Owner email (their login)" className="sm:col-span-2">
             <input name="owner_email" type="email" defaultValue={r.owner_email ?? ""} className={inputClass} />
           </Field>

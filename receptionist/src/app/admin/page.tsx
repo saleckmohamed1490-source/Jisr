@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { ChevronRight, DollarSign, Hourglass, MessagesSquare, Plus, Store } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { log } from "@/lib/logger";
 import { trialInfo } from "@/lib/format";
 import { PLANS, type Plan } from "@/lib/types";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import { Badge, ButtonLink, Card, EmptyState, PageHeader, StatCard } from "@/components/ui";
 
 export const metadata = { title: "Admin" };
 
@@ -11,6 +12,7 @@ type Row = {
   id: string;
   name: string;
   slug: string;
+  cuisine: string | null;
   owner_email: string | null;
   plan: Plan;
   status: string;
@@ -21,7 +23,7 @@ type Row = {
 export default async function AdminHome() {
   const { data, error } = await supabaseAdmin()
     .from("restaurants")
-    .select("id, name, slug, owner_email, plan, status, trial_ends_at, conversations(count)")
+    .select("id, name, slug, cuisine, owner_email, plan, status, trial_ends_at, conversations(count)")
     .order("created_at", { ascending: false });
   if (error) {
     log.error("admin.list_restaurants_failed", error);
@@ -32,6 +34,7 @@ export default async function AdminHome() {
   const active = rows.filter((r) => r.status === "active");
   const mrr = active.reduce((sum, r) => sum + PLANS[r.plan].price, 0);
   const trials = rows.filter((r) => r.status === "trial").length;
+  const totalConversations = rows.reduce((s, r) => s + (r.conversations[0]?.count ?? 0), 0);
 
   return (
     <>
@@ -39,45 +42,61 @@ export default async function AdminHome() {
         title="Restaurants"
         subtitle="All your customers in one place."
         action={
-          <Link
-            href="/admin/restaurants/new"
-            className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
-          >
-            + Add restaurant
-          </Link>
+          <ButtonLink href="/admin/restaurants/new">
+            <Plus className="size-4" /> Add restaurant
+          </ButtonLink>
         }
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-3">
-        <Stat label="Paying" value={active.length} />
-        <Stat label="In trial" value={trials} />
-        <Stat label="Monthly revenue" value={`$${mrr.toLocaleString("en-US")}`} />
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Monthly revenue" value={`$${mrr.toLocaleString("en-US")}`} icon={DollarSign} tone="emerald" />
+        <StatCard label="Paying restaurants" value={active.length} icon={Store} tone="indigo" />
+        <StatCard label="In free trial" value={trials} icon={Hourglass} tone="amber" />
+        <StatCard label="Conversations handled" value={totalConversations} icon={MessagesSquare} tone="violet" />
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState>No restaurants yet. Click “Add restaurant” to create your first one.</EmptyState>
+        <EmptyState icon={Store} title="No restaurants yet">
+          Click “Add restaurant” to create your first customer.
+        </EmptyState>
       ) : (
-        <Card className="overflow-hidden p-0 sm:p-0">
-          <ul className="divide-y divide-slate-100">
+        <Card padded={false} className="overflow-hidden">
+          <div className="hidden grid-cols-[1fr_140px_150px_170px_24px] gap-4 border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-xs font-medium text-zinc-500 md:grid">
+            <span>Restaurant</span>
+            <span>Plan</span>
+            <span>Conversations</span>
+            <span>Status</span>
+            <span />
+          </div>
+          <ul className="divide-y divide-zinc-100">
             {rows.map((r) => {
               const t = trialInfo(r.status, r.trial_ends_at);
               return (
                 <li key={r.id}>
                   <Link
                     href={`/admin/restaurants/${r.id}`}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50"
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 transition hover:bg-zinc-50 md:grid-cols-[1fr_140px_150px_170px_24px]"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">{r.name}</p>
-                      <p className="truncate text-xs text-slate-500">
-                        {r.owner_email ?? "no owner yet"} · /{r.slug}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-zinc-100 to-zinc-200 font-semibold text-zinc-700">
+                        {r.name[0]?.toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-zinc-900">{r.name}</p>
+                        <p className="truncate text-xs text-zinc-500">{r.owner_email ?? "No owner yet"}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-slate-500">{r.conversations[0]?.count ?? 0} conversations</span>
-                      <Badge tone="gray">{r.plan === "pro" ? "Pro $400" : "Starter $250"}</Badge>
-                      <Badge tone={t.tone}>{t.label}</Badge>
-                    </div>
+                    <span className="hidden text-sm text-zinc-700 md:block">
+                      {r.plan === "pro" ? "Pro" : "Starter"}{" "}
+                      <span className="text-zinc-400">· ${PLANS[r.plan].price}</span>
+                    </span>
+                    <span className="hidden text-sm tabular-nums text-zinc-700 md:block">{r.conversations[0]?.count ?? 0}</span>
+                    <span>
+                      <Badge tone={t.tone} dot>
+                        {t.label}
+                      </Badge>
+                    </span>
+                    <ChevronRight className="hidden size-4 text-zinc-400 md:block" />
                   </Link>
                 </li>
               );
@@ -86,14 +105,5 @@ export default async function AdminHome() {
         </Card>
       )}
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <Card className="p-3 sm:p-4">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold sm:text-2xl">{value}</p>
-    </Card>
   );
 }

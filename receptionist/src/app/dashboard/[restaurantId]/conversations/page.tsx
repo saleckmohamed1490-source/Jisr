@@ -1,7 +1,8 @@
+import { MessagesSquare } from "lucide-react";
 import { requireRestaurantAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/dashboard-data";
-import { Card, EmptyState } from "@/components/ui";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { ConversationRow } from "@/components/records";
 import { FilterTabs, pickFilter } from "@/components/filter-tabs";
 import type { Conversation } from "@/lib/types";
@@ -38,12 +39,15 @@ export default async function ConversationsPage({ params, searchParams }: PagePr
 
   return (
     <>
+      <PageHeader title="Conversations" subtitle="Every call, chat and DM your AI receptionist handled." />
       <FilterTabs base={`/dashboard/${restaurant.id}/conversations`} current={filter} options={FILTERS} />
       {rows.length === 0 ? (
-        <EmptyState>No conversations here yet.</EmptyState>
+        <EmptyState icon={MessagesSquare} title="Nothing here yet">
+          Conversations will show up here as soon as customers call or write.
+        </EmptyState>
       ) : (
-        <Card className="overflow-hidden p-0 sm:p-0">
-          <ul className="divide-y divide-slate-100">
+        <Card padded={false} className="overflow-hidden">
+          <ul className="divide-y divide-zinc-100">
             {rows.map((c) => (
               <ConversationRow key={c.id} c={c} timeZone={restaurant.timezone} />
             ))}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Small pill links like "Upcoming | Past | All" driven by ?filter=. */
+/** Segmented control like "Upcoming | New | Past | All", driven by ?filter=. */
 export function FilterTabs({
   base,
   current,
@@ -11,18 +11,20 @@ export function FilterTabs({
   options: readonly (readonly [string, string])[];
 }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-2">
-      {options.map(([value, label]) => (
-        <Link
-          key={value}
-          href={`${base}?filter=${value}`}
-          className={`rounded-full px-3 py-1 text-sm ${
-            current === value ? "bg-slate-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
-          }`}
-        >
-          {label}
-        </Link>
-      ))}
+    <div className="no-scrollbar mb-5 overflow-x-auto">
+      <div className="inline-flex gap-1 rounded-xl bg-zinc-100 p-1">
+        {options.map(([value, label]) => (
+          <Link
+            key={value}
+            href={`${base}?filter=${value}`}
+            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+              current === value ? "bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200/80" : "text-zinc-500 hover:text-zinc-800"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

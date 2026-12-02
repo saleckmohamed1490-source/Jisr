@@ -166,3 +166,15 @@ describe("validation", () => {
     expect(bad.success).toBe(false);
   });
 });
+
+import { dateParts, timeAgo } from "@/lib/format";
+describe("date display", () => {
+  it("splits a date for the calendar block", () => {
+    expect(dateParts("2026-12-06T01:00:00.000Z", "America/Chicago")).toEqual({ weekday: "Sat", day: "5", month: "Dec", time: "7:00 PM" });
+  });
+  it("shows relative time", () => {
+    const now = new Date("2026-12-02T12:00:00Z");
+    expect(timeAgo("2026-12-02T10:00:00Z", "America/Chicago", now)).toBe("2h ago");
+    expect(timeAgo("2026-11-01T10:00:00Z", "America/Chicago", now)).toBe("Nov 1");
+  });
+});

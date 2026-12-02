@@ -37,6 +37,20 @@ export async function getSetupCounts(restaurantId: string) {
   return { menu, faqs };
 }
 
+export async function getConversationsLast7Days(restaurantId: string) {
+  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const { count: n, error } = await supabaseAdmin()
+    .from("conversations")
+    .select("id", { count: "exact", head: true })
+    .eq("restaurant_id", restaurantId)
+    .gte("created_at", since);
+  if (error) {
+    log.error("dashboard.count_7d_failed", error, { restaurantId });
+    return 0;
+  }
+  return n ?? 0;
+}
+
 /** Throws a clear error if a dashboard query fails. */
 export function must<T>(result: { data: T | null; error: unknown }, event: string, extra: Record<string, unknown>): T {
   if (result.error) {

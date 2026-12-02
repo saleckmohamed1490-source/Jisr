@@ -72,3 +72,25 @@ function tzOffsetMs(date: Date, timeZone: string): number {
   const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
   return asUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
+
+/** Pieces for a little calendar block: { weekday: "Sat", day: "5", month: "Dec", time: "7:00 PM" } */
+export function dateParts(iso: string, timeZone: string) {
+  const d = new Date(iso);
+  const part = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone, ...opts }).format(d);
+  return {
+    weekday: part({ weekday: "short" }),
+    day: part({ day: "numeric" }),
+    month: part({ month: "short" }),
+    time: part({ hour: "numeric", minute: "2-digit" }),
+  };
+}
+
+/** "2h ago", "3d ago", or a date for older items. */
+export function timeAgo(iso: string, timeZone: string, now: Date = new Date()): string {
+  const s = Math.max(0, (now.getTime() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)}d ago`;
+  return new Intl.DateTimeFormat("en-US", { timeZone, month: "short", day: "numeric" }).format(new Date(iso));
+}

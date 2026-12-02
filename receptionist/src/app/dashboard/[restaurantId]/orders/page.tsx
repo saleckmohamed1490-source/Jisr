@@ -1,7 +1,8 @@
+import { ShoppingBag } from "lucide-react";
 import { requireRestaurantAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/dashboard-data";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, PageHeader } from "@/components/ui";
 import { OrderCard } from "@/components/records";
 import { FilterTabs, pickFilter } from "@/components/filter-tabs";
 import type { Order } from "@/lib/types";
@@ -29,11 +30,12 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/d
 
   return (
     <>
+      <PageHeader title="Orders" subtitle="Pickup orders taken by phone, chat and DMs." />
       <FilterTabs base={`/dashboard/${restaurant.id}/orders`} current={filter} options={FILTERS} />
       {rows.length === 0 ? (
-        <EmptyState>No orders here.</EmptyState>
+        <EmptyState icon={ShoppingBag} title="No orders here" />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((o) => (
             <OrderCard key={o.id} o={o} timeZone={restaurant.timezone} />
           ))}

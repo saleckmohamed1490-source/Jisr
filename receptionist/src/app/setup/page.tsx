@@ -13,9 +13,9 @@ export default async function SetupPage({ searchParams }: PageProps<"/setup">) {
   if (typeof token !== "string" || !(await setupTokenValid(token))) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-1 flex-col justify-center p-6">
       <h1 className="mb-1 text-center text-2xl font-bold">First-time setup</h1>
-      <p className="mb-6 text-center text-sm text-slate-500">
+      <p className="mb-6 text-center text-sm text-zinc-500">
         Choose the password for your admin login: <b>{env.adminEmails()[0]}</b>
       </p>
       <Card>
@@ -30,7 +30,7 @@ export default async function SetupPage({ searchParams }: PageProps<"/setup">) {
           <SubmitButton className="w-full">Create my admin login</SubmitButton>
         </ActionForm>
       </Card>
-      <Link href="/login" className="mt-4 text-center text-sm text-sky-700 hover:underline">Go to login →</Link>
+      <Link href="/login" className="mt-4 text-center text-sm text-indigo-600 hover:underline">Go to login →</Link>
     </main>
   );
 }
