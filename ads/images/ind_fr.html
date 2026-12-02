@@ -1,0 +1,69 @@
+<!doctype html><html dir="ltr"><head><meta charset="utf-8"><link rel="stylesheet" href="fonts/fonts.css"><style>
+:root{--bg:#0A0B0D;--card:#14161A;--card2:#1C1F24;--line:#24282F;--ink:#F4F5F7;--muted:#8A909A;--gold:#F2BE1A;--gold2:#FFE08A;--ok:#34D399}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{font-family:Cairo,"Noto Color Emoji",sans-serif;color:var(--ink);position:relative;
+ background:radial-gradient(900px 700px at 50% 52%,#2a2208 0%,#0d0e10 55%,#08090B 100%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%)}
+.top{position:absolute;top:56px;left:64px;right:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;font-family:Inter;font-weight:800;font-size:38px;direction:ltr}
+.brand svg{width:62px;height:62px;border-radius:16px}
+.brand span{color:var(--gold)}
+.aud{font-size:26px;font-weight:700;color:var(--muted);border:2px solid var(--line);border-radius:40px;padding:8px 24px}
+h1{position:absolute;top:160px;left:0;right:0;text-align:center;font-size:96px;font-weight:900;line-height:1.18}
+h1 b{color:var(--gold)}
+.sub{position:absolute;top:392px;left:0;right:0;text-align:center;font-size:32px;color:var(--muted);font-weight:600}
+/* route */
+.place{position:absolute;top:565px;width:260px;background:rgba(20,22,26,.85);border:2px solid var(--line);border-radius:36px;padding:26px 20px;text-align:center}
+.place .ic{font-size:58px;letter-spacing:6px}
+.place b{display:block;font-size:34px;font-weight:900;margin-top:10px}
+.place small{display:block;font-size:24px;color:var(--muted);font-weight:600}
+.from{left:56px}.to{right:56px;border-color:#1e5a45;background:rgba(15,42,34,.7)}
+svg.arc{position:absolute;left:0;top:520px;width:1080px;height:100px;overflow:visible}
+/* receipt */
+.rc{position:absolute;left:300px;width:480px;top:690px;background:#f6f3ea;color:#151100;border-radius:36px;padding:30px 34px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 8px rgba(242,190,26,.18);transform:rotate(-2deg)}
+.rc h4{display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:900}
+.rc h4 span{font-size:22px;color:#fff;background:#10a36f;border-radius:20px;padding:6px 16px}
+.rc .amt{font-family:Inter;font-weight:800;font-size:58px;direction:ltr;text-align:right;margin:14px 0 6px}
+.rc .row{display:flex;justify-content:space-between;font-size:24px;padding:10px 0;border-top:2px dashed #ddd6c3}
+.rc .row span{color:#6b6556}.rc .row b{font-weight:800}
+.note{position:absolute;left:300px;width:480px;top:1000px;text-align:center;font-size:18px;color:#6f747c}
+/* bottom */
+.chips{position:absolute;bottom:156px;left:56px;right:56px;display:flex;gap:16px;justify-content:center}
+.chip{flex:1;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px 10px;text-align:center;font-size:24px;font-weight:800;line-height:1.3}
+.chip i{font-style:normal;display:block;font-size:34px;margin-bottom:4px}
+.wa{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);height:88px;padding:0 54px;border-radius:44px;background:#25D366;color:#fff;display:flex;align-items:center;gap:18px;font-size:38px;font-weight:900;white-space:nowrap;box-shadow:0 16px 60px rgba(37,211,102,.35)}
+.wa svg{width:48px;height:48px}
+</style><style>
+body.ltr{font-family:Inter,Cairo,"Noto Color Emoji",sans-serif}
+.ltr h1{font-size:76px;line-height:1.12;padding:0 40px}
+.ltr .aud,.ltr .chip,.ltr .place small{font-family:Inter}
+.cta{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);height:92px;padding:0 60px;border-radius:46px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#B8860B);color:#151100;display:flex;align-items:center;gap:16px;font-size:38px;font-weight:900;white-space:nowrap;box-shadow:0 16px 60px rgba(242,190,26,.35)}
+.cta small{font-family:Inter;font-size:24px;font-weight:700;opacity:.75}
+</style></head><body class="ltr">
+<div class="grid"></div>
+<div class="top">
+  <div class="aud">Français</div>
+  <div class="brand"><svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2BE1A"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><rect width="512" height="512" fill="#111"/><path d="M138 370V150l118 128 118-128v206" fill="none" stroke="url(#g)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><circle cx="374" cy="392" r="24" fill="#F2BE1A"/></svg><div>Minas<span>sa</span></div></div>
+</div>
+<h1>Envoyez de l’argent<br>à vos proches <b>en minutes</b></h1>
+<div class="sub">De la Mauritanie vers le Sénégal et la Sierra Leone</div>
+<svg class="arc" viewBox="0 0 1080 100"><defs><linearGradient id="la" x1="0" x2="1"><stop offset="0" stop-color="#F2BE1A"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+  <path d="M206 40 C 320 -50, 760 -50, 874 40" fill="none" stroke="url(#la)" stroke-width="7" stroke-dasharray="4 18" stroke-linecap="round"/>
+  <circle cx="540" cy="-27" r="14" fill="#F2BE1A"/><circle cx="540" cy="-27" r="30" fill="none" stroke="rgba(242,190,26,.35)" stroke-width="4"/>
+</svg>
+<div class="place from"><div class="ic">🇲🇷</div><b>Mauritanie</b><small>Vous</small></div>
+<div class="place to"><div class="ic">🇸🇳 🇸🇱</div><b>Vos proches</b><small>Sénégal · Sierra Leone</small></div>
+<div class="rc">
+  <h4>Livré<span>✓</span></h4>
+  <div class="amt">100 000 CFA</div>
+  <div class="row"><span>Délai</span><b>Quelques minutes</b></div>
+</div>
+<div class="note">Exemple illustratif · taux variables</div>
+<div class="chips">
+  <div class="chip"><i>💱</i>Taux affiché<br>avant l’envoi</div>
+  <div class="chip"><i>📍</i>Suivi<br>en temps réel</div>
+  <div class="chip"><i>📱</i>Bankily · Sedad<br>Masrvi</div>
+</div>
+<div class="cta">⬇ Téléchargez Minassa <small>minassa-mr.vercel.app</small></div>
+</body></html>
