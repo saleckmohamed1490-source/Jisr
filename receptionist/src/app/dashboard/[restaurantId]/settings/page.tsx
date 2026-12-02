@@ -1,4 +1,5 @@
-import { Clock, KeyRound, Store } from "lucide-react";
+import { Clock, KeyRound, MessageSquareText, Store } from "lucide-react";
+import { env } from "@/lib/env";
 import { requireRestaurantAccess } from "@/lib/auth";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { Card, CardHeader, Field, PageHeader, inputClass } from "@/components/ui";
@@ -74,6 +75,25 @@ export default async function SettingsPage({ params }: PageProps<"/dashboard/[re
             <SubmitButton>Save details</SubmitButton>
           </ActionForm>
         </Card>
+
+        {restaurant.plan === "pro" ? (
+          <Card>
+            <CardHeader
+              icon={MessageSquareText}
+              title="Website chat"
+              description="Paste this one line into your website, just before </body>. A chat bubble appears in the corner."
+            />
+            <pre className="overflow-x-auto rounded-xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-100 select-all">
+              {`<script src="${env.appUrl()}/widget.js" data-restaurant="${restaurant.slug}" async></script>`}
+            </pre>
+            <p className="mt-3 text-sm text-zinc-500">
+              Or share the chat page directly:{" "}
+              <a className="text-indigo-600 hover:underline" href={`/chat/${restaurant.slug}`} target="_blank" rel="noreferrer">
+                {env.appUrl()}/chat/{restaurant.slug}
+              </a>
+            </p>
+          </Card>
+        ) : null}
 
         <Card>
           <CardHeader icon={KeyRound} title="Change your password" />

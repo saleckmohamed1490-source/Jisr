@@ -25,4 +25,9 @@ export const env = {
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
+  /** Phase 2: AI model access (OpenRouter by default). */
+  aiApiKey: () => required("OPENROUTER_API_KEY"),
+  aiModel: () => required("AI_MODEL"),
+  aiBaseUrl: () => (process.env.AI_BASE_URL?.trim() || "https://openrouter.ai/api/v1").replace(/\/$/, ""),
+  appUrl: () => (process.env.APP_URL?.trim() || "http://localhost:3000").replace(/\/$/, ""),
 };

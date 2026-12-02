@@ -128,3 +128,33 @@ Locally they appear in the terminal running `npm run dev`; on Vercel under **Pro
 ## Running Supabase on your own computer (optional, for developers)
 `npx supabase start` runs a local copy of the database using Docker (settings in `supabase/config.jsonc`),
 applies the migration and the seed automatically. Then use the local URL/keys from `npx supabase status`.
+
+
+---
+
+## Phase 2 — Website chat (the chat bubble)
+
+**What it does:** a chat bubble on the restaurant's website. The AI answers questions from the menu, hours and FAQs, and can save **reservations** and **pickup orders** (they appear in the dashboard) or flag **"call me back"**.
+
+**How it is safe:**
+- The AI only *asks* for an action. Our code re-checks everything (opening hours, past dates, phone number, menu, sold-out dishes) and calculates prices from *your* menu, never from the AI.
+- Your AI key stays on the server. The browser only talks to `/api/chat`.
+- Limits: 20 messages/minute per visitor, 60 messages per chat, 1000 characters per message. Paused restaurants, expired trials and Starter plans get "chat not available".
+
+**Keys you need (put them in `.env.local`, and in Vercel -> Settings -> Environment Variables):**
+| Variable | What it is |
+|---|---|
+| `OPENROUTER_API_KEY` | Create at openrouter.ai/keys, then add a few dollars of credit |
+| `AI_MODEL` | Exact model id from openrouter.ai (e.g. search "Ergo" or a Claude model) |
+| `APP_URL` | Your public address, e.g. `https://ai-receptionist-nine-gamma.vercel.app` |
+
+**Switch models any time** by changing `AI_MODEL` — no code change. Test each model on the same questions (book a table, order, ask for something off-menu) and keep the best one that is cheap enough.
+
+**Test it:**
+1. Fill the 3 variables, run `npm run dev`.
+2. Open `http://localhost:3000/chat/salecks-grill` and chat: *"Table for 3 on Friday at 7, name Sam, 713-555-0100"*.
+3. Log in as the owner -> Conversations / Reservations: the booking is there.
+4. Dashboard -> Hours & settings -> "Website chat" shows the one-line snippet for the restaurant's site.
+5. Automated tests: `npm test`.
+
+**Cost estimate:** one chat of ~10 messages is roughly 10–30k tokens in total because the menu is re-sent each time. Check the model's price per million tokens on OpenRouter; a typical small model is about $0.01–0.05 per chat, a premium model $0.05–0.20. A restaurant with 300 chats/month is therefore about $3–$60 of AI cost against a $400 plan. Set a monthly spending limit in OpenRouter.
