@@ -30,3 +30,13 @@ python3 ads/minassa_campaign.py --image creative.jpg --dry-run   # معاينة 
 python3 ads/minassa_campaign.py --image creative.jpg [--page-id ID] [--ig-user-id ID]
 ```
 السكربت يبحث عن الحساب الإعلاني بالاسم "Minassa Exchange" وعن صفحة فيسبوك تحتوي على "Minassa"، أو يمكنك تمريرهما يدوياً (`--ad-account-id act_...`، `--page-id`).
+
+## إعلان "راسلونا على واتساب" (الشركات التي توظّف عمالاً أجانب)
+الفيديو: `ads/video/Minassa_societes_WhatsApp_4K.mp4` (4K عمودي، 18 ثانية، صوت عربي فصيح).
+
+الإعداد في Ads Manager:
+1. Create ← الهدف **Engagement** (أو Sales) ← Conversion location: **Messaging apps** ← **WhatsApp**.
+2. الميزانية: 5$ يومياً. الدولة: موريتانيا. الاهتمامات: Construction، Mining، Manufacturing، Business owners.
+3. الإعلان: ارفع الفيديو، الزر **Send WhatsApp message**، والرسالة الترحيبية:
+   «السلام عليكم، نريد معرفة كيف نحوّل رواتب عمالنا إلى ذويهم عبر Minassa.»
+4. النص الأساسي: «إلى شركات المقاولات والتعدين والمصانع: حوّلوا رواتب عمالكم الأجانب إلى ذويهم في السنغال وسيراليون، بسعر معلن وإثبات تسليم لكل تحويل. راسلونا على واتساب.»
