@@ -15,6 +15,14 @@ export async function login(_prev: ActionResult, form: FormData): Promise<Action
   const password = String(form.get("password") ?? "");
   if (!email || !password) return { ok: false, message: "Please enter your email and password." };
 
+  if (!process.env.SUPABASE_SECRET_KEY?.trim()) {
+    log.error("setup.missing_secret_key", new Error("SUPABASE_SECRET_KEY is not set"));
+    return {
+      ok: false,
+      message: "Setup not finished: the server key (SUPABASE_SECRET_KEY) is missing in Vercel. Add it, then redeploy.",
+    };
+  }
+
   const supabase = await supabaseAuth();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
