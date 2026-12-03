@@ -43,7 +43,9 @@ const TAPS=[[5.6,'amt'+(NS-1)],[8.2,'benef']];const END=15.3;window.DURATION=17.
 const pre=[...new Set(TL.map(x=>x[1]))];pre.forEach(n=>{const i=new Image();i.src=img(n)});
 const A=document.getElementById('a'),B=document.getElementById('b'),cap=document.getElementById('cap'),tap=document.getElementById('tap'),ph=document.getElementById('phone');
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
-window.render=function(t){
+const TM=JSON.parse(Q.get('tm')||'null');if(TM)window.DURATION=TM[TM.length-1][0];
+const mapT=t=>{if(!TM)return t;for(let i=1;i<TM.length;i++)if(t<=TM[i][0]){const [a,b]=TM[i-1],[c,d]=TM[i];return b+(d-b)*(t-a)/(c-a)}return TM[TM.length-1][1]};
+window.render=function(t){t=mapT(t);
  let k=0;for(let i=0;i<TL.length;i++)if(t>=TL[i][0])k=i;
  const cur=TL[k],prev=TL[k-1]||cur;const typing=cur[1].startsWith('amt')&&prev[1].startsWith('amt');
  const f=typing?1:ease((t-cur[0])/0.35);
