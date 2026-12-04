@@ -10,6 +10,14 @@ import { createServerClient } from "@supabase/ssr";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // Setup not finished: show a clear page instead of crashing.
+  if (!process.env.SUPABASE_SECRET_KEY?.trim()) {
+    const setup = request.nextUrl.clone();
+    setup.pathname = "/setup-incomplete";
+    setup.search = "";
+    return NextResponse.rewrite(setup);
+  }
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {

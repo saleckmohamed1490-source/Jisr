@@ -16,7 +16,7 @@ const FEATURES = [
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
-  if (await getCurrentUser()) redirect("/dashboard");
+  if (process.env.SUPABASE_SECRET_KEY?.trim() && (await getCurrentUser())) redirect("/dashboard");
 
   return (
     <main className="flex min-h-screen flex-col lg:grid lg:grid-cols-2">
