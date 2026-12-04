@@ -17,7 +17,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','
              {id:'t3',created_at:iso(60*24*3),dest:'SLE',method:'Orange money',wallet:'Orange money',name:'Abu Conteh',phone:'+232 76 000 000',amt:8000,rate:o.rates.SLE,got:Math.round(8000*o.rates.SLE*.999),status:'recu',user_id:'demo-user'}];
  const b=await chromium.launch();const boxes={};
  async function shot(name,hash,tx,act,boxSel){
-  const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:4});
+  const p=await b.newPage({viewport:{width:390,height:790},deviceScaleFactor:4});
   await p.addInitScript(()=>{for(const k of ['mz-intro','mz-gate-guide','mz-gate'])sessionStorage.setItem(k,'1');try{Object.defineProperty(window,'Notification',{value:{permission:'denied',requestPermission:async()=>'denied'}})}catch(e){}});
   await p.route('**/*',r=>{const u=r.request().url();if(u.includes('supabase-js'))return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'mock_sb.js'),'utf8')});
    if(u.startsWith('http://localhost'))return r.continue();return r.abort()});

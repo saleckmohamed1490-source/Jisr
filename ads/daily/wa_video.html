@@ -1,0 +1,31 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="fonts/fonts.css">
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:Cairo,Inter,"Noto Color Emoji",sans-serif;color:#F4F5F7;background:radial-gradient(1000px 1100px at 50% 50%,#0c3a24 0%,#0a120e 60%,#060908 100%);position:relative}
+.top{position:absolute;top:70px;left:60px;right:60px;display:flex;justify-content:flex-start;direction:ltr}
+.brand{display:flex;align-items:center;gap:14px;font-family:Inter;font-weight:800;font-size:42px}.brand svg{width:66px;height:66px;border-radius:16px}.brand span{color:#F2BE1A}
+#ic{position:absolute;left:50%;top:230px;width:220px;height:220px;margin-left:-110px;border-radius:60px;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 120px rgba(37,211,102,.45)}#ic svg{width:150px}
+h1{position:absolute;top:490px;left:40px;right:40px;text-align:center;font-size:84px;font-weight:900;line-height:1.15}h1 b{color:#25D366}
+.it{position:absolute;right:120px;left:120px;font-size:52px;font-weight:800;background:rgba(255,255,255,.06);border:2px solid rgba(37,211,102,.35);border-radius:36px;padding:22px 34px}
+#qr{position:absolute;left:50%;top:1040px;width:520px;margin-left:-260px;background:#fff;border-radius:46px;padding:26px;box-shadow:0 0 0 12px rgba(37,211,102,.25),0 40px 140px rgba(0,0,0,.7)}#qr img{display:block;width:100%}
+#scan{position:absolute;left:26px;right:26px;height:6px;background:#25D366;box-shadow:0 0 30px #25D366;border-radius:3px}
+#link{position:absolute;top:1620px;left:0;right:0;text-align:center;font-family:Inter;font-size:36px;font-weight:700;color:#bff5d3;direction:ltr}
+#btn{position:absolute;bottom:110px;left:50%;height:130px;padding:0 80px;border-radius:65px;background:#25D366;display:flex;align-items:center;gap:22px;font-size:58px;font-weight:900;white-space:nowrap;box-shadow:0 20px 80px rgba(37,211,102,.45)}#btn svg{width:70px}
+</style></head><body>
+<div class="top"><div class="brand">LOGO<div>Minas<span>sa</span></div></div></div>
+<div id="ic">WA</div><h1 id="h">انضمّوا إلى مجموعتنا<br><b>على واتساب</b></h1>
+<div class="it" id="i0" style="top:780px">📊 سعر اليوم كل صباح</div><div class="it" id="i1" style="top:950px">📰 آخر الأخبار والتحديثات</div><div class="it" id="i2" style="top:1120px">💬 إجابات عن أسئلتكم</div>
+<div id="qr"><img src="QR"><div id="scan"></div></div><div id="link">chat.whatsapp.com/HQOzeycItBOAyeIMgzq89k</div>
+<div id="btn">WA انضم الآن</div>
+<script>
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x);const $=id=>document.getElementById(id);window.DURATION=13.6;
+window.render=function(t){
+ const a=E(t/0.6);$('ic').style.transform=`scale(${0.4+0.6*a}) rotate(${(1-a)*-20}deg)`;$('ic').style.opacity=a;
+ const h=E((t-0.3)/0.6);$('h').style.opacity=h;$('h').style.transform=`translateY(${(1-h)*40}px)`;
+ const items=[3.3,5.5,6.9];const out=E((t-9.0)/0.5);
+ items.forEach((s,i)=>{const k=E((t-s)/0.5);const el=$('i'+i);el.style.opacity=k*(1-out);el.style.transform=`translateX(${(1-k)*-80}px)`});
+ const q=E((t-9.1)/0.6);$('qr').style.opacity=q;$('qr').style.transform=`scale(${0.85+0.15*q})`;$('link').style.opacity=q;
+ $('scan').style.top=(26+468*((t*0.7)%1))+'px';$('scan').style.opacity=q;
+ const b=E((t-10.2)/0.5);$('btn').style.opacity=b;$('btn').style.transform=`translateX(-50%) scale(${0.9+0.1*b+0.03*Math.sin(t*6)*b})`;
+ $('h').style.top=(490-out*0)+'px';
+};render(0);
+</script></body></html>

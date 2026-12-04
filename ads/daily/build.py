@@ -51,19 +51,18 @@ h1{position:absolute;top:128px;left:40px;right:40px;text-align:center;font-size:
 def page(lang, h1, sub, cta, demo, body, subtop=None):
     rtl = lang == 'ar'
     st = f' style="--subtop:{subtop}px"' if subtop else ''
-    return (f'<!doctype html><html dir="{"rtl" if rtl else "ltr"}"><head><meta charset="utf-8"><link rel="stylesheet" href="../../fonts/fonts.css">{CSS}</head>'
+    return (f'<!doctype html><html dir="{"rtl" if rtl else "ltr"}"><head><meta charset="utf-8"><link rel="stylesheet" href="../../fonts/fonts.css">{CSS}{IPH_CSS}</head>'
             f'<body class="{"" if rtl else "ltr"}"{st}><div class="top"><div class="aud">{LANGNAME[lang]}</div><div class="brand">{LOGO}<div>Minas<span>sa</span></div></div></div>'
             f'<h1>{h1}</h1><div class="sub">{sub}</div>{body}<div class="fade"></div><div class="note">{demo}</div><div class="cta">⬇ {cta} <small>minassa-mr.vercel.app</small></div></body></html>')
-def phone(src, left, top, w, rot=0):
-    return f'<div class="ph" style="--w:{w}px;left:{left}px;top:{top}px;transform:rotate({rot}deg)"><img src="{src}"></div>'
+from iphone import iphone as phone, CSS as IPH_CSS
 LANGNAME = {'ar': 'العربية', 'fr': 'Français', 'wo': 'Wolof', 'ff': 'Pulaar'}
 DEMO = {'ar': 'لقطة من تطبيق Minassa · مثال توضيحي · الأسعار قابلة للتغيير', 'fr': 'Capture de l’app Minassa · exemple illustratif · taux variables',
         'wo': 'Nataal bu jóge ci Minassa · misaal rekk', 'ff': 'Nataal iwde e Minassa · misal tan'}
 CTA = {'ar': 'حمّل Minassa', 'fr': 'Téléchargez Minassa', 'wo': 'Jëlal Minassa', 'ff': 'Heɓ Minassa'}
-ROUTE = {'ar': ('حوّل أموالك إلى أهلك <b>في دقائق</b>', 'من موريتانيا إلى السنغال وسيراليون'),
-         'fr': ('Envoyez de l’argent à vos proches <b>en minutes</b>', 'De la Mauritanie vers le Sénégal et la Sierra Leone'),
-         'wo': ('Yónneel sa njaboot xaalis <b>ci ay simili</b>', 'Mauritani ba Senegaal ak Sierra Leone'),
-         'ff': ('Neldu ceede e banndiraaɓe maa <b>e nder hojomaaji</b>', 'Muritani haa Senegaal e Sierra Leone')}
+ROUTE = {'ar': ('حوّل أموالك إلى أهلك <b>في دقائق</b>', 'من موريتانيا إلى 6 دول: 🇸🇳 🇲🇱 🇨🇮 🇧🇫 🇳🇪 🇸🇱'),
+         'fr': ('Envoyez de l’argent à vos proches <b>en minutes</b>', 'De la Mauritanie vers 6 pays : 🇸🇳 🇲🇱 🇨🇮 🇧🇫 🇳🇪 🇸🇱'),
+         'wo': ('Yónneel sa njaboot xaalis <b>ci ay simili</b>', 'Mauritani ba 6 réew: 🇸🇳 🇲🇱 🇨🇮 🇧🇫 🇳🇪 🇸🇱'),
+         'ff': ('Neldu ceede e banndiraaɓe maa <b>e nder hojomaaji</b>', 'Muritani haa 6 leyɗe: 🇸🇳 🇲🇱 🇨🇮 🇧🇫 🇳🇪 🇸🇱')}
 def route_poster(lang, sc):
     h, s = ROUTE[lang]
     return page(lang, h, s, CTA[lang], DEMO[lang], phone(sc + '/amt_last.png', 260, 380, 560))
@@ -74,7 +73,7 @@ FEATURES = [
  ('pay', {'ar': ('ادفع بطريقتك', 'Bankily · Sedad · Masrvi', 'ادفع من محفظتك المعتادة في موريتانيا'), 'fr': ('Payez comme vous voulez', 'Bankily · Sedad · Masrvi', 'Avec votre portefeuille habituel en Mauritanie')}),
  ('done', {'ar': ('أرسل مجدداً', 'بضغطة واحدة', 'زر «إعادة الإرسال» يحفظ لك بيانات المستفيد'), 'fr': ('Renvoyez', 'en un geste', 'Le bouton « Renvoyer » garde les infos du bénéficiaire')}),
  ('hist', {'ar': ('كل حوالاتك', 'في مكان واحد', 'سجلّ واضح لكل ما أرسلته وحالته'), 'fr': ('Tous vos envois', 'au même endroit', 'Un historique clair, avec le statut de chaque envoi')}),
- ('benef', {'ar': ('أهلك في السنغال وسيراليون', 'Wave · Orange Money', 'يستلمون مباشرة على محافظهم'), 'fr': ('Vos proches reçoivent', 'sur Wave · Orange Money', 'Directement sur leur portefeuille mobile')}),
+ ('benef', {'ar': ('أهلك في 6 دول', 'يستلمون بسهولة', 'يستلمون مباشرة على محافظهم'), 'fr': ('Vos proches reçoivent', 'sur Wave · Orange Money', 'Directement sur leur portefeuille mobile')}),
 ]
 def feature_card(lang, k, sc):
     scr, t = FEATURES[k]; a, b, c = t[lang]
@@ -94,12 +93,12 @@ def rate_card(lang, sc):
 # ---------------- captions ----------------
 LINK = 'https://minassa-mr.vercel.app/'
 CAP = {
- 'route': {'ar': 'حوّل أموالك إلى أهلك في دقائق 💸\nمن موريتانيا إلى السنغال وسيراليون، بسعر معلن قبل الإرسال وتتبّع مباشر.\n\nحمّل Minassa 👇\n' + LINK + '\n\n#Minassa #موريتانيا #السنغال #سيراليون',
-           'fr': 'Envoyez de l’argent à vos proches en quelques minutes 💸\nDe la Mauritanie vers le Sénégal et la Sierra Leone, taux affiché et suivi en direct.\n\nTéléchargez Minassa 👇\n' + LINK + '\n\n#Minassa #Mauritanie #Sénégal #SierraLeone',
-           'wo': 'Yónneel sa njaboot xaalis ci ay simili 💸\nMauritani ba Senegaal ak Sierra Leone.\n\nJëlal Minassa 👇\n' + LINK + '\n\n#Minassa #Senegaal #Mauritani',
-           'ff': 'Neldu ceede e banndiraaɓe maa e nder hojomaaji 💸\nMuritani haa Senegaal e Sierra Leone.\n\nHeɓ Minassa 👇\n' + LINK + '\n\n#Minassa #Pulaar #Senegaal #Muritani'},
- 'feature': {'ar': '{a} {b} ✅\n{c}.\nمن موريتانيا إلى السنغال وسيراليون.\n\nحمّل Minassa 👇\n' + LINK + '\n\n#Minassa #تحويل_الأموال',
-             'fr': '{a} {b} ✅\n{c}.\nDe la Mauritanie vers le Sénégal et la Sierra Leone.\n\nTéléchargez Minassa 👇\n' + LINK + '\n\n#Minassa #TransfertDArgent'},
+ 'route': {'ar': 'حوّل أموالك إلى أهلك في دقائق 💸\nمن موريتانيا إلى السنغال ومالي وساحل العاج وبوركينا فاسو والنيجر وسيراليون، بسعر معلن قبل الإرسال وتتبّع مباشر.\n\nحمّل Minassa 👇\n' + LINK + '\n\n#Minassa #موريتانيا #السنغال #سيراليون',
+           'fr': 'Envoyez de l’argent à vos proches en quelques minutes 💸\nDe la Mauritanie vers le Sénégal, le Mali, la Côte d’Ivoire, le Burkina Faso, le Niger et la Sierra Leone, taux affiché et suivi en direct.\n\nTéléchargez Minassa 👇\n' + LINK + '\n\n#Minassa #Mauritanie #Sénégal #SierraLeone',
+           'wo': 'Yónneel sa njaboot xaalis ci ay simili 💸\nMauritani ba Senegaal, Mali, Kodiwaar, Burkina, Niseer ak Sierra Leone.\n\nJëlal Minassa 👇\n' + LINK + '\n\n#Minassa #Senegaal #Mauritani',
+           'ff': 'Neldu ceede e banndiraaɓe maa e nder hojomaaji 💸\nMuritani haa Senegaal, Mali, Kodiwaar, Burkina, Niseer e Sierra Leone.\n\nHeɓ Minassa 👇\n' + LINK + '\n\n#Minassa #Pulaar #Senegaal #Muritani'},
+ 'feature': {'ar': '{a} {b} ✅\n{c}.\nمن موريتانيا إلى السنغال ومالي وساحل العاج وبوركينا فاسو والنيجر وسيراليون.\n\nحمّل Minassa 👇\n' + LINK + '\n\n#Minassa #تحويل_الأموال',
+             'fr': '{a} {b} ✅\n{c}.\nDe la Mauritanie vers le Sénégal, le Mali, la Côte d’Ivoire, le Burkina Faso, le Niger et la Sierra Leone.\n\nTéléchargez Minassa 👇\n' + LINK + '\n\n#Minassa #TransfertDArgent'},
  'rate': {'ar': 'سعر اليوم من Minassa 📊\n🇸🇳 1 000 MRU = {xof} CFA\n🇸🇱 1 000 MRU = {sle} SLE\nالرسوم: {fee} · السعر قابل للتغيير، والسعر النهائي يظهر في التطبيق قبل التأكيد.\n\n' + LINK + '\n\n#Minassa #سعر_اليوم',
           'fr': 'Le taux du jour chez Minassa 📊\n🇸🇳 1 000 MRU = {xof} CFA\n🇸🇱 1 000 MRU = {sle} SLE\nFrais : {fee} · taux susceptible de changer, le taux final s’affiche dans l’app avant confirmation.\n\n' + LINK + '\n\n#Minassa #TauxDuJour'},
  'video': {'ar': 'أرسل أموالك من موريتانيا إلى {d} في دقائق 📲\nالسعر واضح قبل الإرسال، وتتبّع حوالتك لحظة بلحظة.\n\nحمّل Minassa 👇\n' + LINK + '\n\n#Minassa #موريتانيا',
