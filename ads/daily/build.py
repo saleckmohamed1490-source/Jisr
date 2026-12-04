@@ -140,7 +140,10 @@ for name, kind, lang, h in jobs:
     posts.append(dict(file=name + '.jpg', type='photo', kind=kind, lang=lang, caption=cap))
 for i in ([] if os.environ.get("SKIP_VIDEO") else range(2)):
     lang = vid_lang[i]; dest, sd = sets[i]; fn = f'vid{i+1}.mp4'
-    subprocess.run(['node', os.path.join(HERE, 'render_real.js'), sd, lang, CUR[dest][0], os.path.join(OUT, fn)], check=True)
+    VO = {'ar': '[[0,0],[3.75,2.6],[7.5,6.3],[8.85,8.7],[12.25,11.3],[15.2,13.5],[16.35,15.3],[19.6,17.5]]',
+          'fr': '[[0,0],[2.7,2.6],[6.55,6.3],[8.15,8.7],[10.9,11.3],[13.05,13.5],[14.4,15.3],[17.8,17.5]]'}
+    env = dict(os.environ, TM=VO[lang], AUDIO=os.path.join(HERE, 'voice', f'vo_{lang}.mp3'))  # voiceover synced to scenes
+    subprocess.run(['node', os.path.join(HERE, 'render_real.js'), sd, lang, CUR[dest][0], os.path.join(OUT, fn)], check=True, env=env)
     posts.append(dict(file=fn, type='reel' if i == 0 else 'video', kind='video', lang=lang, caption=CAP['video'][lang].format(d=DNAME[lang][dest])))
 json.dump(dict(day=day, rates=rates, fee=fee, posts=posts), open(os.path.join(OUT, 'plan.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(json.dumps([(p['file'], p['kind'], p['lang']) for p in posts]))
