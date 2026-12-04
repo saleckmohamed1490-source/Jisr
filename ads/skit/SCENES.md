@@ -18,3 +18,9 @@ prices in old ouguiya. App rate (Supabase config): 5000 CFA = 375 MRU ≈ 3 750 
 | 7 | Close-up from phone POV, last tap, calls mother | "يا الوالدة، الفلوس جاتك. امشي اشري اللي تبغي، يا حبيبتي." | todo |
 
 Then: concat scenes (ffmpeg), end card from real_video.html end card, publish via Windsor create_reel.
+
+## Animated version (built locally)
+- `skit_tpl.html` – illustrated scenes (street/taxi, bus, exchange queue, counter, wait+receipt, cost comparison, Minassa real app in iPhone, home, call to mother, end card); `make.py` fills the iPhone frame -> `out/skit.html`.
+- App screens: `node ../daily/capture.js '{"dest":"XOF","amt":375,...}' out/cap` (375 MRU -> 4 995 CFA).
+- Voices in `voice/` (ElevenLabs eleven_v4: Dawood = hero, Ilyas = driver/cashier, Tareq = narrator, Mansour = home man).
+- Mix: see commit; render: `DSF=2 node ../daily/render_page.js out/skit.html out/minassa_skit_ar.mp4 out/mix_a.wav`.
