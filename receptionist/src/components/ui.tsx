@@ -6,7 +6,7 @@ import { Globe, MessageCircle, Phone } from "lucide-react";
 /* ------------------------------------------------------------------ inputs */
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-xs outline-none transition placeholder:text-zinc-400 hover:border-zinc-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+  "h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-xs outline-none transition-all duration-300 ease-[var(--ease-soft)] placeholder:text-zinc-400 placeholder:transition-opacity hover:border-zinc-300 hover:shadow-sm focus:border-indigo-500 focus:shadow-md focus:shadow-indigo-500/10 focus:ring-4 focus:ring-indigo-500/10 focus:placeholder:opacity-60";
 
 export const textareaClass = inputClass.replace("h-10", "min-h-24 py-2");
 
@@ -36,9 +36,9 @@ export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
 export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
   const base =
-    "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:pointer-events-none disabled:opacity-60";
+    "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-all duration-300 ease-[var(--ease-soft)] hover:scale-[1.03] hover:shadow-md active:scale-[0.98] outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:pointer-events-none disabled:opacity-60";
   const styles: Record<ButtonVariant, string> = {
-    primary: "bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500",
+    primary: "bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500 hover:shadow-indigo-600/30",
     secondary: "border border-zinc-200 bg-white text-zinc-800 shadow-xs hover:bg-zinc-50 hover:border-zinc-300",
     danger: "border border-rose-200 bg-white text-rose-600 shadow-xs hover:bg-rose-50",
     ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
@@ -77,7 +77,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] ${
+      className={`rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition-all duration-300 ${
         padded ? "p-5 sm:p-6" : ""
       } ${className}`}
     >
@@ -208,7 +208,7 @@ export function StatCard({
   hint?: string;
 }) {
   const body = (
-    <Card className={`h-full ${href ? "transition hover:border-zinc-300 hover:shadow-md hover:shadow-zinc-900/5" : ""}`}>
+    <Card className={`lift h-full ${href ? "hover:border-zinc-300" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-zinc-500">{label}</p>
         <span className={`flex size-9 items-center justify-center rounded-xl ring-1 ${statTones[tone]}`}>

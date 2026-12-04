@@ -65,7 +65,7 @@ function ConversationLink({ restaurantId, id }: { restaurantId: string; id: stri
 export function ReservationCard({ r, timeZone }: { r: Reservation; timeZone: string }) {
   const d = dateParts(r.date_time, timeZone);
   return (
-    <Card padded={false} className="flex flex-col overflow-hidden">
+    <Card padded={false} className="lift lift-sm flex flex-col overflow-hidden">
       <div className="flex gap-4 p-5">
         <div className="flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-zinc-200 text-center">
           <span className="w-full bg-indigo-600 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
@@ -119,7 +119,7 @@ export function ReservationCard({ r, timeZone }: { r: Reservation; timeZone: str
 
 export function OrderCard({ o, timeZone }: { o: Order; timeZone: string }) {
   return (
-    <Card padded={false} className="flex flex-col overflow-hidden">
+    <Card padded={false} className="lift lift-sm flex flex-col overflow-hidden">
       <div className="p-5">
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
@@ -204,7 +204,7 @@ export function ConversationRow({ c, timeZone }: { c: Conversation; timeZone: st
     <li>
       <Link
         href={`/dashboard/${c.restaurant_id}/conversations/${c.id}`}
-        className="flex gap-3 px-5 py-4 transition hover:bg-zinc-50"
+        className="flex gap-3 px-5 py-4 transition-all duration-300 ease-[var(--ease-soft)] hover:bg-zinc-50 hover:pl-6"
       >
         <Avatar name={c.customer_name} />
         <div className="min-w-0 flex-1">

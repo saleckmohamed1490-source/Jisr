@@ -47,7 +47,7 @@ export function SidebarNav({ sections }: { sections: NavSection[] }) {
           {section.title ? (
             <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{section.title}</p>
           ) : null}
-          <ul className="space-y-0.5">
+          <ul className="stagger-left space-y-0.5 [--stagger:45ms]">
             {section.items.map((item) => {
               const Icon = ICONS[item.icon];
               const active = isActive(item);
@@ -55,11 +55,11 @@ export function SidebarNav({ sections }: { sections: NavSection[] }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300 ease-[var(--ease-soft)] hover:translate-x-0.5 ${
                       active ? "bg-indigo-50 text-indigo-700" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                     }`}
                   >
-                    <Icon className={`size-[18px] ${active ? "text-indigo-600" : "text-zinc-400 group-hover:text-zinc-600"}`} />
+                    <Icon className={`size-[18px] transition-colors duration-300 ${active ? "text-indigo-600" : "text-zinc-400 group-hover:text-zinc-600"}`} />
                     <span className="flex-1">{item.label}</span>
                     {item.badge ? (
                       <span className="rounded-full bg-indigo-600 px-1.5 py-px text-[11px] font-semibold text-white">
@@ -90,7 +90,7 @@ export function MobileNav({ sections }: { sections: NavSection[] }) {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-300 active:scale-95 ${
               active ? "bg-zinc-900 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200"
             }`}
           >

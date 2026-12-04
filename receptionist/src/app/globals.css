@@ -29,3 +29,101 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.45;
   cursor: pointer;
 }
+
+/* =====================================================================
+   Motion system — every animation lives here so it is easy to tune.
+   Change the timing tokens below to make everything faster/slower.
+   ===================================================================== */
+:root {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1); /* smooth "ease-out-quint" */
+  --dur-in: 0.55s; /* how long an element takes to appear */
+  --dur-ui: 0.3s; /* hover / focus transitions */
+  --stagger: 70ms; /* delay between items in a list */
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-left {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 25px) scale(0.95); }
+}
+@keyframes blob-pulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+/* Appear once. Optional per-element order: style={{ "--i": 3 }} */
+.reveal,
+.reveal-left,
+.reveal-fade {
+  animation-duration: var(--dur-in);
+  animation-timing-function: var(--ease-soft);
+  animation-fill-mode: backwards; /* "backwards" so hover transforms still work after the entrance */
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.reveal { animation-name: fade-up; }
+.reveal-left { animation-name: fade-left; }
+.reveal-fade { animation-name: fade-in; }
+
+/* Children appear one after another (no need to set --i by hand).
+   Optional: [--stagger-start:300ms] to wait before the first one. */
+.stagger > *,
+.stagger-left > * {
+  animation-duration: var(--dur-in);
+  animation-timing-function: var(--ease-soft);
+  animation-fill-mode: backwards; /* "backwards" so hover transforms still work after the entrance */
+}
+.stagger > * { animation-name: fade-up; }
+.stagger-left > * { animation-name: fade-left; }
+.stagger > *:nth-child(1), .stagger-left > *:nth-child(1) { animation-delay: calc(var(--stagger-start, 0ms) + 0 * var(--stagger)); }
+.stagger > *:nth-child(2), .stagger-left > *:nth-child(2) { animation-delay: calc(var(--stagger-start, 0ms) + 1 * var(--stagger)); }
+.stagger > *:nth-child(3), .stagger-left > *:nth-child(3) { animation-delay: calc(var(--stagger-start, 0ms) + 2 * var(--stagger)); }
+.stagger > *:nth-child(4), .stagger-left > *:nth-child(4) { animation-delay: calc(var(--stagger-start, 0ms) + 3 * var(--stagger)); }
+.stagger > *:nth-child(5), .stagger-left > *:nth-child(5) { animation-delay: calc(var(--stagger-start, 0ms) + 4 * var(--stagger)); }
+.stagger > *:nth-child(6), .stagger-left > *:nth-child(6) { animation-delay: calc(var(--stagger-start, 0ms) + 5 * var(--stagger)); }
+.stagger > *:nth-child(7), .stagger-left > *:nth-child(7) { animation-delay: calc(var(--stagger-start, 0ms) + 6 * var(--stagger)); }
+.stagger > *:nth-child(8), .stagger-left > *:nth-child(8) { animation-delay: calc(var(--stagger-start, 0ms) + 7 * var(--stagger)); }
+.stagger > *:nth-child(9), .stagger-left > *:nth-child(9) { animation-delay: calc(var(--stagger-start, 0ms) + 8 * var(--stagger)); }
+.stagger > *:nth-child(n + 10), .stagger-left > *:nth-child(n + 10) { animation-delay: calc(var(--stagger-start, 0ms) + 9 * var(--stagger)); }
+
+/* Soft floating background blobs */
+.blob {
+  animation: blob-drift 18s ease-in-out infinite, blob-pulse 9s ease-in-out infinite;
+  will-change: transform;
+}
+.blob-slow { animation-duration: 26s, 13s; animation-direction: reverse, normal; }
+
+/* Hover "lift" for cards and rows: grows a little + soft shadow */
+.lift {
+  transition:
+    transform var(--dur-ui) var(--ease-soft),
+    box-shadow var(--dur-ui) var(--ease-soft),
+    border-color var(--dur-ui) var(--ease-soft),
+    background-color var(--dur-ui) var(--ease-soft);
+}
+.lift:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 30px -10px rgba(24, 24, 27, 0.15), 0 4px 10px -6px rgba(24, 24, 27, 0.08);
+}
+.lift-sm:hover { transform: translateY(-1px) scale(1.01); }
+
+/* Respect people who turn animations off on their phone/computer. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

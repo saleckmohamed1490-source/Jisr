@@ -54,7 +54,7 @@ export default async function Overview({ params }: PageProps<"/dashboard/[restau
     <>
       <PageHeader title="Overview" subtitle={`What your AI receptionist handled for ${restaurant.name}.`} />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Conversations (7 days)" value={weekCount} icon={MessagesSquare} tone="indigo" href={`${base}/conversations`} />
         <StatCard label="New reservations" value={badges.reservations} icon={CalendarCheck} tone="violet" href={`${base}/reservations?filter=new`} hint="Waiting for you to confirm" />
         <StatCard label="New orders" value={badges.orders} icon={ShoppingBag} tone="emerald" href={`${base}/orders`} />

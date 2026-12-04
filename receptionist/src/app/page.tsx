@@ -22,10 +22,10 @@ export default function Home() {
     <div className="bg-white">
       {/* Hero */}
       <div className="relative overflow-hidden bg-zinc-950 text-white">
-        <div className="pointer-events-none absolute left-1/2 top-0 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/30 blur-3xl" />
-        <div className="pointer-events-none absolute -right-40 bottom-0 size-[28rem] rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/2 top-0 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/30 blur-3xl blob" />
+        <div className="pointer-events-none absolute -right-40 bottom-0 size-[28rem] rounded-full bg-violet-600/20 blur-3xl blob blob-slow" />
         <SiteHeader dark />
-        <section className="relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-28 pt-16 text-center sm:pt-24">
+        <section className="stagger relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-28 pt-16 text-center sm:pt-24 [--stagger:110ms]">
           <span className="mb-6 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-zinc-300">
             AI receptionist for restaurants
           </span>
@@ -58,10 +58,10 @@ export default function Home() {
         <p className="mx-auto mt-3 max-w-xl text-center text-zinc-500">
           Every missed call is a missed table or order. Your AI receptionist picks up every time.
         </p>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+            <div key={title} className="lift group rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm hover:border-indigo-200">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white">
                 <Icon className="size-5" />
               </span>
               <h3 className="mt-4 font-semibold text-zinc-900">{title}</h3>
@@ -76,14 +76,14 @@ export default function Home() {
         <div className="mx-auto max-w-4xl px-6">
           <h2 className="text-center text-3xl font-semibold tracking-tight text-zinc-900">Simple monthly pricing</h2>
           <p className="mt-3 text-center text-zinc-500">Free trial. No setup fee. Cancel anytime.</p>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="stagger mt-12 grid gap-6 md:grid-cols-2">
             {(Object.keys(PLANS) as (keyof typeof PLANS)[]).map((key) => {
               const plan = PLANS[key];
               const featured = key === "pro";
               return (
                 <div
                   key={key}
-                  className={`relative rounded-2xl bg-white p-7 shadow-sm ${
+                  className={`lift relative rounded-2xl bg-white p-7 shadow-sm ${
                     featured ? "ring-2 ring-indigo-600" : "ring-1 ring-zinc-200"
                   }`}
                 >

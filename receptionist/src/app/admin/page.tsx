@@ -48,7 +48,7 @@ export default async function AdminHome() {
         }
       />
 
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="stagger mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Monthly revenue" value={`$${mrr.toLocaleString("en-US")}`} icon={DollarSign} tone="emerald" />
         <StatCard label="Paying restaurants" value={active.length} icon={Store} tone="indigo" />
         <StatCard label="In free trial" value={trials} icon={Hourglass} tone="amber" />
@@ -68,14 +68,14 @@ export default async function AdminHome() {
             <span>Status</span>
             <span />
           </div>
-          <ul className="divide-y divide-zinc-100">
+          <ul className="stagger divide-y divide-zinc-100 [--stagger:50ms] [--stagger-start:200ms]">
             {rows.map((r) => {
               const t = trialInfo(r.status, r.trial_ends_at);
               return (
                 <li key={r.id}>
                   <Link
                     href={`/admin/restaurants/${r.id}`}
-                    className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 transition hover:bg-zinc-50 md:grid-cols-[1fr_140px_150px_170px_24px]"
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 transition-all duration-300 ease-[var(--ease-soft)] hover:bg-zinc-50 hover:pl-6 md:grid-cols-[1fr_140px_150px_170px_24px]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-zinc-100 to-zinc-200 font-semibold text-zinc-700">
