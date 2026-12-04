@@ -1,36 +1,121 @@
-import { ArrowRight } from "lucide-react";
-import { Logo } from "@/components/logo";
+import { ArrowRight, CalendarCheck, Check, Clock, Languages, MessageCircle, PhoneCall, ShoppingBag } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { PLANS } from "@/lib/types";
 
-// Temporary home page. Phase 5 replaces it with the full sales landing page.
+const FEATURES = [
+  { icon: PhoneCall, title: "Answers every call", text: "A natural voice that knows your menu, hours and policies — even in the dinner rush." },
+  { icon: MessageCircle, title: "Website chat & DMs", text: "The same assistant replies on your website and Instagram / Facebook messages." },
+  { icon: CalendarCheck, title: "Takes reservations", text: "Checks your opening hours, collects name, phone and party size, then saves it for you." },
+  { icon: ShoppingBag, title: "Pickup orders", text: "Only items on your menu, real prices, sold-out dishes refused automatically." },
+  { icon: Languages, title: "English & Spanish", text: "Replies in your customer's language." },
+  { icon: Clock, title: "Works 24/7", text: "No sick days, no hold music, no missed calls after closing." },
+];
+
+const PLAN_FEATURES: Record<keyof typeof PLANS, string[]> = {
+  starter: ["AI phone answering 24/7", "Reservations & pickup orders", "Dashboard with every conversation", "Call-back alerts"],
+  pro: ["Everything in Starter", "Website chat widget", "Instagram & Facebook messages", "Priority setup & support"],
+};
+
 export default function Home() {
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden bg-zinc-950 text-white">
-      <div className="pointer-events-none absolute left-1/2 top-0 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/30 blur-3xl" />
-      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
-        <Logo light href="/" />
-        <ButtonLink href="/login" variant="secondary" className="border-white/15 bg-white/5 text-white hover:bg-white/10">
-          Log in
-        </ButtonLink>
-      </header>
-      <section className="relative mx-auto flex max-w-3xl flex-1 flex-col items-center justify-center px-6 pb-24 text-center">
-        <span className="mb-6 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-zinc-300">
-          AI receptionist for restaurants
-        </span>
-        <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
-          Never miss a call{" "}
-          <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">again.</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-lg text-zinc-400">
-          Answers your phone, website chat and Instagram DMs 24/7. Takes reservations and pickup orders, and sends you
-          a summary of every conversation.
+    <div className="bg-white">
+      {/* Hero */}
+      <div className="relative overflow-hidden bg-zinc-950 text-white">
+        <div className="pointer-events-none absolute left-1/2 top-0 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/30 blur-3xl" />
+        <div className="pointer-events-none absolute -right-40 bottom-0 size-[28rem] rounded-full bg-violet-600/20 blur-3xl" />
+        <SiteHeader dark />
+        <section className="relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-28 pt-16 text-center sm:pt-24">
+          <span className="mb-6 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-zinc-300">
+            AI receptionist for restaurants
+          </span>
+          <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
+            Never miss a call{" "}
+            <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">again.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-zinc-400">
+            Answers your phone, website chat and Instagram DMs 24/7. Takes reservations and pickup orders, and shows you
+            every conversation.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="#pricing" className="h-11 px-5 text-[15px]">
+              See pricing <ArrowRight className="size-4" />
+            </ButtonLink>
+            <ButtonLink
+              href="/login"
+              variant="secondary"
+              className="h-11 border-white/15 bg-white/5 px-5 text-[15px] text-white hover:bg-white/10"
+            >
+              Log in
+            </ButtonLink>
+          </div>
+        </section>
+      </div>
+
+      {/* Features */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-center text-3xl font-semibold tracking-tight text-zinc-900">Your new front-of-house teammate</h2>
+        <p className="mx-auto mt-3 max-w-xl text-center text-zinc-500">
+          Every missed call is a missed table or order. Your AI receptionist picks up every time.
         </p>
-        <div className="mt-8">
-          <ButtonLink href="/login" className="h-11 px-5 text-[15px]">
-            Go to dashboard <ArrowRight className="size-4" />
-          </ButtonLink>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+                <Icon className="size-5" />
+              </span>
+              <h3 className="mt-4 font-semibold text-zinc-900">{title}</h3>
+              <p className="mt-1.5 text-sm text-zinc-600">{text}</p>
+            </div>
+          ))}
         </div>
       </section>
-    </main>
+
+      {/* Pricing */}
+      <section id="pricing" className="scroll-mt-6 bg-zinc-50 py-20">
+        <div className="mx-auto max-w-4xl px-6">
+          <h2 className="text-center text-3xl font-semibold tracking-tight text-zinc-900">Simple monthly pricing</h2>
+          <p className="mt-3 text-center text-zinc-500">Free trial. No setup fee. Cancel anytime.</p>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {(Object.keys(PLANS) as (keyof typeof PLANS)[]).map((key) => {
+              const plan = PLANS[key];
+              const featured = key === "pro";
+              return (
+                <div
+                  key={key}
+                  className={`relative rounded-2xl bg-white p-7 shadow-sm ${
+                    featured ? "ring-2 ring-indigo-600" : "ring-1 ring-zinc-200"
+                  }`}
+                >
+                  {featured ? (
+                    <span className="absolute -top-3 left-7 rounded-full bg-indigo-600 px-3 py-0.5 text-xs font-medium text-white">
+                      Most popular
+                    </span>
+                  ) : null}
+                  <h3 className="text-lg font-semibold text-zinc-900">{key === "pro" ? "Pro" : "Starter"}</h3>
+                  <p className="mt-1 text-sm text-zinc-500">{plan.label.split("—")[1]?.trim()}</p>
+                  <p className="mt-5">
+                    <span className="text-4xl font-semibold tracking-tight text-zinc-900">${plan.price}</span>
+                    <span className="text-zinc-500"> / month per location</span>
+                  </p>
+                  <ul className="mt-6 space-y-2.5">
+                    {PLAN_FEATURES[key].map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-zinc-700">
+                        <Check className="mt-0.5 size-4 shrink-0 text-indigo-600" /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-8 text-center text-sm text-zinc-500">
+            Prices in USD. 14-day money-back guarantee on your first payment.
+          </p>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </div>
   );
 }
