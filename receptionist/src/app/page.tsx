@@ -13,8 +13,9 @@ const FEATURES = [
 ];
 
 const PLAN_FEATURES: Record<keyof typeof PLANS, string[]> = {
-  starter: ["AI phone answering 24/7", "Reservations & pickup orders", "Dashboard with every conversation", "Call-back alerts"],
-  pro: ["Everything in Starter", "Website chat widget", "Instagram & Facebook messages", "Priority setup & support"],
+  starter: ["150 call minutes a month", "Bookings, orders & questions", "Dashboard with every conversation", "Call-back alerts"],
+  pro: ["500 call minutes a month", "Everything in Starter", "Website chat widget", "Instagram & Facebook messages", "Priority setup & support"],
+  business: ["Everything in Pro", "1,200 call minutes a month", "Multiple locations", "Dedicated onboarding"],
 };
 
 export default function Home() {
@@ -27,7 +28,7 @@ export default function Home() {
         <SiteHeader dark />
         <section className="stagger relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-28 pt-16 text-center sm:pt-24 [--stagger:110ms]">
           <span className="mb-6 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-zinc-300">
-            AI receptionist for restaurants
+            AI receptionist for restaurants and local businesses
           </span>
           <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
             Never miss a call{" "}
@@ -38,8 +39,15 @@ export default function Home() {
             every conversation.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="#pricing" className="h-11 px-5 text-[15px]">
-              See pricing <ArrowRight className="size-4" />
+            <ButtonLink href="/signup" className="h-11 px-5 text-[15px]">
+              Start free trial <ArrowRight className="size-4" />
+            </ButtonLink>
+            <ButtonLink
+              href="#pricing"
+              variant="secondary"
+              className="h-11 border-white/15 bg-white/5 px-5 text-[15px] text-white hover:bg-white/10"
+            >
+              See pricing
             </ButtonLink>
             <ButtonLink
               href="/login"
@@ -73,10 +81,10 @@ export default function Home() {
 
       {/* Pricing */}
       <section id="pricing" className="scroll-mt-6 bg-zinc-50 py-20">
-        <div className="mx-auto max-w-4xl px-6">
+        <div className="mx-auto max-w-5xl px-6">
           <h2 className="text-center text-3xl font-semibold tracking-tight text-zinc-900">Simple monthly pricing</h2>
           <p className="mt-3 text-center text-zinc-500">Free trial. No setup fee. Cancel anytime.</p>
-          <div className="stagger mt-12 grid gap-6 md:grid-cols-2">
+          <div className="stagger mt-12 grid gap-6 md:grid-cols-3">
             {(Object.keys(PLANS) as (keyof typeof PLANS)[]).map((key) => {
               const plan = PLANS[key];
               const featured = key === "pro";
@@ -92,8 +100,8 @@ export default function Home() {
                       Most popular
                     </span>
                   ) : null}
-                  <h3 className="text-lg font-semibold text-zinc-900">{key === "pro" ? "Pro" : "Starter"}</h3>
-                  <p className="mt-1 text-sm text-zinc-500">{plan.label.split("—")[1]?.trim()}</p>
+                  <h3 className="text-lg font-semibold text-zinc-900">{key[0].toUpperCase() + key.slice(1)}</h3>
+                  <p className="mt-1 text-sm text-zinc-500">{plan.minutes.toLocaleString("en-US")} call minutes / month</p>
                   <p className="mt-5">
                     <span className="text-4xl font-semibold tracking-tight text-zinc-900">${plan.price}</span>
                     <span className="text-zinc-500"> / month per location</span>
@@ -105,12 +113,15 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
+                  <ButtonLink href="/signup" variant={featured ? "primary" : "secondary"} className="mt-7 w-full justify-center">
+                    Start free trial
+                  </ButtonLink>
                 </div>
               );
             })}
           </div>
           <p className="mt-8 text-center text-sm text-zinc-500">
-            Prices in USD. 14-day money-back guarantee on your first payment.
+            Prices in USD. Extra call minutes are billed at the rate shown in your plan. 14-day money-back guarantee on your first payment.
           </p>
         </div>
       </section>

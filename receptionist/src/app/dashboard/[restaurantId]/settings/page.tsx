@@ -5,7 +5,7 @@ import { ActionForm, SubmitButton } from "@/components/forms";
 import { Card, CardHeader, Field, PageHeader, inputClass } from "@/components/ui";
 import { RestaurantFields } from "@/components/restaurant-fields";
 import { WEEKDAY_LABELS } from "@/lib/hours";
-import { WEEKDAYS } from "@/lib/types";
+import { CHAT_PLANS, WEEKDAYS } from "@/lib/types";
 import { changePassword, updateHours, updateSettings } from "../actions";
 
 export const metadata = { title: "Hours & settings" };
@@ -76,7 +76,7 @@ export default async function SettingsPage({ params }: PageProps<"/dashboard/[re
           </ActionForm>
         </Card>
 
-        {restaurant.plan === "pro" ? (
+        {CHAT_PLANS.includes(restaurant.plan) ? (
           <Card>
             <CardHeader
               icon={MessageSquareText}

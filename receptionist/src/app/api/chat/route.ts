@@ -5,7 +5,7 @@ import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { FALLBACK_REPLY, runAgent } from "@/lib/ai/agent";
 import { openRouterChat } from "@/lib/ai/llm";
 import { rateLimit } from "@/lib/ai/rate-limit";
-import type { Faq, MenuItem, Restaurant, TranscriptLine } from "@/lib/types";
+import { CHAT_PLANS, type Faq, type MenuItem, type Restaurant, type TranscriptLine } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 
     const trialOver =
       restaurant.status === "trial" && restaurant.trial_ends_at && new Date(restaurant.trial_ends_at) < new Date();
-    if (restaurant.status === "paused" || trialOver || restaurant.plan !== "pro") {
+    if (restaurant.status === "paused" || trialOver || !CHAT_PLANS.includes(restaurant.plan)) {
       log.warn("chat.unavailable", { restaurantId: restaurant.id, status: restaurant.status, plan: restaurant.plan });
       return json({ error: "Chat is not available right now. Please call the restaurant." }, 403);
     }

@@ -87,7 +87,7 @@ export default async function AdminHome() {
                       </div>
                     </div>
                     <span className="hidden text-sm text-zinc-700 md:block">
-                      {r.plan === "pro" ? "Pro" : "Starter"}{" "}
+                      {r.plan[0].toUpperCase() + r.plan.slice(1)}{" "}
                       <span className="text-zinc-400">· ${PLANS[r.plan].price}</span>
                     </span>
                     <span className="hidden text-sm tabular-nums text-zinc-700 md:block">{r.conversations[0]?.count ?? 0}</span>

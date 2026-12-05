@@ -5,6 +5,7 @@ import { formatMoney, formatDateTime, zonedLocalToIso } from "@/lib/format";
 import { formatRanges } from "@/lib/hours";
 import { WEEKDAYS, type MenuItem, type OrderItem, type Restaurant } from "@/lib/types";
 import { isOpenAt } from "@/lib/ai/time";
+import { businessTypeOf } from "@/lib/business-types";
 
 /**
  * The actions the AI is allowed to take. The AI only ASKS for them; this file
@@ -336,8 +337,22 @@ async function requestCallback(ctx: ToolContext, raw: unknown): Promise<ToolResu
 }
 
 /** Runs a tool by name. Never throws: failures go back to the AI as ok:false. */
+/** The tools this kind of business may use (a salon takes appointments but no pickup orders). */
+export function toolsFor(restaurant: Pick<Restaurant, "business_type">): typeof TOOL_DEFINITIONS {
+  const cfg = businessTypeOf(restaurant.business_type);
+  return TOOL_DEFINITIONS.filter((t) => {
+    if (t.function.name === "create_reservation") return cfg.takesBookings;
+    if (t.function.name === "create_order") return cfg.takesOrders;
+    return true;
+  });
+}
+
 export async function runTool(ctx: ToolContext, name: string, rawArgs: unknown): Promise<ToolResult> {
   try {
+    // Server-side enforcement: never trust the AI to only call the tools it was shown.
+    if (!toolsFor(ctx.restaurant).some((t) => t.function.name === name) && name !== "get_current_time") {
+      return { ok: false, message: "This business does not take that kind of request here. Offer a callback from staff instead." };
+    }
     switch (name) {
       case "create_reservation":
         return await createReservation(ctx, rawArgs);

@@ -1,5 +1,5 @@
 import { log } from "@/lib/logger";
-import { TOOL_DEFINITIONS, runTool, type ToolContext } from "@/lib/ai/tools";
+import { TOOL_DEFINITIONS, runTool, toolsFor, type ToolContext } from "@/lib/ai/tools";
 import type { TranscriptLine } from "@/lib/types";
 
 export type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
@@ -17,7 +17,7 @@ export type ChatFn = (input: {
 const MAX_TOOL_ROUNDS = 5;
 const HISTORY_LINES = 30;
 export const FALLBACK_REPLY =
-  "Sorry, I'm having trouble right now. Please call the restaurant directly and they'll be happy to help.";
+  "Sorry, I'm having trouble right now. Please call us directly and we'll be happy to help.";
 
 /** Our stored transcript -> messages the model understands. */
 export function transcriptToMessages(transcript: TranscriptLine[]): ChatMessage[] {
@@ -45,7 +45,7 @@ export async function runAgent(input: {
   const toolsUsed: string[] = [];
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const msg = await input.chat({ messages, tools: TOOL_DEFINITIONS });
+    const msg = await input.chat({ messages, tools: toolsFor(input.ctx.restaurant) });
 
     if (!msg.tool_calls || msg.tool_calls.length === 0) {
       const text = (msg.content ?? "").trim();

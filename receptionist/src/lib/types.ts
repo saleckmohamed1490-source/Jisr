@@ -12,10 +12,14 @@ export type Weekday = (typeof WEEKDAYS)[number];
 export type TimeRange = { open: string; close: string }; // "HH:MM" 24h
 export type OpeningHours = Partial<Record<Weekday, TimeRange[]>>;
 
+/** Voice minutes are the only real cost for us (~$0.10/min), so each plan includes a fixed amount. */
 export const PLANS = {
-  starter: { label: "Starter — calls", price: 250 },
-  pro: { label: "Pro — calls + chat + Instagram/Facebook", price: 400 },
+  starter: { label: "Starter — 150 call minutes", price: 99, minutes: 150, overage: 0.25 },
+  pro: { label: "Pro — 500 call minutes + chat + Instagram/Facebook", price: 199, minutes: 500, overage: 0.2 },
+  business: { label: "Business — 1,200 call minutes + chat + Instagram/Facebook", price: 349, minutes: 1200, overage: 0.2 },
 } as const;
+/** Plans that include website chat and Instagram/Facebook. */
+export const CHAT_PLANS: readonly string[] = ["pro", "business"];
 export type Plan = keyof typeof PLANS;
 
 export const RESTAURANT_STATUSES = ["trial", "active", "paused"] as const;
@@ -50,6 +54,10 @@ export type Restaurant = {
   status: RestaurantStatus;
   trial_ends_at: string | null;
   voice_agent_id?: string | null;
+  business_type?: string;
+  always_open?: boolean;
+  onboarding?: Record<string, unknown>;
+  onboarded_at?: string | null;
   created_at: string;
 };
 

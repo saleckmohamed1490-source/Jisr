@@ -74,7 +74,7 @@ export const restaurantAdminSchema = restaurantSettingsSchema.extend({
     .toLowerCase()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug: only lowercase letters, numbers and dashes, e.g. salecks-grill."),
   owner_email: optionalEmail,
-  plan: z.enum(["starter", "pro"]),
+  plan: z.enum(["starter", "pro", "business"]),
   status: z.enum(RESTAURANT_STATUSES),
   trial_ends_at: z
     .string()

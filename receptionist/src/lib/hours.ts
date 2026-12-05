@@ -29,8 +29,12 @@ export function to12h(t: string): string {
   return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
+/** 00:00–00:00 is how we store "open 24 hours". */
+export const is24h = (r: TimeRange) => r.open === "00:00" && r.close === "00:00";
+
 export function formatRanges(ranges: TimeRange[] | undefined): string {
   if (!ranges || ranges.length === 0) return "Closed";
+  if (ranges.some(is24h)) return "Open 24 hours";
   return ranges.map((r) => `${to12h(r.open)} – ${to12h(r.close)}`).join(", ");
 }
 
@@ -59,7 +63,7 @@ export function parseHoursForm(
         errors.push(`${WEEKDAY_LABELS[day]}: please enter both an opening and closing time.`);
         continue;
       }
-      if (open === close) {
+      if (open === close && open !== "00:00") {
         errors.push(`${WEEKDAY_LABELS[day]}: opening and closing time can't be the same.`);
         continue;
       }

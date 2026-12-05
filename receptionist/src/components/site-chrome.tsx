@@ -26,6 +26,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
         >
           Log in
         </ButtonLink>
+        <ButtonLink href="/signup" className="hidden sm:inline-flex">
+          Start free
+        </ButtonLink>
       </nav>
     </header>
   );

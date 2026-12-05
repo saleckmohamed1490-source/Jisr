@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import type { NavSection } from "@/components/sidebar-nav";
 import { Badge } from "@/components/ui";
 import { trialInfo } from "@/lib/format";
+import { businessTypeOf } from "@/lib/business-types";
 
 export default async function RestaurantLayout({ children, params }: LayoutProps<"/dashboard/[restaurantId]">) {
   const { restaurantId } = await params;
@@ -11,20 +12,24 @@ export default async function RestaurantLayout({ children, params }: LayoutProps
   const badges = await getBadgeCounts(restaurant.id);
   const trial = trialInfo(restaurant.status, restaurant.trial_ends_at);
   const base = `/dashboard/${restaurant.id}`;
+  const biz = businessTypeOf(restaurant.business_type);
+  const bookingsLabel = biz.key === "restaurant" ? "Reservations" : "Appointments";
 
   const sections: NavSection[] = [
     {
       items: [
         { href: base, label: "Overview", icon: "overview", exact: true },
         { href: `${base}/conversations`, label: "Conversations", icon: "conversations", badge: badges.attention },
-        { href: `${base}/reservations`, label: "Reservations", icon: "reservations", badge: badges.reservations },
-        { href: `${base}/orders`, label: "Orders", icon: "orders", badge: badges.orders },
+        ...(biz.takesBookings
+          ? [{ href: `${base}/reservations`, label: bookingsLabel, icon: "reservations" as const, badge: badges.reservations }]
+          : []),
+        ...(biz.takesOrders ? [{ href: `${base}/orders`, label: "Orders", icon: "orders" as const, badge: badges.orders }] : []),
       ],
     },
     {
       title: "AI knowledge",
       items: [
-        { href: `${base}/menu`, label: "Menu", icon: "menu" },
+        { href: `${base}/menu`, label: biz.catalog, icon: "menu" },
         { href: `${base}/faqs`, label: "FAQs", icon: "faqs" },
         { href: `${base}/settings`, label: "Hours & settings", icon: "settings" },
       ],
@@ -34,7 +39,7 @@ export default async function RestaurantLayout({ children, params }: LayoutProps
     sections.push({
       title: "Admin",
       items: [
-        { href: "/admin", label: "All restaurants", icon: "back", exact: true },
+        { href: "/admin", label: "All businesses", icon: "back", exact: true },
         { href: `/admin/restaurants/${restaurant.id}`, label: "Plan & owner", icon: "restaurants" },
       ],
     });
