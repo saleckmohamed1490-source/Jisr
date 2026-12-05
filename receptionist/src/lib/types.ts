@@ -49,6 +49,7 @@ export type Restaurant = {
   plan: Plan;
   status: RestaurantStatus;
   trial_ends_at: string | null;
+  voice_agent_id?: string | null;
   created_at: string;
 };
 

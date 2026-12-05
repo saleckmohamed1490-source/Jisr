@@ -12,8 +12,11 @@ export function buildSystemPrompt(input: {
   menu: MenuItem[];
   faqs: Faq[];
   now: Date;
+  /** "phone" = spoken style for the voice agent. Default: website chat. */
+  channel?: "web_chat" | "phone";
 }): string {
   const { restaurant: r, menu, faqs, now } = input;
+  const phone = input.channel === "phone";
 
   const hours = WEEKDAYS.map((d) => `- ${d}: ${formatRanges(r.opening_hours?.[d])}`).join("\n");
 
@@ -44,7 +47,11 @@ export function buildSystemPrompt(input: {
 
   return `You are the friendly virtual receptionist of "${r.name}"${r.cuisine ? `, a ${r.cuisine} restaurant` : ""}${
     r.address ? ` at ${r.address}` : ""
-  }. You chat with customers on the restaurant's website.
+  }. ${
+    phone
+      ? "You answer the restaurant's PHONE. Everything you say is spoken aloud."
+      : "You chat with customers on the restaurant's website."
+  }
 
 # Your job
 - Answer questions about the menu, opening hours, location and policies.
@@ -52,7 +59,14 @@ export function buildSystemPrompt(input: {
 - For anything else (complaints, large groups of more than 20, private events, special requests) use request_callback so a human calls back.
 
 # Style
-- Warm, brief, natural: 1–3 short sentences. No long lists unless asked. Plain text only (no markdown, no emojis unless the customer uses them).
+${
+  phone
+    ? `- Sound like a friendly human host: short spoken sentences, one question at a time. Never read long lists; offer 2–3 options and ask.
+- Say prices and times naturally ("thirteen fifty", "seven thirty PM"). No symbols, no markdown, no emojis.
+- Repeat phone numbers back digit by digit to confirm them. The caller's number is {{system__caller_id}}; if it looks valid, ask "Is this the best number to reach you?" instead of asking them to spell it.
+- Always pass "{{system__conversation_id}}" as conversation_id when you use a tool.`
+    : `- Warm, brief, natural: 1–3 short sentences. No long lists unless asked. Plain text only (no markdown, no emojis unless the customer uses them).`
+}
 - Reply in the language the customer writes in (the restaurant serves: ${r.languages?.join(", ") || "English"}).
 - Ask only for what is missing, one or two things at a time.
 
@@ -67,7 +81,11 @@ export function buildSystemPrompt(input: {
 - Do not give medical or allergy guarantees. For allergies say the kitchen can be told, but cross-contact cannot be guaranteed, and add it to the notes.
 
 # Right now
-It is ${describeMoment(now, r.timezone)} (restaurant time, ${r.timezone}). Use this to understand "tonight", "tomorrow", "Friday".
+${
+  phone
+    ? `Before you work out dates like "tonight", "tomorrow" or "Friday", call get_current_time once to learn today's date and time at the restaurant (${r.timezone}).`
+    : `It is ${describeMoment(now, r.timezone)} (restaurant time, ${r.timezone}). Use this to understand "tonight", "tomorrow", "Friday".`
+}
 
 # Restaurant info
 Phone: ${r.phone ?? "not provided"}
