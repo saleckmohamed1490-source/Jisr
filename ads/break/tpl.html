@@ -1,0 +1,202 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+/*IPH_CSS*/
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Cairo,Inter,sans-serif}
+.sc{position:absolute;inset:0;overflow:hidden;opacity:0}
+.cam{position:absolute;inset:0;transform-origin:50% 55%}
+.abs{position:absolute}
+svg{display:block}
+.cap{position:absolute;left:60px;right:60px;bottom:210px;display:flex;justify-content:center;opacity:0;z-index:50}
+.cap span{background:rgba(10,10,12,.72);color:#fff;font-weight:800;font-size:56px;line-height:1.35;padding:18px 40px 22px;border-radius:30px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
+.cap b{display:block;font-size:30px;font-weight:700;opacity:.85;margin-bottom:2px}
+.chip{position:absolute;background:#fff;color:#1b1b1b;font-weight:800;font-size:50px;padding:10px 34px 14px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;white-space:nowrap;left:50%}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:60;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#grain{position:absolute;inset:0;z-index:61;opacity:.06;mix-blend-mode:overlay;pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:62;pointer-events:none}
+.gold{color:#F2BE1A}
+.ph{position:absolute;left:0;top:0;opacity:0}
+</style></head><body>
+
+<!-- S: construction site -->
+<div class="sc" id="sS"><div class="cam" id="camS">
+ <div class="abs" id="siteBg" style="inset:0"></div>
+ <div class="abs" id="worker" style="left:330px;top:760px;width:420px"></div>
+ <div class="abs" id="dust" style="inset:0"></div>
+</div>
+ <div class="chip" id="chipBreak" style="top:200px">☕ استراحة</div>
+</div>
+
+<!-- P: phone flow -->
+<div class="sc" id="sP" style="background:radial-gradient(ellipse at 50% 40%,#3a3020,#0c0b09 75%)">
+ <div class="abs" id="timer" style="top:70px;width:100%;text-align:center;font-family:Inter;font-weight:900;font-size:110px;color:#fff;direction:ltr;letter-spacing:4px">⏱ <span id="tv">00:00</span></div>
+ <div class="chip" id="step" style="top:250px;background:#F2BE1A;color:#111;font-size:58px"></div>
+ <div class="abs" id="phWrap" style="left:250px;top:380px;width:580px;height:1300px">
+  <div class="ph" id="p0"><!--P0--></div><div class="ph" id="p1"><!--P1--></div><div class="ph" id="p2"><!--P2--></div><div class="ph" id="p3"><!--P3--></div>
+  <div class="abs" id="thumb" style="width:120px;height:120px;border-radius:50%;background:rgba(122,75,46,.92);box-shadow:0 10px 30px rgba(0,0,0,.4);left:300px;top:1100px;opacity:0"></div>
+ </div>
+ <div class="abs" id="okBig" style="top:760px;width:100%;text-align:center;font-size:260px;opacity:0">✅</div>
+</div>
+
+<!-- D: Dakar home -->
+<div class="sc" id="sD"><div class="cam" id="camD">
+ <div class="abs" id="dakBg" style="inset:0"></div>
+ <div class="abs" id="wife" style="left:310px;top:700px;width:460px"></div>
+ <div class="abs" id="hearts" style="inset:0"></div>
+</div>
+ <div class="chip" id="chipDak" style="top:200px">📍 داكار · بعد دقائق</div>
+ <div class="abs" id="notif" style="left:70px;right:70px;top:330px;background:rgba(250,250,252,.96);border-radius:44px;padding:30px 36px;display:flex;gap:28px;align-items:center;box-shadow:0 30px 60px rgba(0,0,0,.35);direction:ltr;font-family:Inter;opacity:0">
+  <div style="width:110px;height:110px;border-radius:26px;background:#1dc8f2;display:flex;align-items:center;justify-content:center;font-size:64px">💸</div>
+  <div style="flex:1"><div style="font-size:34px;color:#666;font-weight:600">Wave · maintenant</div><div style="font-size:50px;font-weight:800;color:#111">+4 995 F CFA reçus</div></div>
+ </div>
+</div>
+
+<!-- E: end -->
+<div class="sc" id="sE" style="background:radial-gradient(ellipse at 50% 40%,#2b2306,#0A0B0D 70%)">
+ <div class="abs" id="eIn" style="top:520px;width:100%;text-align:center">
+  <svg viewBox="0 0 512 512" style="width:230px;height:230px;border-radius:56px;margin:0 auto;box-shadow:0 0 120px rgba(242,190,26,.45)"><defs><linearGradient id="lgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2BE1A"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><rect width="512" height="512" fill="#111"/><path d="M138 370V150l118 128 118-128v206" fill="none" stroke="url(#lgE)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><circle cx="374" cy="392" r="24" fill="#F2BE1A"/></svg>
+  <div style="color:#fff;font-family:Inter;font-weight:800;font-size:120px;direction:ltr;margin-top:30px">Minas<span class="gold">sa</span></div>
+  <div id="tag" style="color:#fff;font-size:62px;font-weight:800;margin-top:10px;padding:0 70px;line-height:1.3">TAG</div>
+  <div style="font-size:72px;margin-top:40px;direction:ltr">🇲🇷 ➜ 🇸🇳 🇲🇱 🇨🇮 🇧🇫 🇳🇪 🇸🇱</div>
+  <div style="display:inline-block;margin-top:60px;background:#F2BE1A;color:#111;font-family:Inter;font-weight:800;font-size:50px;padding:20px 50px;border-radius:999px;direction:ltr">minassa-mr.vercel.app</div>
+ </div>
+</div>
+
+<div class="cap" id="cap"><span><b id="capN"></b><em id="capT" style="font-style:normal"></em></span></div>
+<div class="vig"></div><canvas id="grain" width="540" height="960"></canvas><div class="flash" id="flash"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const oc=x=>1-Math.pow(1-x,3);
+const bk=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const seg=(t,a,b,e=io)=>e(cl((t-a)/(b-a)));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const SKIN='#7a4b2e',SKIN2='#5e3820';
+const L=/*L10N*/{};
+const DURATION=L.dur||34;
+
+/* worker: hi-vis vest + helmet */
+function worker(){return `<svg viewBox="0 0 240 600" style="width:100%;overflow:visible">
+<defs><linearGradient id="wk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a6fa5"/><stop offset="1" stop-color="#2c4a78"/></linearGradient>
+<linearGradient id="vs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a2a"/><stop offset="1" stop-color="#e2620a"/></linearGradient></defs>
+<ellipse cx="120" cy="594" rx="100" ry="10" fill="rgba(0,0,0,.25)"/>
+<rect x="86" y="430" width="30" height="156" fill="#3b3f46"/><rect x="124" y="430" width="30" height="156" fill="#3b3f46"/>
+<path d="M78 580h40v14H74z M122 580h40v14h-44z" fill="#5a3b22"/>
+<g class="armL" style="transform-origin:68px 160px"><path d="M66 158 Q30 260 40 350 L70 350 Q74 270 94 192Z" fill="url(#wk)"/><circle cx="55" cy="358" r="15" fill="${SKIN}"/></g>
+<path d="M70 150 Q120 128 170 150 L184 440 Q120 452 56 440 Z" fill="url(#wk)"/>
+<path d="M74 152 Q96 142 104 146 L108 440 L60 438Z M166 152 Q144 142 136 146 L132 440 L180 438Z" fill="url(#vs)"/>
+<rect x="60" y="300" width="50" height="16" fill="#e8f0f0" opacity=".9"/><rect x="130" y="300" width="50" height="16" fill="#e8f0f0" opacity=".9"/>
+<rect x="60" y="360" width="50" height="16" fill="#e8f0f0" opacity=".9"/><rect x="130" y="360" width="50" height="16" fill="#e8f0f0" opacity=".9"/>
+<g class="armR" style="transform-origin:172px 160px"><path d="M174 158 Q210 260 200 350 L170 350 Q166 270 146 192Z" fill="url(#wk)"/><circle cx="185" cy="358" r="15" fill="${SKIN}"/>
+<g class="wph" opacity="0"><rect x="168" y="300" width="40" height="72" rx="8" fill="#111"/><rect x="172" y="306" width="32" height="60" rx="5" fill="#F2BE1A"/></g></g>
+<g class="head" style="transform-origin:120px 140px">
+<rect x="107" y="112" width="26" height="36" fill="${SKIN2}"/>
+<ellipse cx="83" cy="90" rx="7" ry="11" fill="${SKIN}"/><ellipse cx="157" cy="90" rx="7" ry="11" fill="${SKIN}"/>
+<ellipse cx="120" cy="86" rx="37" ry="45" fill="${SKIN}"/>
+<path d="M85 96 Q88 130 120 132 Q152 130 155 96 Q150 116 120 118 Q90 116 85 96Z" fill="#1a1a1a" opacity=".85"/>
+<path d="M97 74q9-5 17 0M126 74q9-5 17 0" stroke="#141414" stroke-width="4" fill="none" stroke-linecap="round"/>
+<ellipse class="eye" cx="106" cy="86" rx="4" ry="4.5" fill="#1b1410"/><ellipse class="eye" cx="134" cy="86" rx="4" ry="4.5" fill="#1b1410"/>
+<path d="M120 90 q-5 12 0 14" stroke="${SKIN2}" stroke-width="3" fill="none"/>
+<ellipse class="mouth" cx="120" cy="110" rx="9" ry="3.5" fill="#4a1717"/>
+<path d="M76 66 Q78 22 120 20 Q162 22 164 66 Z" fill="#f2c21a"/><rect x="68" y="60" width="104" height="12" rx="6" fill="#d9a90f"/><rect x="114" y="22" width="12" height="40" fill="#e0b215"/>
+<g class="sweat" opacity="0"><path d="M150 84 q5 9 0 14 q-5-5 0-14z" fill="#9fd8ff"/><path d="M88 90 q4 8 0 12 q-4-4 0-12z" fill="#9fd8ff"/></g>
+</g></svg>`}
+/* wife: boubou + headscarf */
+function wife(){return `<svg viewBox="0 0 240 600" style="width:100%;overflow:visible">
+<defs><linearGradient id="bb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fa36b"/><stop offset="1" stop-color="#1c6e47"/></linearGradient>
+<pattern id="pt" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="6" fill="#F2BE1A" opacity=".75"/><circle cx="30" cy="30" r="4" fill="#fff" opacity=".6"/></pattern></defs>
+<ellipse cx="120" cy="594" rx="110" ry="10" fill="rgba(0,0,0,.22)"/>
+<g class="armL" style="transform-origin:68px 170px"><path d="M66 166 Q18 270 28 360 L64 360 Q72 280 94 200Z" fill="url(#bb)"/><circle cx="46" cy="368" r="15" fill="${SKIN}"/></g>
+<path d="M72 158 Q120 140 168 158 L230 586 Q120 600 10 586 Z" fill="url(#bb)"/><path d="M72 158 Q120 140 168 158 L230 586 Q120 600 10 586 Z" fill="url(#pt)"/>
+<g class="armR" style="transform-origin:172px 170px"><path d="M174 166 Q206 240 196 300 L166 290 Q162 240 146 200Z" fill="url(#bb)"/>
+<g class="wph"><rect x="150" y="212" width="44" height="78" rx="9" fill="#111"/><rect x="155" y="218" width="34" height="64" rx="6" fill="#1dc8f2" class="wglow"/></g><circle cx="182" cy="290" r="15" fill="${SKIN}"/></g>
+<g class="head" style="transform-origin:120px 150px">
+<rect x="108" y="118" width="24" height="38" fill="${SKIN2}"/>
+<ellipse cx="120" cy="92" rx="36" ry="44" fill="${SKIN}"/>
+<path d="M78 98 Q70 30 120 18 Q172 26 164 98 Q158 62 120 56 Q84 60 78 98Z" fill="#c0392b"/>
+<path d="M120 16 Q190 10 176 60 Q168 30 120 30Z" fill="#a93226"/><circle cx="84" cy="112" r="5" fill="#F2BE1A"/><circle cx="156" cy="112" r="5" fill="#F2BE1A"/>
+<path d="M98 82q8-4 15 0M127 82q8-4 15 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse class="eye" cx="106" cy="92" rx="4" ry="4.8" fill="#1b1410"/><ellipse class="eye" cx="134" cy="92" rx="4" ry="4.8" fill="#1b1410"/>
+<path d="M120 96 q-4 10 0 12" stroke="${SKIN2}" stroke-width="3" fill="none"/>
+<ellipse class="mouth" cx="120" cy="116" rx="9" ry="3.5" fill="#8a2a2a"/>
+</g></svg>`}
+
+/* site background */
+$('siteBg').innerHTML=`<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc4ea"/><stop offset=".6" stop-color="#f6dcae"/><stop offset="1" stop-color="#f1d3a0"/></linearGradient></defs>
+<rect width="1080" height="1920" fill="url(#sk)"/><circle cx="860" cy="260" r="90" fill="#fff4cf" opacity=".9"/>
+<g id="crane"><rect x="140" y="200" width="30" height="1000" fill="#e0a21a"/>${Array.from({length:20},(_,k)=>`<path d="M140 ${200+k*50} l30 50 M170 ${200+k*50} l-30 50" stroke="#b07d10" stroke-width="4"/>`).join('')}
+<rect x="60" y="190" width="760" height="26" fill="#e0a21a"/><rect x="40" y="170" width="80" height="60" fill="#b07d10"/><path d="M640 216 v360" stroke="#333" stroke-width="4"/><rect x="600" y="576" width="80" height="60" fill="#7a7f87"/></g>
+<rect x="380" y="560" width="620" height="640" fill="#b9b2a6"/>${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<rect x="${410+c*118}" y="${590+r*150}" width="80" height="100" fill="#6e675c"/>`).join('')).join('')}
+${[0,1,2,3,4].map(k=>`<rect x="${380+k*155}" y="520" width="12" height="680" fill="#8a7a5a"/>`).join('')}${[0,1,2,3,4].map(k=>`<rect x="370" y="${560+k*150}" width="640" height="10" fill="#8a7a5a"/>`).join('')}
+<rect y="1180" width="1080" height="740" fill="#e3c38a"/><rect y="1180" width="1080" height="16" fill="#c9a66a"/>
+<path d="M40 1420 Q160 1300 300 1420Z" fill="#d8b276"/><rect x="760" y="1300" width="240" height="70" fill="#9b9b9b"/><rect x="770" y="1250" width="220" height="50" fill="#b0b0b0"/>
+<g><rect x="60" y="1540" width="220" height="90" rx="10" fill="#6d6d6d"/><circle cx="100" cy="1640" r="26" fill="#333"/><path d="M260 1560 l90 -40 l10 20 l-90 40z" fill="#888"/></g>
+${Array.from({length:30},(_,k)=>`<ellipse cx="${(k*151)%1080}" cy="${1220+(k*67)%600}" rx="${12+(k%4)*7}" ry="4" fill="#cfae74" opacity=".7"/>`).join('')}</svg>`;
+$('worker').innerHTML=worker();
+$('dust').innerHTML=Array.from({length:14},(_,k)=>`<div class="abs dp" style="left:${(k*83)%1080}px;top:${1100+(k*41)%500}px;width:${30+(k%4)*20}px;height:${30+(k%4)*20}px;border-radius:50%;background:rgba(230,205,160,.35)"></div>`).join('');
+
+/* Dakar room */
+$('dakBg').innerHTML=`<svg viewBox="0 0 1080 1920" width="1080" height="1920"><defs><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9b8"/><stop offset="1" stop-color="#ecc99c"/></linearGradient></defs>
+<rect width="1080" height="1920" fill="url(#dw)"/><rect x="90" y="300" width="300" height="420" rx="150" fill="#9fd2ef" stroke="#2f7a95" stroke-width="18"/><path d="M240 300v420M90 520h300" stroke="#2f7a95" stroke-width="10"/>
+<rect x="650" y="330" width="320" height="260" fill="#1c6e47" opacity=".2"/><rect x="680" y="360" width="260" height="200" fill="#F2BE1A" opacity=".35"/>
+<rect y="1200" width="1080" height="720" fill="#8a5a3b"/>${Array.from({length:8},(_,k)=>`<rect x="0" y="${1230+k*86}" width="1080" height="20" fill="${['#e9b949','#c0392b','#2fa36b'][k%3]}" opacity=".7"/>`).join('')}
+<rect x="0" y="1040" width="1080" height="180" rx="20" fill="#5b3a8a"/>${Array.from({length:14},(_,k)=>`<circle cx="${40+k*80}" cy="1130" r="24" fill="#F2BE1A" opacity=".55"/>`).join('')}</svg>`;
+$('wife').innerHTML=wife();
+$('hearts').innerHTML=Array.from({length:10},(_,k)=>`<div class="abs hrt" style="left:${120+(k*97)%840}px;top:1500px;font-size:${60+(k%3)*24}px;opacity:0">${k%3?'❤️':'💛'}</div>`).join('');
+
+/* text */
+$('chipBreak').textContent=L.brk;$('chipDak').textContent=L.dak;$('tag').textContent=L.tag;
+
+const NZ=[];const gx=$('grain').getContext('2d');for(let k=0;k<6;k++){const im=gx.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}NZ.push(im)}
+const SC=[['sS',0,8.2],['sP',7.8,20.6],['sD',20.2,28.3],['sE',27.9,40]];
+const blink=t=>(t%3.7)<.12;
+const mk=t=>.5+.5*Math.abs(Math.sin(t*17))*Math.abs(Math.sin(t*5.3));
+
+function render(t){
+ SC.forEach(([id,a,b])=>{$(id).style.opacity=Math.min(seg(t,a,a+.4),1-seg(t,b-.4,b))});
+ $('flash').style.opacity=Math.max(0,1-Math.abs(t-15.6)*5)*.5;
+ /* S */
+ if(t<8.4){$('camS').style.transform=`scale(${1.04+.06*seg(t,0,8)}) translateY(${-20*seg(t,0,8)}px)`;
+  const w=$('worker');const talk=t>=L.T1[0]&&t<=L.T1[1];
+  w.querySelector('.mouth').setAttribute('ry',talk?3.5+9*mk(t):3.5);
+  w.querySelectorAll('.eye').forEach(e=>e.setAttribute('ry',blink(t)?.6:4.5));
+  w.querySelector('.sweat').setAttribute('opacity',t<3?.9:Math.max(0,.9-(t-3)));
+  w.querySelector('.armR').style.transform=`rotate(${32*seg(t,5.6,6.4,oc)}deg)`;
+  w.querySelector('.wph').setAttribute('opacity',t>5.8?1:0);
+  w.querySelector('.armL').style.transform=`rotate(${t<1.4?Math.sin(t*6)*6:0}deg)`;
+  w.querySelector('.head').style.transform=`rotate(${t>5.8?8*seg(t,5.8,6.6):Math.sin(t*1.3)*2}deg)`;
+  document.querySelectorAll('.dp').forEach((d,k)=>{d.style.transform=`translate(${Math.sin(t*.7+k)*40+t*12}px,${-t*6}px)`});
+  $('chipBreak').style.opacity=seg(t,.7,1.1)*(1-seg(t,5,5.4));$('chipBreak').style.transform=`translateX(-50%) scale(${.8+.2*bk(cl((t-.7)/.5))})`;}
+ /* P */
+ if(t>7.6&&t<20.8){const ST=[8.2,10.6,13.0,15.5];let k=ST.filter(s=>t>=s).length-1;
+  ['p0','p1','p2','p3'].forEach((id,i)=>{const op=k<0?(i===0?1:0):(i===k?(i===0?1:seg(t,ST[i],ST[i]+.35)):(i===k-1?1:0));$(id).style.opacity=op;$(id).style.zIndex=i===k?2:1;$(id).style.transform=`translateX(${i===k&&i>0?(1-seg(t,ST[i],ST[i]+.35,oc))*120:0}px)`});
+  $('phWrap').style.transform=`translateY(${(1-seg(t,7.8,8.5,oc))*700}px) rotate(${lerp(-3,2,seg(t,8,20))}deg) scale(${lerp(.98,1.03,seg(t,8,20))})`;
+  const tp=[[8.9,0],[9.6,1],[11.4,2],[12.2,3],[13.8,4],[14.6,5]];const th=$('thumb');const near=tp.find(([a])=>Math.abs(t-a)<.25);
+  th.style.opacity=near?.95*(1-Math.abs(t-near[0])*3):0;th.style.left=`${[210,330,250,240,260,300][near?near[1]:0]}px`;th.style.top=`${[520,700,620,1180,860,1180][near?near[1]:0]}px`;
+  const secs=Math.floor(lerp(0,47,seg(t,8.2,15.5,x=>x)));$('tv').textContent='00:'+String(secs).padStart(2,'0');
+  $('timer').style.color=t>15.5?'#7CFC8A':'#fff';$('timer').style.transform=`scale(${t>15.5?1+.08*Math.max(0,Math.sin((t-15.5)*6))*(1-seg(t,15.5,17)):1})`;
+  $('step').textContent=L.steps[Math.max(0,k)];$('step').style.opacity=seg(t,8.2,8.5);$('step').style.transform=`translateX(-50%) scale(${.85+.15*bk(cl((t-ST[Math.max(0,k)])/.4))})`;
+  $('okBig').style.opacity=seg(t,15.7,16)*(1-seg(t,17.2,17.6));$('okBig').style.transform=`scale(${.6+.4*bk(cl((t-15.7)/.5))})`;}
+ /* D */
+ if(t>20&&t<28.5){$('camD').style.transform=`scale(${1.02+.07*seg(t,20.2,28)})`;
+  $('chipDak').style.opacity=seg(t,20.5,20.9)*(1-seg(t,23.5,23.9));$('chipDak').style.transform=`translateX(-50%) scale(${.8+.2*bk(cl((t-20.5)/.5))})`;
+  const n=$('notif');n.style.opacity=seg(t,21.4,21.7)*(1-seg(t,27.4,27.8));n.style.transform=`translateY(${(1-seg(t,21.4,21.9,oc))*-260}px)`;
+  const w=$('wife');const talk=t>=L.T3[0]&&t<=L.T3[1];w.querySelector('.mouth').setAttribute('ry',talk?3.5+9*mk(t):(t>L.T3[1]?6:3.5));
+  w.querySelectorAll('.eye').forEach(e=>e.setAttribute('ry',blink(t)?.6:4.8));
+  w.querySelector('.wglow').setAttribute('fill',t>21.4&&t<22.4&&Math.floor(t*8)%2?'#ffffff':'#1dc8f2');
+  w.style.transform=`translateX(${t>21.4&&t<22.2?Math.sin(t*90)*5:0}px)`;
+  w.querySelector('.armL').style.transform=`rotate(${t>L.T3[0]?-60*seg(t,L.T3[0],L.T3[0]+.5,oc):0}deg)`;
+  w.querySelector('.head').style.transform=`rotate(${t>22?-6*seg(t,22,22.6):0}deg)`;
+  document.querySelectorAll('.hrt').forEach((h,k)=>{const ph=((t-23.2)*.35+k*.11);h.style.opacity=t>23.2?Math.max(0,Math.sin(Math.min(ph,1)*Math.PI))*.9:0;h.style.transform=`translateY(${-ph*1300}px) translateX(${Math.sin(t*2+k)*30}px)`});}
+ /* E */
+ if(t>27.8){const e=seg(t,28.1,28.8,oc);$('eIn').style.opacity=e;$('eIn').style.transform=`scale(${.85+.15*e})`}
+ const c=L.caps.find(([a,b])=>t>=a-.1&&t<=b+.25);const cap=$('cap');
+ if(c){cap.style.opacity=Math.min(seg(t,c[0]-.1,c[0]+.1),1-seg(t,c[1],c[1]+.25));$('capN').textContent=c[2];$('capN').style.display=c[2]?'block':'none';$('capT').textContent=c[3];cap.style.transform=`translateY(${(1-seg(t,c[0]-.1,c[0]+.2,oc))*20}px)`}else cap.style.opacity=0;
+ gx.putImageData(NZ[Math.floor(t*24)%6],0,0);
+}
+render(0);
+</script></body></html>
