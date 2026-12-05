@@ -119,6 +119,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .lift-sm:hover { transform: translateY(-1px) scale(1.01); }
 
 /* Respect people who turn animations off on their phone/computer. */
+/* Appears when scrolled into view (see components/scroll-reveal.tsx). */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity var(--dur-in) var(--ease-soft) calc(var(--i, 0) * var(--stagger)),
+    transform var(--dur-in) var(--ease-soft) calc(var(--i, 0) * var(--stagger));
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
