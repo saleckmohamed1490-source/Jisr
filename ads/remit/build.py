@@ -34,8 +34,8 @@ def A():
 <div class="a" style="width:260px;height:260px;border-radius:50%;background:#111;left:-90px;bottom:-90px"></div>
 <div class="a" style="left:70px;top:70px">{brand(False, sa='#fff')}</div>
 <div class="a" style="left:70px;top:210px;color:#111;font-weight:900;font-size:68px;line-height:1">Frais d’envoi</div>
-<div class="a" style="left:58px;top:270px;color:#111;font-weight:900;font-size:300px;letter-spacing:-14px;line-height:1">0,1<span style="font-size:180px">%</span></div>
-<div class="a" style="left:70px;top:590px;color:#111;font-weight:800;font-size:54px;line-height:1.2;width:520px">C’est tout.<br>Pas de frais cachés.</div>
+<div class="a" style="left:58px;top:270px;color:#111;font-weight:900;font-size:300px;letter-spacing:-14px;line-height:1">0 <span style="font-size:180px">F</span></div>
+<div class="a" style="left:70px;top:590px;color:#111;font-weight:800;font-size:54px;line-height:1.2;width:520px">Zéro frais.<br>Zéro surprise.</div>
 <div class="a pill" style="left:70px;top:790px;background:#111;color:#F2BE1A;font-size:40px;padding:18px 34px">1 MRU = 13,33 F CFA</div>
 <div class="a" style="left:70px;top:900px;color:#111;font-weight:700;font-size:38px;width:470px;line-height:1.3">De la Mauritanie vers le Sénégal, le Mali, la Côte d’Ivoire…</div>
 {iphone('cap/amt3.png', 610, 300, 420, 8)}
@@ -57,7 +57,7 @@ def B():
 {pol('🧒🏾', 'La rentrée des enfants', 700, 610, 5, 'linear-gradient(160deg,#a8e0ff,#4f9be0)')}
 <div class="a" style="left:70px;right:70px;top:1030px;color:#ddd;font-size:40px;font-weight:600;text-align:center">Votre argent arrive là où il compte. 💛</div>
 <div class="a" style="left:0;right:0;bottom:0;height:170px;background:#F2BE1A;display:flex;align-items:center;justify-content:space-between;padding:0 70px">
- <div style="color:#111;font-weight:900;font-size:42px;line-height:1.2">Envoyez en quelques minutes<br><span style="font-weight:700;font-size:32px">Frais 0,1 % · {FLAGS}</span></div>
+ <div style="color:#111;font-weight:900;font-size:42px;line-height:1.2">Envoyez en quelques minutes<br><span style="font-weight:700;font-size:32px">0 frais · {FLAGS}</span></div>
  <div class="pill" style="background:#111;color:#F2BE1A;font-size:34px;padding:18px 30px;white-space:nowrap">Envoyer ➜</div></div>
 </body></html>"""
 
@@ -90,7 +90,7 @@ def D():
 <div class="a" style="left:60px;width:620px;top:420px;background:#fff;border-radius:40px;padding:20px 44px 30px;box-shadow:0 30px 80px rgba(0,0,0,.12);border:2px solid #f1f2f4">
  {row('Vous envoyez', f'{fmt(amt)} MRU')}
  {row('Taux du jour', '1 MRU = 13,33 F CFA')}
- {row('Frais', '0,1 %')}
+ {row('Frais', '0 F')}
  <div style="display:flex;justify-content:space-between;align-items:center;padding:26px 0 4px"><span style="color:#6b7280;font-size:32px;font-weight:600">Ils reçoivent</span></div>
  <div style="font-size:78px;font-weight:900;color:#111;letter-spacing:-2px">≈ {fmt(recv)} <span style="font-size:44px">F CFA</span></div></div>
 {iphone('cap/done.png', 720, 420, 300, 4)}
