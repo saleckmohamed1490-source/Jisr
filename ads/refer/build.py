@@ -9,11 +9,11 @@ LOGO = ('<svg viewBox="0 0 512 512" style="width:66px;height:66px;border-radius:
         '<circle cx="374" cy="392" r="24" fill="#F2BE1A"/></svg>')
 T = {
  'fr': dict(t1='Invite un ami,', t2='gagnez tous les deux', me='Pour toi', fr='Pour ton ami', code='Code promo',
-            steps=['Partage Minassa avec un ami', f'Il s’inscrit avec le code <b>{CODE}</b>', 'Après son 1<sup>er</sup> transfert : 1 000 F CFA chacun 🎉']),
+            steps=['Partage Minassa avec un ami', f'Il s’inscrit avec le code <b>{CODE}</b>', 'Dès son inscription : 1 000 F CFA chacun 🎉']),
  'wo': dict(t1='Woo sa xarit,', t2='ñoo ñaar ñépp daan', me='Ngir yow', fr='Ngir sa xarit', code='Code promo',
-            steps=['Yónnee Minassa sa xarit', f'Mu bindu ak code <b>{CODE}</b>', 'Bu yónnee xaalis bu njëkk : 1 000 F CFA ku nekk 🎉']),
+            steps=['Yónnee Minassa sa xarit', f'Mu bindu ak code <b>{CODE}</b>', 'Bu bindoo rekk : 1 000 F CFA ku nekk 🎉']),
  'ff': dict(t1='Noddu giɗo maa,', t2='on fof ɗiɗon dañan', me='Ngam maa', fr='Ngam giɗo maa', code='Code promo',
-            steps=['Neldu Minassa giɗo maa', f'O winndito e code <b>{CODE}</b>', 'Caggal neldugol makko gadanol : 1 000 F CFA kala gooto 🎉']),
+            steps=['Neldu Minassa giɗo maa', f'O winndito e code <b>{CODE}</b>', 'Ko o winnditii tan : 1 000 F CFA kala gooto 🎉']),
 }
 def page(L):
     card = lambda emo, lab, r, x: (f'<div class="a" style="left:{x}px;top:500px;width:400px;height:300px;transform:rotate({r}deg);background:#111;border-radius:36px;'
