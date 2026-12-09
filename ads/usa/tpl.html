@@ -1,0 +1,115 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0B0D;font-family:Cairo,Inter,"Noto Color Emoji",sans-serif;color:#fff}
+.sc{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 70px;z-index:2;direction:rtl}
+.a{position:absolute}.gold{color:#F2BE1A}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#2d2406,#0A0B0D 70%)}
+#rays{position:absolute;left:50%;top:44%;width:2800px;height:2800px;margin:-1400px 0 0 -1400px;opacity:0;background:repeating-conic-gradient(#F2BE1A 0 5deg,transparent 5deg 15deg);border-radius:50%}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px);background-size:90px 90px}
+.big{font-weight:900;line-height:1.15}
+.flag{font-size:170px;line-height:1}
+.row{display:flex;align-items:center;justify-content:space-between;width:900px;background:#15171b;border:3px solid #2a2d33;border-radius:44px;padding:34px 50px;margin:22px 0;opacity:0;direction:ltr}
+.row .us{font-family:Inter;font-weight:900;font-size:76px}
+.row .ar{font-size:44px;color:#F2BE1A}
+.row .mr{font-weight:900;font-size:80px;color:#F2BE1A;font-family:Inter}
+.row .mr small{font-family:Cairo;font-size:38px;color:#fff;margin-left:12px}
+.stamp{border:10px solid #2fd17a;color:#2fd17a;border-radius:30px;padding:6px 40px;font-weight:900;font-size:110px}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:60;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:62}
+.chip{display:inline-block;background:#F2BE1A;color:#111;font-weight:900;border-radius:999px;padding:10px 40px;font-size:50px}
+</style></head><body>
+<div class="bg"></div><div id="grid"></div><div style="position:absolute;inset:0;overflow:hidden"><div id="rays"></div></div>
+
+<!-- S1 map arc US -> MR -->
+<div class="sc" id="s1" style="justify-content:flex-start;padding-top:260px">
+ <div class="big" id="h1a" style="font-size:118px">إنتَ <span class="gold">فأمريكا</span>…</div>
+ <svg class="a" viewBox="0 0 1080 900" style="left:0;top:560px;width:1080px;height:900px;overflow:visible">
+  <path id="arc" d="M200 700 Q540 40 880 700" fill="none" stroke="#F2BE1A" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 34"/>
+ </svg>
+ <div class="a flag" id="fUS" style="left:115px;top:1180px">🇺🇸</div>
+ <div class="a flag" id="fMR" style="left:795px;top:1180px">🇲🇷</div>
+ <div class="a" id="plane" style="font-size:110px;left:0;top:0">💸</div>
+ <div class="big a" id="h1b" style="font-size:104px;left:0;right:0;top:1500px">وأهلك <span class="gold">فموريتانيا</span>؟</div>
+</div>
+
+<!-- S2 problem / solved -->
+<div class="sc" id="s2">
+ <div class="big" id="h2a" style="font-size:112px">تبغ ترسل لهم؟ 📲</div>
+ <div class="big" id="h2b" style="font-size:64px;color:#aaa;margin-top:30px;white-space:nowrap">⏳ سعر ما زين… ووكت طويل…</div>
+ <div id="h2c" style="margin-top:110px"><div class="stamp">ذاك سالي ✅</div></div>
+</div>
+
+<!-- S3 rate reveal -->
+<div class="sc" id="s3">
+ <div class="chip" id="h3a">سعر Minassa اليوم</div>
+ <div class="big ltr" id="h3b" style="font-family:Inter;font-size:200px;margin-top:70px">1 $</div>
+ <div style="font-size:90px;line-height:1;color:#F2BE1A" id="h3eq">=</div>
+ <div class="big" id="h3c" style="margin-top:10px"><span class="ltr gold" id="rateN" style="font-family:Inter;font-size:270px;letter-spacing:-6px">42,3</span></div>
+ <div class="big" style="font-size:96px;margin-top:-20px" id="h3d">أوقية جديدة</div>
+ <div style="font-size:64px;font-weight:700;color:#ccc;margin-top:50px" id="h3e">يعني <span class="gold ltr" style="font-family:Inter;font-weight:900">423</span> أوقية قديمة 💪🏾</div>
+</div>
+
+<!-- S4 calculator rows -->
+<div class="sc" id="s4">
+ <div class="big" style="font-size:96px;margin-bottom:50px" id="h4a">شوف لحساب 🧮</div>
+ <div class="row" id="r0"><span class="us">100 $</span><span class="ar">➜</span><span class="mr"><span id="n0">4 230</span><small>أوقية</small></span></div>
+ <div class="row" id="r1"><span class="us">500 $</span><span class="ar">➜</span><span class="mr"><span id="n1">21 150</span><small>أوقية</small></span></div>
+ <div class="row" id="r2"><span class="us">1000 $</span><span class="ar">➜</span><span class="mr"><span id="n2">42 300</span><small>أوقية</small></span></div>
+ <div style="font-size:58px;font-weight:800;margin-top:60px" id="h4b">وما تخلص حتى أوقية رسوم 🙌🏾</div>
+</div>
+
+<!-- S5 CTA -->
+<div class="sc" id="s5">
+ <div class="big" id="h5a" style="font-size:104px">نزّل <span class="ltr" style="font-family:Inter">Minas<span class="gold">sa</span></span><br>ذَ الساعَ 👇🏾</div>
+ <svg id="logo" viewBox="0 0 512 512" style="width:240px;height:240px;border-radius:54px;margin-top:70px;box-shadow:0 0 140px rgba(242,190,26,.5)"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2BE1A"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><rect width="512" height="512" fill="#111"/><path d="M138 370V150l118 128 118-128v206" fill="none" stroke="url(#lg)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><circle cx="374" cy="392" r="24" fill="#F2BE1A"/></svg>
+ <div style="margin-top:60px;background:#F2BE1A;color:#111;font-family:Inter;font-weight:800;font-size:56px;padding:22px 56px;border-radius:999px;direction:ltr" id="h5b">minassa-mr.vercel.app</div>
+ <div style="font-size:120px;margin-top:60px;direction:ltr" id="h5c">🇺🇸 ➜ 🇲🇷</div>
+ <div style="font-size:46px;color:#bbb;font-weight:700;margin-top:30px" id="h5d">1$ = 42,3 أوقية · يوصل فدقايق</div>
+</div>
+
+<div class="vig"></div><div id="flash"></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, oc=x=>1-Math.pow(1-x,3);
+const bk=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const seg=(t,a,b,e=io)=>e(cl((t-a)/(b-a)));
+const pop=(el,t,a,d=.45)=>{el.style.opacity=seg(t,a,a+.2);el.style.transform=`scale(${.3+.7*bk(cl((t-a)/d))})`};
+const rise=(el,t,a)=>{el.style.opacity=seg(t,a,a+.3);el.style.transform=`translateY(${(1-seg(t,a,a+.5,oc))*90}px)`};
+const nf=n=>Math.round(n).toLocaleString('fr-FR').replace(/\s/g,'\u00a0');
+const DURATION=26;
+const SC=[['s1',0,4.4],['s2',4.2,8.6],['s3',8.4,14.6],['s4',14.4,20.8],['s5',20.6,27]];
+const arc=$('arc'),AL=arc.getTotalLength();
+function render(t){
+ SC.forEach(([id,a,b])=>{$(id).style.opacity=Math.min(seg(t,a,a+.3),1-seg(t,b-.3,b))});
+ $('flash').style.opacity=[4.3,8.5,14.5,20.7].reduce((m,x)=>Math.max(m,(1-Math.abs(t-x)*6)*.3),0);
+ $('rays').style.opacity=.16*Math.max(seg(t,8.5,9.2),seg(t,20.7,21.4))*(1-seg(t,14.2,14.6));
+ $('rays').style.transform=`rotate(${t*9}deg)`;
+ $('grid').style.transform=`translateY(${(t*30)%90}px)`;
+ // S1
+ rise($('h1a'),t,.2);pop($('fUS'),t,.6);pop($('fMR'),t,2.2);
+ const p=seg(t,.9,2.6,io),pt=arc.getPointAtLength(p*AL);
+ arc.parentNode.style.clipPath=`inset(0 ${(1-pt.x/1080)*100}% 0 0)`;
+ $('plane').style.opacity=t>.9&&t<2.8?1:0;
+ $('plane').style.transform=`translate(${pt.x-55}px,${560+pt.y-60}px) rotate(${(p-.5)*60}deg)`;
+ rise($('h1b'),t,2.4);
+ // S2
+ pop($('h2a'),t,4.5);rise($('h2b'),t,5.4);
+ const st=$('h2c');st.style.opacity=seg(t,6.6,6.75);st.style.transform=`scale(${1+2*(1-seg(t,6.6,6.85,oc))}) rotate(-6deg)`;
+ // S3
+ pop($('h3a'),t,8.7);pop($('h3b'),t,9.3);$('h3eq').style.opacity=seg(t,9.8,10);
+ pop($('h3c'),t,10.1,.5);$('rateN').textContent=(42.3*seg(t,10.1,11.4,oc)).toFixed(1).replace('.',',');
+ rise($('h3d'),t,11);rise($('h3e'),t,12.2);
+ // S4
+ rise($('h4a'),t,14.7);
+ [[100,4230],[500,21150],[1000,42300]].forEach(([u,m],i)=>{const a=15.4+i*1.1,r=$('r'+i);r.style.opacity=seg(t,a,a+.3);
+  r.style.transform=`translateX(${(1-seg(t,a,a+.5,oc))*-200}px)`;$('n'+i).textContent=nf(m*seg(t,a+.2,a+1,oc))});
+ pop($('h4b'),t,18.9);
+ // S5
+ pop($('h5a'),t,20.9);pop($('logo'),t,21.6);$('logo').style.transform+=` rotate(${Math.sin(t*2)*4}deg)`;
+ rise($('h5b'),t,22.3);pop($('h5c'),t,23);rise($('h5d'),t,23.6);
+}
+render(0);
+</script></body></html>
