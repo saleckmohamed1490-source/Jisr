@@ -27,3 +27,33 @@ fc = (f'[1]asplit={len(pops)}' + ''.join(f'[d{i}]' for i in range(len(pops))) + 
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', beat, '-f', 'lavfi', '-i', ding, '-f', 'lavfi', '-i', whoosh,
                 '-filter_complex', fc, '-map', '[o]', '-ar', '44100', '-ac', '2', mus], check=True)
 print('ok')
+
+# --- iPhone version: the whole ad plays inside an iPhone screen floating on a branded background ---
+import re, sys
+sys.path.insert(0, os.path.join(HERE, '..', 'daily'))
+from iphone import CSS as IPH_CSS, SB
+src = open(os.path.join(HERE, 'tpl.html'), encoding='utf8').read()
+head, body = src.split('<body>', 1)
+body, script = body.split('<script>', 1)
+SH = 2338                                   # 1080 x 2338 = iPhone 390x844 screen ratio
+head = head.replace('html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0B0D;',
+                    'html,body{width:1080px;height:1920px;overflow:hidden;background:#07080A;')
+W = 860                                     # phone outer width on the 1080x1920 canvas
+scr_w = W * (1 - 2 * .011 - 2 * .024)
+scale = scr_w / 1080
+phone_h = scr_w * 844 / 390 + W * 2 * (.011 + .024)
+top = (1920 - phone_h) / 2
+page = head.replace('</style>', IPH_CSS.replace('<style>', '').replace('</style>', '') + """
+#bgx{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 30%,#3a2d05,transparent 70%),radial-gradient(700px 700px at 50% 95%,#2a2004,transparent 70%),#07080A}
+#stage{position:absolute;left:0;top:0;width:1080px;height:__SH__px;overflow:hidden;transform-origin:0 0;transform:scale(__SC__);background:#0A0B0D}
+.iph .scr{background:#0A0B0D}.iph .sb{z-index:80}
+#shadow{position:absolute;left:50%;width:700px;height:70px;margin-left:-350px;border-radius:50%;background:rgba(0,0,0,.7);filter:blur(30px)}
+</style>""".replace('__SH__', str(SH)).replace('__SC__', f'{scale:.5f}')) + f"""<body>
+<div id="bgx"></div><div id="shadow" style="top:{top + phone_h - 10:.0f}px"></div>
+<div class="iph" id="phone" style="--w:{W}px;left:{(1080 - W) / 2:.0f}px;top:{top:.0f}px">
+<i class="btn" style="left:calc(var(--w)*-.009);top:calc(var(--w)*.34);height:calc(var(--w)*.06)"></i><i class="btn" style="left:calc(var(--w)*-.009);top:calc(var(--w)*.47);height:calc(var(--w)*.11)"></i><i class="btn" style="left:calc(var(--w)*-.009);top:calc(var(--w)*.61);height:calc(var(--w)*.11)"></i><i class="btn" style="right:calc(var(--w)*-.009);top:calc(var(--w)*.52);height:calc(var(--w)*.17)"></i>
+<div class="bz"><div class="scr">{SB}<div id="stage">{body}</div><div class="gl"></div></div></div></div>
+<script>{script.replace('function render(t){', "function render(t){$('phone').style.transform=`translateY(${Math.sin(t*1.1)*10}px) rotate(${Math.sin(t*.7)*1.2}deg)`;$('shadow').style.opacity=.8-.15*Math.sin(t*1.1);", 1)}"""
+page = page.replace('top:44%;width:2800px', 'top:40%;width:2800px')
+open(os.path.join(OUT, 'usa_ar_phone.html'), 'w', encoding='utf8').write(page)
+print('phone ok', round(scale, 3), round(top), round(phone_h))
