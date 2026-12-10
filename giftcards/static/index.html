@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بطاقات هدايا Binance</title><link rel="stylesheet" href="/static/style.css"></head><body><div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');let cfg,amount=10,mode='login';
+const api=async(u,o={})=>{const r=await fetch(u,{credentials:'same-origin',...o});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j};
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const ST={pending:'قيد المراجعة',processing:'جارٍ الشراء…',delivered:'تم التسليم',rejected:'مرفوض',failed:'تعذّر التنفيذ',review:'قيد التحقق'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function boot(){cfg=await api('/api/config');const {user}=await api('/api/me');user?home(user):auth()}
+function auth(){app.innerHTML=`<h1>🎁 بطاقات هدايا Binance</h1><div class="card">
+${mode==='reg'?'<input id="n" placeholder="الاسم">':''}<input id="p" type="tel" placeholder="رقم الهاتف"><input id="w" type="password" placeholder="كلمة المرور">
+<div class="err" id="e"></div><button id="go">${mode==='reg'?'إنشاء حساب':'دخول'}</button>
+<button class="sec" id="sw">${mode==='reg'?'لدي حساب':'حساب جديد'}</button></div>`;
+$('#sw').onclick=()=>{mode=mode==='reg'?'login':'reg';auth()};
+$('#go').onclick=async()=>{try{await post(mode==='reg'?'/api/register':'/api/login',{name:$('#n')?.value,phone:$('#p').value,password:$('#w').value});boot()}catch(e){$('#e').textContent=e.message}}}
+async function home(user){const {requests}=await api('/api/requests');
+const pend=requests.some(r=>r.status==='pending'||r.status==='processing');
+app.innerHTML=`<div class="top"><h1>🎁 أهلاً ${esc(user.name)}</h1><button class="sec" id="lo">خروج</button></div>
+${cfg.mock?'<div class="warn">⚠️ وضع تجريبي: الأكواد وهمية.</div>':''}
+<div class="card"><h2 style="margin-top:0">اطلب بطاقة جديدة</h2><div class="chips">${cfg.amounts.map(a=>`<button class="chip ${a===amount?'on':''}" data-a="${a}">${a} USDT</button>`).join('')}</div>
+<div class="muted">السعر: <b id="pr"></b> أوقية — حوّل المبلغ ثم ارفع صورة الإيصال. تُسلَّم البطاقة هنا بعد موافقة الإدارة.</div><br>
+<input id="rc" type="file" accept="image/*"><div class="err" id="e"></div><button id="go">إرسال الطلب</button></div>
+<h2>بطاقاتي</h2><div id="list">${requests.length?requests.map(card).join(''):'<div class="muted">لا توجد طلبات بعد</div>'}</div>`;
+const price=()=>$('#pr').textContent=(amount*cfg.mru_per_usd).toLocaleString('en');price();
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{amount=+b.dataset.a;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));price()});
+$('#lo').onclick=async()=>{await post('/api/logout',{});auth()};
+$('#go').onclick=async()=>{const f=$('#rc').files[0];if(!f)return $('#e').textContent='ارفع صورة الإيصال';
+const fd=new FormData();fd.append('amount',amount);fd.append('receipt',f);$('#go').disabled=true;
+try{await api('/api/requests',{method:'POST',body:fd});home(user)}catch(e){$('#e').textContent=e.message;$('#go').disabled=false}};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy);b.textContent='تم النسخ ✓'});
+if(pend)setTimeout(()=>$('#list')&&home(user),8000)}
+const card=r=>`<div class="card"><div class="top"><b>${r.amount_usd} USDT</b><span class="badge s-${r.status}">${ST[r.status]||r.status}</span></div>
+<div class="muted">${new Date(r.created_at).toLocaleString('ar')} · #${r.public_id}${r.is_mock?' · تجريبي':''}</div>
+${r.gift_code?`<div class="code">${esc(r.gift_code)}</div><button class="sec" data-copy="${esc(r.gift_code)}">نسخ الكود</button><div class="muted">فعّلها من Binance ← Gift Card ← Redeem</div>`:''}
+${r.note&&r.status==='rejected'?`<div class="muted">السبب: ${esc(r.note)}</div>`:''}</div>`;
+boot();
+</script></body></html>
