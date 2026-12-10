@@ -6,6 +6,7 @@ const src = path.join(__dirname, "..", "static"), out = path.join(__dirname, "ww
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, "static"), { recursive: true });
 fs.copyFileSync(path.join(src, "index.html"), path.join(out, "index.html"));
+for (const f of ["logo.png", "favicon.png"]) fs.copyFileSync(path.join(src, f), path.join(out, "static", f));
 fs.copyFileSync(path.join(src, "style.css"), path.join(out, "static", "style.css"));
 fs.writeFileSync(path.join(out, "static", "config.js"), `window.GIFTO_API=${JSON.stringify(api)};\n`);
 console.log("www جاهز ->", api);

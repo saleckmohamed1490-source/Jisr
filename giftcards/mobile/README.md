@@ -13,5 +13,5 @@ npx cap open ios         # ثم Product → Archive
 ```
 - غيّر `appId` في `capacitor.config.json` إلى معرّف شركتك (مثل `com.شركتك.gifto`) قبل أول نشر؛ لا يمكن تغييره لاحقاً في المتجر.
 - اضبط `GC_SECRET` ثابتاً على الخادم، وإلا تبطل توكنات الدخول عند كل إعادة تشغيل.
-- الأيقونة وشاشة البداية: أضفهما بأداة `@capacitor/assets`.
+- الأيقونة وشاشة البداية جاهزة في `assets/`. بعد `npx cap add`، شغّل: `npx @capacitor/assets generate --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'`
 - تذكير: سياسات آبل/جوجل لبيع الأكواد الرقمية بدفع خارجي قد تؤدي إلى الرفض.

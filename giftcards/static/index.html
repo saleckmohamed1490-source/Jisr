@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بطاقات الهدايا</title><link rel="stylesheet" href="/static/style.css"><script src="/static/config.js"></script></head><body><div class="wrap" id="app"></div>
+<title>بطاقات الهدايا</title><link rel="stylesheet" href="/static/style.css"><link rel="icon" href="/static/favicon.png"><meta name="theme-color" content="#000000"><script src="/static/config.js"></script></head><body><div class="wrap" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');let cfg,mode='login';
 const API=window.GIFTO_API||'';const api=async(u,o={})=>{const h={...(o.headers||{})},t=localStorage.getItem('gt');if(t)h.Authorization='Bearer '+t;const r=await fetch(API+u,{...o,headers:h});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j};
@@ -7,7 +7,7 @@ const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json
 const ST={pending:'قيد المراجعة',processing:'جارٍ الشراء…',delivered:'تم التسليم',rejected:'مرفوض',failed:'تعذّر التنفيذ',review:'قيد التحقق'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function boot(){cfg=await api('/api/config');const {user}=await api('/api/me');user?home(user):auth()}
-function auth(){app.innerHTML=`<h1>🎁 بطاقات الهدايا</h1><div class="card">
+function auth(){app.innerHTML=`<div style="text-align:center"><img src="/static/logo.png" width="96" height="96" alt="GIFTO" style="border-radius:22px"><h1>GIFTO</h1></div><div class="card">
 ${mode==='reg'?'<input id="n" placeholder="الاسم">':''}<input id="p" type="tel" placeholder="رقم الهاتف"><input id="w" type="password" placeholder="كلمة المرور">
 <div class="err" id="e"></div><button id="go">${mode==='reg'?'إنشاء حساب':'دخول'}</button>
 <button class="sec" id="sw">${mode==='reg'?'لدي حساب':'حساب جديد'}</button></div>`;
@@ -15,7 +15,7 @@ $('#sw').onclick=()=>{mode=mode==='reg'?'login':'reg';auth()};
 $('#go').onclick=async()=>{try{const j=await post(mode==='reg'?'/api/register':'/api/login',{name:$('#n')?.value,phone:$('#p').value,password:$('#w').value});localStorage.setItem('gt',j.token);boot()}catch(e){$('#e').textContent=e.message}}}
 async function home(user){const {requests}=await api('/api/requests');
 const pend=requests.some(r=>r.status==='pending'||r.status==='processing');
-app.innerHTML=`<div class="top"><h1>🎁 أهلاً ${esc(user.name)}</h1><button class="sec" id="lo">خروج</button></div>
+app.innerHTML=`<div class="top"><h1><img src="/static/logo.png" width="32" height="32" alt="" style="border-radius:8px;vertical-align:middle"> أهلاً ${esc(user.name)}</h1><button class="sec" id="lo">خروج</button></div>
 ${cfg.mock?'<div class="warn">⚠️ وضع تجريبي: الأكواد وهمية.</div>':''}
 <div class="card"><h2 style="margin-top:0">اطلب بطاقة</h2>
 <div class="row"><input id="q" placeholder="ابحث: Steam, Amazon, Netflix…"><button id="sq" style="flex:0 0 80px">بحث</button></div>
