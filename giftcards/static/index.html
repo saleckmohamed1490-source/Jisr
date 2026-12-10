@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بطاقات الهدايا</title><link rel="stylesheet" href="/static/style.css"></head><body><div class="wrap" id="app"></div>
+<title>بطاقات الهدايا</title><link rel="stylesheet" href="/static/style.css"><script src="/static/config.js"></script></head><body><div class="wrap" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');let cfg,mode='login';
-const api=async(u,o={})=>{const r=await fetch(u,{credentials:'same-origin',...o});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j};
+const API=window.GIFTO_API||'';const api=async(u,o={})=>{const h={...(o.headers||{})},t=localStorage.getItem('gt');if(t)h.Authorization='Bearer '+t;const r=await fetch(API+u,{...o,headers:h});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j};
 const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const ST={pending:'قيد المراجعة',processing:'جارٍ الشراء…',delivered:'تم التسليم',rejected:'مرفوض',failed:'تعذّر التنفيذ',review:'قيد التحقق'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,7 +12,7 @@ ${mode==='reg'?'<input id="n" placeholder="الاسم">':''}<input id="p" type="
 <div class="err" id="e"></div><button id="go">${mode==='reg'?'إنشاء حساب':'دخول'}</button>
 <button class="sec" id="sw">${mode==='reg'?'لدي حساب':'حساب جديد'}</button></div>`;
 $('#sw').onclick=()=>{mode=mode==='reg'?'login':'reg';auth()};
-$('#go').onclick=async()=>{try{await post(mode==='reg'?'/api/register':'/api/login',{name:$('#n')?.value,phone:$('#p').value,password:$('#w').value});boot()}catch(e){$('#e').textContent=e.message}}}
+$('#go').onclick=async()=>{try{const j=await post(mode==='reg'?'/api/register':'/api/login',{name:$('#n')?.value,phone:$('#p').value,password:$('#w').value});localStorage.setItem('gt',j.token);boot()}catch(e){$('#e').textContent=e.message}}}
 async function home(user){const {requests}=await api('/api/requests');
 const pend=requests.some(r=>r.status==='pending'||r.status==='processing');
 app.innerHTML=`<div class="top"><h1>🎁 أهلاً ${esc(user.name)}</h1><button class="sec" id="lo">خروج</button></div>
@@ -37,7 +37,7 @@ function choose(p){sel=p;pkg=null;$('#prods').innerHTML='';
  const upd=v=>$('#pr').textContent=v?(v*cfg.mru_per_usd).toLocaleString('en'):'—';
  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pkg=b.dataset.pk;if($('#am'))$('#am').value='';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));upd(+b.dataset.v)});
  if($('#am'))$('#am').oninput=()=>{pkg=null;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));upd(+$('#am').value)}}
-$('#lo').onclick=async()=>{await post('/api/logout',{});auth()};
+$('#lo').onclick=async()=>{localStorage.removeItem('gt');await post('/api/logout',{}).catch(()=>{});auth()};
 $('#go').onclick=async()=>{const f=$('#rc').files[0];if(!f)return $('#e').textContent='ارفع صورة الإيصال';
 if(!sel)return $('#e').textContent='اختر منتجاً';const fd=new FormData();fd.append('product_id',sel.id);if(pkg)fd.append('package_id',pkg);else if($('#am')&&$('#am').value)fd.append('amount',$('#am').value);else return $('#e').textContent='اختر فئة أو أدخل مبلغاً';fd.append('receipt',f);$('#go').disabled=true;
 try{await api('/api/requests',{method:'POST',body:fd});home(user)}catch(e){$('#e').textContent=e.message;$('#go').disabled=false}};

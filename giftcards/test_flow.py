@@ -14,4 +14,9 @@ assert a.post("/api/admin/login", json=dict(username="admin", password="adminpas
 assert a.post("/api/admin/requests/1/approve", json={}).status_code == 200
 assert a.post("/api/admin/requests/1/approve", json={}).status_code == 409    # لا شراء مزدوج
 got = c.get("/api/requests").json["requests"][0]; assert got["status"] == "delivered" and got["gift_code"].startswith("MOCK-")
+tok = c.post("/api/login", json=dict(phone="22212345678", password="secret1")).json["token"]
+m = A.app.test_client()   # عميل بلا كوكيز، بتوكن فقط (مثل تطبيق الجوال)
+assert m.get("/api/requests").status_code == 401
+assert m.get("/api/requests", headers={"Authorization": "Bearer " + tok, "Origin": "capacitor://localhost"}).json["requests"][0]["status"] == "delivered"
+assert m.get("/api/requests", headers={"Authorization": "Bearer bad"}).status_code == 401
 print("OK", got["gift_code"])

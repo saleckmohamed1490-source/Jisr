@@ -12,6 +12,7 @@ from functools import wraps
 from pathlib import Path
 
 import bcrypt
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from flask import Flask, Response, abort, g, jsonify, request, send_file, send_from_directory, session
 from PIL import Image
 
@@ -92,6 +93,37 @@ def setting(key):
 
 
 # ---------------------------------------------------------------- helpers
+_ser = URLSafeTimedSerializer(app.secret_key, salt="gifto-token")
+TOKEN_AGE = 30 * 86400
+CORS_ORIGINS = {"capacitor://localhost", "https://localhost", "http://localhost", "ionic://localhost"} | \
+    set(filter(None, os.environ.get("GC_CORS_ORIGINS", "").split(",")))
+
+
+@app.after_request
+def _cors(resp):
+    o = request.headers.get("Origin")
+    if o in CORS_ORIGINS:   # تطبيق الجوال (توكن في ترويسة، بلا كوكيز)
+        resp.headers["Access-Control-Allow-Origin"] = o
+        resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        resp.headers["Vary"] = "Origin"
+    return resp
+
+
+def cur_uid():
+    a = request.headers.get("Authorization", "")
+    if a.startswith("Bearer "):
+        try:
+            return _ser.loads(a[7:], max_age=TOKEN_AGE)
+        except BadSignature:
+            return None
+    return session.get("uid")
+
+
+def login_user(uid):
+    session.clear(); session["uid"] = uid
+    return jsonify(ok=True, token=_ser.dumps(uid))
+
 _hits = {}
 
 
@@ -107,7 +139,7 @@ def rate_limit(bucket, limit=8, window=60):
 def user_required(f):
     @wraps(f)
     def w(*a, **k):
-        if not session.get("uid"):
+        if not cur_uid():
             return jsonify(error="سجّل الدخول أولاً"), 401
         return f(*a, **k)
     return w
@@ -178,8 +210,7 @@ def register():
                            (phone, name[:60], bcrypt.hashpw(pw.encode(), bcrypt.gensalt()), now()))
     except sqlite3.IntegrityError:
         return jsonify(error="هذا الرقم مسجّل مسبقاً"), 409
-    session.clear(); session["uid"] = cur.lastrowid
-    return jsonify(ok=True)
+    return login_user(cur.lastrowid)
 
 
 @app.post("/api/login")
@@ -190,8 +221,7 @@ def login():
     u = db().execute("SELECT * FROM users WHERE phone=?", (phone,)).fetchone()
     if not u or not bcrypt.checkpw((j.get("password") or "").encode(), u["password_hash"]):
         return jsonify(error="بيانات الدخول غير صحيحة"), 401
-    session.clear(); session["uid"] = u["id"]
-    return jsonify(ok=True)
+    return login_user(u["id"])
 
 
 @app.post("/api/logout")
@@ -202,9 +232,10 @@ def logout():
 
 @app.get("/api/me")
 def me():
-    if not session.get("uid"):
+    uid = cur_uid()
+    if not uid:
         return jsonify(user=None)
-    u = db().execute("SELECT name,phone FROM users WHERE id=?", (session["uid"],)).fetchone()
+    u = db().execute("SELECT name,phone FROM users WHERE id=?", (uid,)).fetchone()
     return jsonify(user=dict(u) if u else None)
 
 
@@ -248,14 +279,14 @@ def create_request():
     pid = uuid.uuid4().hex[:10].upper()
     db().execute("""INSERT INTO requests(public_id,user_id,product_id,product_name,package_id,amount_usd,price_mru,rate_used,receipt_path,created_at,updated_at)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                 (pid, session["uid"], prod["id"], (prod["name"] or "")[:80], pkg, amount, round(amount * rate, 2), rate, fname, now(), now()))
+                 (pid, cur_uid(), prod["id"], (prod["name"] or "")[:80], pkg, amount, round(amount * rate, 2), rate, fname, now(), now()))
     return jsonify(ok=True, id=pid)
 
 
 @app.get("/api/requests")
 @user_required
 def my_requests():
-    rows = db().execute("SELECT * FROM requests WHERE user_id=? ORDER BY id DESC LIMIT 100", (session["uid"],)).fetchall()
+    rows = db().execute("SELECT * FROM requests WHERE user_id=? ORDER BY id DESC LIMIT 100", (cur_uid(),)).fetchall()
     return jsonify(requests=[card_view(r) for r in rows])
 
 
