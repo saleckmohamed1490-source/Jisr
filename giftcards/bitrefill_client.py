@@ -1,0 +1,125 @@
+"""عميل Bitrefill (توثيق: docs.bitrefill.com). المفتاح من متغير البيئة فقط."""
+import json
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = os.environ.get("BITREFILL_API_BASE", "https://api.bitrefill.com/v2").rstrip("/")
+KEY = os.environ.get("BITREFILL_API_KEY", "")
+MOCK = os.environ.get("BITREFILL_MOCK", "") == "1"
+TEST = os.environ.get("BITREFILL_TEST", "") == "1" or MOCK   # يُظهر منتجات الاختبار المجانية
+
+
+class BitrefillError(Exception):
+    """رفض صريح (4xx) — لم يُنشأ شيء، آمن لإعادة المحاولة."""
+
+
+class BitrefillUnknown(Exception):
+    """مهلة/5xx — قد تكون الفاتورة أُنشئت: لا تُعد المحاولة قبل التحقق."""
+
+
+def configured():
+    return MOCK or bool(KEY)
+
+
+def _call(method, path, body=None, params=None, timeout=20):
+    url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    req = urllib.request.Request(url, method=method, headers={
+        "Authorization": f"Bearer {KEY}", "Content-Type": "application/json", "Accept": "application/json"},
+        data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        try:
+            j = json.loads(e.read().decode()); msg = j.get("message") or j.get("error") or j
+        except Exception:
+            msg = ""
+        if e.code >= 500 or e.code == 429:
+            raise BitrefillUnknown(f"HTTP {e.code}") from e
+        raise BitrefillError(f"Bitrefill HTTP {e.code}: {msg}") from e
+    except Exception as e:
+        raise BitrefillUnknown(str(e)) from e
+
+
+def _slim(p):
+    """يحوّل منتج Bitrefill إلى شكل مبسّط للواجهة."""
+    pk = [{"id": x.get("id") or x.get("package_id"), "value": float(x["value"])}
+          for x in (p.get("packages") or []) if x.get("value") is not None]
+    rg = p.get("range") or None
+    if rg and rg.get("min") is None:
+        rg = None
+    return {"id": p["id"], "name": p.get("name"), "image": p.get("image"), "country": p.get("country_code"),
+            "currency": p.get("currency"), "in_stock": p.get("in_stock", True), "packages": pk, "range": rg}
+
+
+_MOCK_PRODUCTS = [
+    {"id": "test-gift-card-code", "name": "Test Gift Card (تجريبي)", "currency": "USD", "in_stock": True,
+     "packages": [{"id": f"test-gift-card-code<&>{v}", "value": v} for v in (5, 10, 25)], "range": None},
+]
+
+
+def search_products(q):
+    if MOCK:
+        return [p for p in _MOCK_PRODUCTS if q.lower() in p["name"].lower() or q.lower() in p["id"]] or _MOCK_PRODUCTS
+    params = {"q": q, "limit": 20}
+    if TEST:
+        params["include_test_products"] = "true"
+    return [_slim(p) for p in _call("GET", "/products/search", params=params).get("data", [])]
+
+
+def get_product(pid):
+    if MOCK:
+        return next((p for p in _MOCK_PRODUCTS if p["id"] == pid), None)
+    try:
+        d = _call("GET", f"/products/{urllib.parse.quote(pid, safe='')}").get("data")
+    except BitrefillError:
+        return None
+    return _slim(d) if d else None
+
+
+def create_invoice(product_id, package_id=None, value=None):
+    """ينشئ فاتورة ويدفعها فوراً من رصيد الحساب. يعيد معرّف الفاتورة."""
+    if MOCK:
+        return "mock-" + str(int(time.time() * 1000))
+    item = {"product_id": product_id, "quantity": 1}
+    if package_id:
+        item["package_id"] = package_id
+    else:
+        item["value"] = value
+    d = _call("POST", "/invoices", {"products": [item], "payment_method": "balance", "auto_pay": True}).get("data") or {}
+    if not d.get("id"):
+        raise BitrefillError("ردّ Bitrefill بلا معرّف فاتورة")
+    return d["id"]
+
+
+def fetch_result(invoice_id):
+    """يعيد (state, payload): state ∈ delivered | pending | failed."""
+    if MOCK:
+        return "delivered", {"code": "MOCK-" + invoice_id[-8:].upper(), "pin": None, "link": None, "instructions": "كود تجريبي"}
+    inv = _call("GET", f"/invoices/{invoice_id}").get("data") or {}
+    status = inv.get("status")
+    if status in ("denied", "payment_error", "blocked"):
+        return "failed", {"error": f"حالة الفاتورة: {status}"}
+    orders = inv.get("orders") or []
+    if status == "complete" and orders:
+        o = orders[0]
+        if o.get("status") == "failed":
+            return "failed", {"error": "فشل تسليم الطلب"}
+        ri = o.get("redemption_info")
+        if not ri and o.get("id"):
+            ri = (_call("GET", f"/orders/{o['id']}").get("data") or {}).get("redemption_info")
+        if ri and (ri.get("code") or ri.get("link")):
+            return "delivered", {k: ri.get(k) for k in ("code", "pin", "link", "instructions", "expiration_date")}
+    return "pending", {}
+
+
+def wait_result(invoice_id, seconds=25):
+    end = time.time() + seconds
+    while True:
+        state, data = fetch_result(invoice_id)
+        if state != "pending" or time.time() > end:
+            return state, data
+        time.sleep(2)

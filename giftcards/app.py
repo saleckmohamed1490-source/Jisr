@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""متجر بطاقات هدايا Binance: الزبون يطلب → المسؤول يوافق → الخادم يشتري البطاقة من Binance ويسلّمها في التطبيق."""
+"""متجر بطاقات هدايا: الزبون يطلب → المسؤول يوافق → الخادم يشتري البطاقة من Bitrefill (من رصيد USDT) ويسلّمها في التطبيق."""
 import io
 import os
 import re
@@ -15,7 +15,7 @@ import bcrypt
 from flask import Flask, Response, abort, g, jsonify, request, send_file, send_from_directory, session
 from PIL import Image
 
-import binance_client as bn
+import bitrefill_client as bf
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("GC_DATA_DIR", BASE / "data"))
@@ -72,7 +72,8 @@ def init_db():
       amount_usd REAL NOT NULL, price_mru REAL NOT NULL, rate_used REAL NOT NULL,
       receipt_path TEXT,
       status TEXT NOT NULL DEFAULT 'pending',  -- pending|processing|delivered|rejected|failed|review
-      gift_code TEXT, reference_no TEXT, expires_at INTEGER, is_mock INTEGER DEFAULT 0,
+      product_id TEXT NOT NULL DEFAULT '', product_name TEXT, package_id TEXT, face_value REAL,
+      gift_code TEXT, pin TEXT, link TEXT, instructions TEXT, reference_no TEXT, expires_at TEXT, is_mock INTEGER DEFAULT 0,
       note TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS ix_req_user ON requests(user_id, id DESC);
     CREATE INDEX IF NOT EXISTS ix_req_status ON requests(status);
@@ -122,9 +123,9 @@ def admin_required(f):
 
 
 def card_view(r, reveal=True):
-    d = {k: r[k] for k in ("public_id", "amount_usd", "price_mru", "status", "created_at", "expires_at", "is_mock", "note")}
+    d = {k: r[k] for k in ("public_id", "product_name", "amount_usd", "price_mru", "status", "created_at", "expires_at", "is_mock", "note")}
     if reveal and r["status"] == "delivered":
-        d["gift_code"] = r["gift_code"]
+        d.update({k: r[k] for k in ("gift_code", "pin", "link", "instructions")})
     return d
 
 
@@ -142,7 +143,27 @@ def admin_page():
 @app.get("/api/config")
 def config():
     return jsonify(mru_per_usd=float(setting("mru_per_usd")), min=MIN_ORDER_USD, max=MAX_ORDER_USD,
-                   amounts=[a for a in (5, 10, 25, 50, 100) if a <= MAX_ORDER_USD], mock=bn.MOCK)
+                   mock=bf.MOCK, test=bf.TEST)
+
+
+_pcache = {}
+
+
+@app.get("/api/products")
+@user_required
+def products():
+    rate_limit("search", 20, 60)
+    q = (request.args.get("q") or "").strip()[:100]
+    if not q:
+        return jsonify(products=[])
+    hit = _pcache.get(q.lower())
+    if not hit or time.time() - hit[0] > 300:
+        try:
+            res = [p for p in bf.search_products(q) if p["in_stock"] and p["currency"] == "USD"]
+        except (bf.BitrefillError, bf.BitrefillUnknown):
+            return jsonify(error="تعذّر جلب المنتجات الآن"), 502
+        hit = _pcache[q.lower()] = (time.time(), res)
+    return jsonify(products=hit[1])
 
 
 @app.post("/api/register")
@@ -191,12 +212,25 @@ def me():
 @user_required
 def create_request():
     rate_limit("order", 5, 60)
-    try:
-        amount = round(float(request.form.get("amount", "")), 2)
-    except ValueError:
-        return jsonify(error="مبلغ غير صالح"), 400
+    pid_, pkg = request.form.get("product_id", ""), request.form.get("package_id") or None
+    prod = bf.get_product(pid_) if pid_ else None
+    if not prod or not prod["in_stock"] or prod["currency"] != "USD":
+        return jsonify(error="المنتج غير متاح"), 400
+    if pkg:  # القيمة تُؤخذ من Bitrefill وليس من العميل
+        match = next((x for x in prod["packages"] if x["id"] == pkg), None)
+        if not match:
+            return jsonify(error="الفئة غير متاحة"), 400
+        amount = match["value"]
+    else:
+        try:
+            amount = round(float(request.form.get("amount", "")), 2)
+        except ValueError:
+            return jsonify(error="مبلغ غير صالح"), 400
+        rg = prod["range"]
+        if not rg or not (float(rg["min"]) <= amount <= float(rg["max"])):
+            return jsonify(error="المبلغ خارج النطاق المتاح لهذا المنتج"), 400
     if not (MIN_ORDER_USD <= amount <= MAX_ORDER_USD):
-        return jsonify(error=f"المبلغ بين {MIN_ORDER_USD:g} و {MAX_ORDER_USD:g} USDT"), 400
+        return jsonify(error=f"المبلغ بين {MIN_ORDER_USD:g} و {MAX_ORDER_USD:g} دولار"), 400
     f = request.files.get("receipt")
     if not f:
         return jsonify(error="ارفع صورة إيصال الدفع"), 400
@@ -212,9 +246,9 @@ def create_request():
     f.save(UPLOADS / fname)
     rate = float(setting("mru_per_usd"))
     pid = uuid.uuid4().hex[:10].upper()
-    db().execute("""INSERT INTO requests(public_id,user_id,amount_usd,price_mru,rate_used,receipt_path,created_at,updated_at)
-                    VALUES(?,?,?,?,?,?,?,?)""",
-                 (pid, session["uid"], amount, round(amount * rate, 2), rate, fname, now(), now()))
+    db().execute("""INSERT INTO requests(public_id,user_id,product_id,product_name,package_id,amount_usd,price_mru,rate_used,receipt_path,created_at,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                 (pid, session["uid"], prod["id"], (prod["name"] or "")[:80], pkg, amount, round(amount * rate, 2), rate, fname, now(), now()))
     return jsonify(ok=True, id=pid)
 
 
@@ -239,7 +273,7 @@ def admin_login():
 
 @app.get("/api/admin/state")
 def admin_state():
-    return jsonify(admin=bool(session.get("admin")), binance_ready=bn.configured(), mock=bn.MOCK)
+    return jsonify(admin=bool(session.get("admin")), ready=bf.configured(), mock=bf.MOCK, test=bf.TEST)
 
 
 @app.get("/api/admin/requests")
@@ -251,7 +285,7 @@ def admin_list():
                         (status,) if status else ()).fetchall()
     out = []
     for r in rows:
-        d = card_view(r, reveal=False); d.update(id=r["id"], name=r["name"], phone=r["phone"], reference_no=r["reference_no"])
+        d = card_view(r, reveal=False); d.update(id=r["id"], name=r["name"], phone=r["phone"], reference_no=r["reference_no"], product_id=r["product_id"])
         out.append(d)
     return jsonify(requests=out)
 
@@ -287,39 +321,70 @@ def admin_reject(rid):
     return (jsonify(ok=True), 200) if cur.rowcount else (jsonify(error="الحالة لا تسمح بالرفض"), 409)
 
 
+def _finish(rid, invoice_id):
+    """يستعلم عن الفاتورة ويحدّث الطلب. لا ينشئ فاتورة جديدة أبداً."""
+    try:
+        state, data = bf.wait_result(invoice_id)
+    except (bf.BitrefillError, bf.BitrefillUnknown) as e:
+        state, data = "pending", {"error": str(e)[:100]}
+    d = db()
+    if state == "delivered":
+        d.execute("""UPDATE requests SET status='delivered',gift_code=?,pin=?,link=?,instructions=?,expires_at=?,is_mock=?,note=NULL,updated_at=? WHERE id=?""",
+                  (data.get("code"), data.get("pin"), data.get("link"), data.get("instructions"), data.get("expiration_date"),
+                   int(bf.MOCK), now(), rid))
+    elif state == "failed":
+        d.execute("UPDATE requests SET status='failed',reference_no=NULL,note=?,updated_at=? WHERE id=?",
+                  (f"{data.get('error')} (فاتورة {invoice_id})"[:200], now(), rid))
+    else:
+        d.execute("UPDATE requests SET status='review',note=?,updated_at=? WHERE id=?",
+                  ("الفاتورة لم تكتمل بعد — اضغط «تحديث الحالة»", now(), rid))
+    return state
+
+
 @app.post("/api/admin/requests/<int:rid>/approve")
 @admin_required
 def admin_approve(rid):
-    """الموافقة = شراء البطاقة من Binance وتسليمها. الانتقال إلى processing ذرّي لمنع الشراء المزدوج."""
-    if not bn.configured():
-        return jsonify(error="مفاتيح Binance غير مضبوطة على الخادم"), 503
-    j = request.get_json(silent=True) or {}
-    allowed = ["pending", "failed"] + (["review"] if j.get("confirm_not_created") else [])
+    """الموافقة = إنشاء فاتورة Bitrefill تُدفع من الرصيد. الانتقال إلى processing ذرّي لمنع الشراء المزدوج."""
+    if not bf.configured():
+        return jsonify(error="مفتاح Bitrefill غير مضبوط على الخادم"), 503
     d = db()
     r = d.execute("SELECT * FROM requests WHERE id=?", (rid,)).fetchone()
     if not r:
         abort(404)
+    if r["status"] == "review" and r["reference_no"]:
+        return jsonify(error="توجد فاتورة قائمة لهذا الطلب: استخدم «تحديث الحالة» بدل الشراء من جديد"), 409
+    since = datetime.fromtimestamp(time.time() - 86400, timezone.utc).isoformat()
     spent = d.execute("""SELECT COALESCE(SUM(amount_usd),0) s FROM requests
-        WHERE status IN('processing','delivered','review') AND is_mock=0 AND updated_at > ?""",
-                      (datetime.fromtimestamp(time.time() - 86400, timezone.utc).isoformat(),)).fetchone()["s"]
-    if spent + r["amount_usd"] > DAILY_CAP_USD and not bn.MOCK:
-        return jsonify(error=f"تجاوز السقف اليومي ({DAILY_CAP_USD:g} USDT)"), 429
+        WHERE status IN('processing','delivered','review') AND is_mock=0 AND updated_at > ?""", (since,)).fetchone()["s"]
+    if spent + r["amount_usd"] > DAILY_CAP_USD and not bf.MOCK:
+        return jsonify(error=f"تجاوز السقف اليومي ({DAILY_CAP_USD:g} دولار)"), 429
+    allowed = ["pending", "failed"] + (["review"] if (request.get_json(silent=True) or {}).get("confirm_not_created") else [])
     cur = d.execute(f"UPDATE requests SET status='processing',updated_at=? WHERE id=? AND status IN({','.join('?'*len(allowed))})",
                     (now(), rid, *allowed))
     if cur.rowcount != 1:
         return jsonify(error="الطلب ليس في حالة تسمح بالموافقة (ربما عولج مسبقاً)"), 409
     try:
-        res = bn.create_gift_code(r["amount_usd"])
-    except bn.BinanceError as e:
+        inv = bf.create_invoice(r["product_id"], r["package_id"], None if r["package_id"] else r["amount_usd"])
+    except bf.BitrefillError as e:
         d.execute("UPDATE requests SET status='failed',note=?,updated_at=? WHERE id=?", (str(e)[:200], now(), rid))
         return jsonify(error=str(e)), 502
-    except bn.BinanceUnknown as e:
+    except bf.BitrefillUnknown as e:
         d.execute("UPDATE requests SET status='review',note=?,updated_at=? WHERE id=?",
-                  ("حالة غير مؤكدة: راجع سجل Gift Card في Binance قبل إعادة المحاولة. " + str(e)[:100], now(), rid))
-        return jsonify(error="انقطع الاتصال بـ Binance وقد تكون البطاقة أُنشئت. راجع حسابك قبل أي إعادة محاولة."), 504
-    d.execute("""UPDATE requests SET status='delivered',gift_code=?,reference_no=?,expires_at=?,is_mock=?,note=NULL,updated_at=? WHERE id=?""",
-              (res["code"], res["reference_no"], res["expires_at"], int(res["mock"]), now(), rid))
-    return jsonify(ok=True, mock=res["mock"])
+                  ("حالة غير مؤكدة: راجع سجل الفواتير في Bitrefill قبل أي إعادة. " + str(e)[:80], now(), rid))
+        return jsonify(error="انقطع الاتصال بـ Bitrefill وقد تكون الفاتورة أُنشئت. راجع حسابك قبل أي إعادة."), 504
+    d.execute("UPDATE requests SET reference_no=? WHERE id=?", (inv, rid))   # نحفظ الفاتورة فوراً قبل أي انتظار
+    state = _finish(rid, inv)
+    return jsonify(ok=state == "delivered", state=state, mock=bf.MOCK)
+
+
+@app.post("/api/admin/requests/<int:rid>/refresh")
+@admin_required
+def admin_refresh(rid):
+    """للطلبات العالقة: يستعلم عن الفاتورة الموجودة فقط (لا شراء جديد)."""
+    r = db().execute("SELECT status,reference_no FROM requests WHERE id=?", (rid,)).fetchone()
+    if not r or r["status"] != "review" or not r["reference_no"]:
+        return jsonify(error="لا توجد فاتورة لتحديثها"), 409
+    return jsonify(state=_finish(rid, r["reference_no"]))
 
 
 if __name__ == "__main__":
