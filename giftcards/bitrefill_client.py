@@ -60,7 +60,7 @@ def _slim(p):
                 rg = None
         except (TypeError, ValueError):
             rg = None
-    return {"id": p["id"], "name": p.get("name"), "image": p.get("image"), "country": p.get("country_code"),
+    return {"id": p["id"], "name": p.get("name"), "image": f"https://cdn.bitrefill.com/primg/w250i1/{urllib.parse.quote(p['id'], safe='')}.webp", "country": p.get("country_code"),
             "currency": p.get("currency"), "in_stock": p.get("in_stock", True), "packages": pk, "range": rg}
 
 
