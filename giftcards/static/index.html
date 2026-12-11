@@ -49,10 +49,9 @@ function me(){$('#main').innerHTML=`<div class="card me-card"><div class="av">${
  $('#lo2').onclick=async()=>{localStorage.removeItem('gt');await post('/api/logout',{}).catch(()=>{});user=null;view='shop';auth()}}
 async function refreshDot(){try{const {requests}=await api('/api/requests');const n=requests.filter(r=>r.status!=='delivered'&&r.status!=='rejected').length;const d=$('#dot');if(d){d.hidden=!n;d.textContent=n}}catch(e){}}
 /* ---------- shop ---------- */
-const CATS=[['all','الكل'],['fav','♥ المفضلة'],['popular','الأكثر طلباً'],['games','ألعاب'],['shopping','تسوق'],['entertainment','ترفيه'],['food','طعام']];
+const CATS=[['all','الكل'],['popular','الأكثر طلباً'],['games','ألعاب'],['shopping','تسوق'],['entertainment','ترفيه'],['food','طعام']];
 let cat='all',grid=null,searching=false,val=0,file=null,ALL=null,shown=48,filt='';
-const FAV=new Set(JSON.parse(localStorage.getItem('fav')||'[]'));
-const tile=(p,i)=>`<button class="tile" data-i="${i}"><span class="heart ${FAV.has(p.id)?'on':''}" data-f="${esc(p.id)}" role="button" aria-label="مفضلة">♥</span><div class="art">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc((p.name||'?')[0].toUpperCase())}</span></div><div class="tn">${esc(p.name)}</div><div class="tm">${p.packages.length?'من '+Math.min(...p.packages.map(x=>x.value))+'$':'مبلغ حر'}</div></button>`;
+const tile=(p,i)=>`<button class="tile" data-i="${i}"><div class="art">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc((p.name||'?')[0].toUpperCase())}</span></div><div class="tn">${esc(p.name)}</div><div class="tm">${p.packages.length?'من '+Math.min(...p.packages.map(x=>x.value))+'$':'مبلغ حر'}</div></button>`;
 const skel=n=>Array.from({length:n},()=>'<div class="tile sk2"></div>').join('');
 function leave(){$('#buybar')?.remove();$('.nav').hidden=false}
 function shop(){leave();$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="warn">وضع الاختبار: لا تُخصم أموال حقيقية.</div>':''}
@@ -65,15 +64,11 @@ function shop(){leave();$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="
 
 function drawGrid(){$('#gt').textContent=grid.title||'';const its=grid.all?grid.items.slice(0,shown):grid.items;
  $('#grid').innerHTML=its.length?its.map(tile).join('')+(grid.all&&grid.items.length>shown?'<button class="sec" id="more" style="grid-column:1/-1">عرض المزيد ('+(grid.items.length-shown)+')</button>':''):'<div class="empty" style="grid-column:1/-1">لا نتائج. جرّب اسماً آخر (المتاح: البطاقات بالدولار).</div>';
- $$('[data-i]').forEach(b=>b.onclick=()=>openProduct(grid.items[+b.dataset.i]));
- $$('[data-f]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.f;FAV.has(id)?FAV.delete(id):FAV.add(id);localStorage.setItem('fav',JSON.stringify([...FAV]));b.classList.toggle('on',FAV.has(id));if(cat==='fav'&&!FAV.has(id)){grid.items=grid.items.filter(x=>x.id!==id);drawGrid()}});if($('#more'))$('#more').onclick=()=>{shown+=48;drawGrid()}}
+ $$('[data-i]').forEach(b=>b.onclick=()=>openProduct(grid.items[+b.dataset.i]));if($('#more'))$('#more').onclick=()=>{shown+=48;drawGrid()}}
 async function loadAll(){cat='all';searching=false;shown=48;filt='';$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==='all'));$('#gt').textContent='';$('#grid').innerHTML=skel(8);
  try{if(!ALL){for(let i=0;i<40;i++){const r=await api('/api/catalog');if(r.products.length){ALL=r.products;break}if(r.error){throw new Error('تعذّر تحميل المنتجات: '+r.error)}if(view!=='shop'||cat!=='all')return;await new Promise(f=>setTimeout(f,2500))}}
   if(!ALL)throw new Error('تعذّر تحميل المنتجات الآن');grid={all:true,items:ALL,title:ALL.length+' منتج'};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
-async function loadFav(){cat='fav';searching=false;$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==='fav'));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
- try{if(!ALL){for(let i=0;i<40;i++){const r=await api('/api/catalog');if(r.products.length){ALL=r.products;break}if(r.error)throw new Error('تعذّر تحميل المنتجات: '+r.error);await new Promise(f=>setTimeout(f,2500))}}
-  const items=(ALL||[]).filter(p=>FAV.has(p.id));grid={items,title:items.length?'':'اضغط ♥ على أي بطاقة لحفظها هنا'};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
-async function loadCat(k){if(k==='all')return loadAll();if(k==='fav')return loadFav();cat=k;searching=false;$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===k));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
+async function loadCat(k){if(k==='all')return loadAll();cat=k;searching=false;$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===k));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
  try{const {products}=await api('/api/featured?cat='+k);grid={items:products,title:''};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
 async function doSearch(){const q=$('#q').value.trim();if(!q){if(ALL)loadAll();return}
  if(ALL){const l=q.toLowerCase(),f=ALL.filter(p=>(p.name||'').toLowerCase().includes(l)||p.id.includes(l));if(f.length){searching=true;shown=48;$$('[data-c]').forEach(b=>b.classList.remove('on'));grid={all:true,items:f,title:`نتائج «${q}»`};drawGrid();return}}
