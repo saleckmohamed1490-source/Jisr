@@ -126,14 +126,15 @@ def chat(T, x, amt):
     return dict(t='chat', title=T['chat_t'], msgs=[dict(me=True, text=T['me'], time='18:02 ✓✓'), dict(me=False, text=T['you'], time='18:04')],
                 notif=dict(when=T['now'], text=f'+{fmt(amt * x["rate"])} {x["unit"]} {T["recv"]}'), notifAt=.85)
 
-def video(lang, day, rates):
+def video(lang, day, rates, off=None):
     """returns (script_name, spec) for language `lang` on day index `day` (0..29)"""
     T = P[lang]; f = lambda s: s.format(c=x['name'])
-    off = LANGS.index(lang)
+    off = LANGS.index(lang) if off is None else off
     k = (day + off * 3) % 10
     x = ctx(lang, CPOOL[lang][(day * 5 + off) % 6], rates)
     amts = AMTS[(day + off) % len(AMTS)]
     if k == 8 and lang in ('wo', 'ff'): k = 0
+    if k == 8 and lang == 'fr': k = 9  # no USA-diaspora script in the African campaign
     arc = dict(t='arc', top=f(T['arc_t']), bottom=f(T['arc_b']), **{'from': '🇲🇷', 'to': x['flag']})
     calc = dict(t='calc', title=T['calc'], rows=calc_rows(lang, x, amts), foot=T['calc_f'])
     scripts = {
@@ -160,8 +161,8 @@ def video(lang, day, rates):
     return name, x, dict(lang=lang, dir=DIR[lang], pal=PALS[(day + off) % len(PALS)], scenes=sc)
 
 IMG_T = ['board', 'country', 'zero', 'chat', 'refer', 'steps', 'why', 'family']
-def image(lang, day, rates, date):
-    T = P[lang]; off = LANGS.index(lang)
+def image(lang, day, rates, date, off=None):
+    T = P[lang]; off = LANGS.index(lang) if off is None else off
     k = IMG_T[(day + off * 2) % len(IMG_T)]
     x = ctx(lang, CPOOL[lang][(day * 5 + off + 3) % 6], rates)
     amt = AMTS[(day + off + 2) % len(AMTS)][1]
@@ -192,5 +193,7 @@ def caption(lang, kind, name, x):
     lines += [f"🎁 {T['ref_code']} : {CODE}", '', T['cta'].replace('<br>', ' ') if kind == 'video' else T['dl'], '📲 minassa-mr.vercel.app', '', HASH[lang]]
     return '\n'.join(lines)
 
-SLOTS = [('08:00', 'image', 'ar'), ('09:30', 'video', 'fr'), ('11:00', 'image', 'fr'), ('12:30', 'video', 'ar'),
-         ('14:30', 'image', 'wo'), ('16:30', 'video', 'wo'), ('19:00', 'image', 'ff'), ('21:00', 'video', 'ff')]
+# Audience = West Africans (SN, ML, CI, BF, NE, SL) living in Mauritania: no Arabic posts.
+# 4th field = variant offset so the two French slots never get the same script.
+SLOTS = [('08:00', 'image', 'fr', 0), ('09:30', 'video', 'fr', 1), ('11:00', 'image', 'fr', 1), ('12:30', 'video', 'fr', 0),
+         ('14:30', 'image', 'wo', 2), ('16:30', 'video', 'wo', 2), ('19:00', 'image', 'ff', 3), ('21:00', 'video', 'ff', 3)]

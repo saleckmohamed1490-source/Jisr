@@ -41,11 +41,11 @@ def music(path, starts, dur, seed):
 vtpl = open(os.path.join(HERE, 'video.html'), encoding='utf8').read().replace('/*IPH_CSS*/', css)
 itpl = open(os.path.join(HERE, 'image.html'), encoding='utf8').read().replace('/*IPH_CSS*/', css)
 posts, jobs, shots = [], [], []
-for i, (hm, kind, lang) in enumerate(K.SLOTS):
+for i, (hm, kind, lang, off) in enumerate(K.SLOTS):
     if only and not kind.startswith(only[:-1]): continue
     tag = f'{date}_{i}_{kind}_{lang}'
     if kind == 'video':
-        name, x, spec = K.video(lang, day, rates)
+        name, x, spec = K.video(lang, day, rates, off)
         html = vtpl.replace('const S=/*SPEC*/{};', 'const S=' + json.dumps(spec, ensure_ascii=False) + ';').replace('const PH=/*PHONES*/{};', 'const PH=' + json.dumps(VPH) + ';')
         t0, starts = 0, []
         for sc in spec['scenes']:
@@ -55,7 +55,7 @@ for i, (hm, kind, lang) in enumerate(K.SLOTS):
         open(os.path.join(SK, f'c_{tag}.html'), 'w', encoding='utf8').write(html)
         jobs.append((tag, wav)); fn = f'{i}_{kind}_{lang}.mp4'
     else:
-        name, x, spec = K.image(lang, day, rates, date)
+        name, x, spec = K.image(lang, day, rates, date, off)
         html = itpl.replace('const S=/*SPEC*/{};', 'const S=' + json.dumps(spec, ensure_ascii=False) + ';').replace('const PH=/*PHONES*/{};', 'const PH=' + json.dumps(IPH) + ';')
         open(os.path.join(SK, f'c_{tag}.html'), 'w', encoding='utf8').write(html)
         shots.append(tag); fn = f'{i}_{kind}_{lang}.jpg'
