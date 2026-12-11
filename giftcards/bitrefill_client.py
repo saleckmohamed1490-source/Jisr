@@ -27,7 +27,7 @@ def configured():
 def _call(method, path, body=None, params=None, timeout=20):
     url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
     req = urllib.request.Request(url, method=method, headers={
-        "Authorization": f"Bearer {KEY}", "Content-Type": "application/json", "Accept": "application/json"},
+        "Authorization": f"Bearer {KEY}", "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "GIFTO/1.0 (+https://gifto-05az.onrender.com)"},
         data=json.dumps(body).encode() if body is not None else None)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
