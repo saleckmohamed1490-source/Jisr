@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GIFTO — بطاقات الهدايا الرقمية</title><meta name="theme-color" content="#07070c">
-<link rel="icon" href="/static/favicon.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/config.js"></script></head>
+<title>GIFTO — بطاقات الهدايا الرقمية</title><meta name="theme-color" content="#f1f1ec">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="icon" href="/static/favicon.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/config.js"></script></head>
 <body><div id="app"></div><div id="toasts"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],API=window.GIFTO_API||'';
@@ -23,7 +23,7 @@ const avatar=(n,img)=>`<div class="av">${img?`<img src="${esc(img)}" alt="" load
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('تم النسخ ✓','ok')}
 async function boot(){try{cfg=await api('/api/config');const r=await api('/api/me');user=r.user}catch(e){toast(e.message)}user?shell():auth()}
 /* ---------- auth ---------- */
-function auth(){clearInterval(timer);$('#app').innerHTML=`<div class="wrap"><div class="hero"><img src="/static/logo.png" alt="GIFTO"><h1>GIFTO</h1><p>بطاقات الهدايا الرقمية، بسرعة وأمان</p></div>
+function auth(){clearInterval(timer);$('#app').innerHTML=`<div class="wrap"><div class="hero"><img src="/static/logo.png" alt="GIFTO"><h1>GIFTO</h1><p>بطاقات الهدايا الرقمية، <span class="hl">بسرعة</span> وأمان</p></div>
 <div class="card"><div class="seg"><button class="${mode==='login'?'on':''}" data-m="login">دخول</button><button class="${mode==='reg'?'on':''}" data-m="reg">حساب جديد</button></div>
 ${mode==='reg'?'<input id="n" placeholder="الاسم" autocomplete="name">':''}<input id="p" type="tel" inputmode="tel" placeholder="رقم الهاتف" autocomplete="tel"><input id="w" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="${mode==='reg'?'new-password':'current-password'}">
 <button id="go">${mode==='reg'?'إنشاء الحساب':'دخول'}</button></div>
@@ -45,7 +45,7 @@ const tile=(p,i)=>`<button class="tile" data-i="${i}"><div class="art">${p.image
 const skel=n=>Array.from({length:n},()=>'<div class="tile sk2"></div>').join('');
 function leave(){$('#buybar')?.remove();$('.nav').hidden=false}
 function shop(){leave();$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="warn">وضع الاختبار: لا تُخصم أموال حقيقية.</div>':''}
-<div class="hero2"><h1>اشترِ بطاقات الهدايا</h1><p>ادفع بالأوقية، واستلم الكود داخل التطبيق</p></div>
+<div class="hero2"><h1>اشترِ <span class="hl">بطاقات الهدايا</span></h1><p>ادفع بالأوقية، واستلم الكود داخل التطبيق</p></div>
 <div class="search">${IC.search}<input id="q" placeholder="ابحث عن بطاقة أو علامة…" enterkeyhint="search"><button id="sq">بحث</button></div>
 <div class="brands" id="tabs">${CATS.map(([k,n])=>`<button class="chip ${!searching&&k===cat?'on':''}" data-c="${k}">${n}</button>`).join('')}</div>
 <div class="muted" id="gt"></div><div class="grid" id="grid"></div>`;

@@ -164,6 +164,11 @@ def card_view(r, reveal=True):
 
 # ---------------------------------------------------------------- customer API
 @app.get("/")
+def landing():
+    return send_from_directory(app.static_folder, "landing.html")
+
+
+@app.get("/app")
 def index():
     return send_from_directory(app.static_folder, "index.html")
 
