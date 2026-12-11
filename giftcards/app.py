@@ -175,7 +175,8 @@ def admin_page():
 @app.get("/api/config")
 def config():
     return jsonify(mru_per_usd=float(setting("mru_per_usd")), min=MIN_ORDER_USD, max=MAX_ORDER_USD,
-                   mock=bf.MOCK, test=bf.TEST)
+                   mock=bf.MOCK, test=bf.TEST,
+                   payment=os.environ.get("GC_PAYMENT_INFO", "").replace("\\n", "\n"))
 
 
 _pcache = {}

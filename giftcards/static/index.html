@@ -1,53 +1,90 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بطاقات الهدايا</title><link rel="stylesheet" href="/static/style.css"><link rel="icon" href="/static/favicon.png"><meta name="theme-color" content="#000000"><script src="/static/config.js"></script></head><body><div class="wrap" id="app"></div>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GIFTO — بطاقات الهدايا الرقمية</title><meta name="theme-color" content="#07070c">
+<link rel="icon" href="/static/favicon.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/config.js"></script></head>
+<body><div id="app"></div><div id="toasts"></div>
 <script>
-const $=s=>document.querySelector(s),app=$('#app');let cfg,mode='login';
-const API=window.GIFTO_API||'';const api=async(u,o={})=>{const h={...(o.headers||{})},t=localStorage.getItem('gt');if(t)h.Authorization='Bearer '+t;const r=await fetch(API+u,{...o,headers:h});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j};
-const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-const ST={pending:'قيد المراجعة',processing:'جارٍ الشراء…',delivered:'تم التسليم',rejected:'مرفوض',failed:'تعذّر التنفيذ',review:'قيد التحقق'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],API=window.GIFTO_API||'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function boot(){cfg=await api('/api/config');const {user}=await api('/api/me');user?home(user):auth()}
-function auth(){app.innerHTML=`<div style="text-align:center"><img src="/static/logo.png" width="96" height="96" alt="GIFTO" style="border-radius:22px"><h1>GIFTO</h1></div><div class="card">
-${mode==='reg'?'<input id="n" placeholder="الاسم">':''}<input id="p" type="tel" placeholder="رقم الهاتف"><input id="w" type="password" placeholder="كلمة المرور">
-<div class="err" id="e"></div><button id="go">${mode==='reg'?'إنشاء حساب':'دخول'}</button>
-<button class="sec" id="sw">${mode==='reg'?'لدي حساب':'حساب جديد'}</button></div>`;
-$('#sw').onclick=()=>{mode=mode==='reg'?'login':'reg';auth()};
-$('#go').onclick=async()=>{try{const j=await post(mode==='reg'?'/api/register':'/api/login',{name:$('#n')?.value,phone:$('#p').value,password:$('#w').value});localStorage.setItem('gt',j.token);boot()}catch(e){$('#e').textContent=e.message}}}
-async function home(user){const {requests}=await api('/api/requests');
-const pend=requests.some(r=>r.status==='pending'||r.status==='processing');
-app.innerHTML=`<div class="top"><h1><img src="/static/logo.png" width="32" height="32" alt="" style="border-radius:8px;vertical-align:middle"> أهلاً ${esc(user.name)}</h1><button class="sec" id="lo">خروج</button></div>
-${cfg.mock?'<div class="warn">⚠️ وضع تجريبي: الأكواد وهمية.</div>':''}
-<div class="card"><h2 style="margin-top:0">اطلب بطاقة</h2>
-<div class="row"><input id="q" placeholder="ابحث: Steam, Amazon, Netflix…"><button id="sq" style="flex:0 0 80px">بحث</button></div>
-<div id="prods"></div><div id="pick"></div>
-<div class="muted">حوّل المبلغ ثم ارفع صورة الإيصال. تُسلَّم البطاقة هنا بعد موافقة الإدارة.</div><br>
-<input id="rc" type="file" accept="image/*"><div class="err" id="e"></div><button id="go">إرسال الطلب</button></div>
-<h2>بطاقاتي</h2><div id="list">${requests.length?requests.map(card).join(''):'<div class="muted">لا توجد طلبات بعد</div>'}</div>`;
-let sel=null,pkg=null;
-$('#sq').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;$('#prods').innerHTML='<div class="muted">جارٍ البحث…</div>';
- try{const {products}=await api('/api/products?q='+encodeURIComponent(q));
-  $('#prods').innerHTML=products.length?products.map((p,i)=>`<button class="sec" data-i="${i}" style="text-align:start">${esc(p.name)} ${p.country?'· '+esc(p.country):''}</button>`).join(''):'<div class="muted">لا نتائج (المتاح: المنتجات بالدولار)</div>';
-  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(products[+b.dataset.i]))}catch(e){$('#prods').innerHTML=`<div class="err">${esc(e.message)}</div>`}};
-function choose(p){sel=p;pkg=null;$('#prods').innerHTML='';
- const mx=Math.min(cfg.max,p.range?p.range.max:1e9);
- const pk=p.packages.filter(x=>x.value>=cfg.min&&x.value<=cfg.max);
- $('#pick').innerHTML=`<b>${esc(p.name)}</b><div class="chips" style="margin-top:8px">${pk.map(x=>`<button class="chip" data-pk="${esc(x.id)}" data-v="${x.value}">${x.value}$</button>`).join('')}</div>
- ${p.range?`<input id="am" type="number" min="${p.range.min}" max="${mx}" step="${p.range.step||1}" placeholder="أو مبلغ حر (${p.range.min}–${mx}$)">`:''}
- <div class="muted">السعر: <b id="pr">—</b> أوقية</div><br>`;
- const upd=v=>$('#pr').textContent=v?(v*cfg.mru_per_usd).toLocaleString('en'):'—';
- document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pkg=b.dataset.pk;if($('#am'))$('#am').value='';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));upd(+b.dataset.v)});
- if($('#am'))$('#am').oninput=()=>{pkg=null;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));upd(+$('#am').value)}}
-$('#lo').onclick=async()=>{localStorage.removeItem('gt');await post('/api/logout',{}).catch(()=>{});auth()};
-$('#go').onclick=async()=>{const f=$('#rc').files[0];if(!f)return $('#e').textContent='ارفع صورة الإيصال';
-if(!sel)return $('#e').textContent='اختر منتجاً';const fd=new FormData();fd.append('product_id',sel.id);if(pkg)fd.append('package_id',pkg);else if($('#am')&&$('#am').value)fd.append('amount',$('#am').value);else return $('#e').textContent='اختر فئة أو أدخل مبلغاً';fd.append('receipt',f);$('#go').disabled=true;
-try{await api('/api/requests',{method:'POST',body:fd});home(user)}catch(e){$('#e').textContent=e.message;$('#go').disabled=false}};
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy);b.textContent='تم النسخ ✓'});
-if(pend)setTimeout(()=>$('#list')&&home(user),8000)}
-const card=r=>`<div class="card"><div class="top"><b>${esc(r.product_name)} · ${r.amount_usd}$</b><span class="badge s-${r.status}">${ST[r.status]||r.status}</span></div>
-<div class="muted">${new Date(r.created_at).toLocaleString('ar')} · #${r.public_id}${r.is_mock?' · تجريبي':''}</div>
+const api=async(u,o={})=>{const h={...(o.headers||{})},t=localStorage.getItem('gt');if(t)h.Authorization='Bearer '+t;
+ let r;try{r=await fetch(API+u,{...o,headers:h})}catch(e){throw new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'حدث خطأ، حاول مرة أخرى');return j};
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={search:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),out:svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
+ shop:svg('<path d="M4 8h16l-1 11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 8zM8 8a4 4 0 0 1 8 0"/>'),gift:svg('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M8 8a2.5 2.5 0 1 1 4-2 2.5 2.5 0 1 1 4 2"/>'),
+ up:svg('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>')};
+const ST={pending:'قيد المراجعة',processing:'قيد المعالجة',review:'قيد المعالجة',failed:'قيد المعالجة',delivered:'تم التسليم',rejected:'مرفوض'};
+const MSG={pending:'تتم مراجعة طلبك وإيصال الدفع. ستظهر البطاقة هنا فور الموافقة.',processing:'نجهّز بطاقتك الآن…',review:'نعالج طلبك، ستظهر البطاقة هنا قريباً.',failed:'نعالج طلبك، ستظهر البطاقة هنا قريباً.'};
+const BR=[['Steam','steam'],['Amazon','amazon'],['Netflix','netflix'],['PlayStation','playstation'],['Spotify','spotify'],['Google Play','google play'],['Apple','apple'],['Xbox','xbox']];
+let cfg,user,view='shop',sel=null,pkg=null,found=[],timer=null,mode='login';
+function toast(m,t='err'){const d=document.createElement('div');d.className='toast '+t;d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),3800)}
+const money=n=>Number(n).toLocaleString('en',{maximumFractionDigits:2});
+const avatar=(n,img)=>`<div class="av">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc((n||'?')[0].toUpperCase())}</div>`;
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('تم النسخ ✓','ok')}
+async function boot(){try{cfg=await api('/api/config');const r=await api('/api/me');user=r.user}catch(e){toast(e.message)}user?shell():auth()}
+/* ---------- auth ---------- */
+function auth(){clearInterval(timer);$('#app').innerHTML=`<div class="wrap"><div class="hero"><img src="/static/logo.png" alt="GIFTO"><h1>GIFTO</h1><p>بطاقات الهدايا الرقمية، بسرعة وأمان</p></div>
+<div class="card"><div class="seg"><button class="${mode==='login'?'on':''}" data-m="login">دخول</button><button class="${mode==='reg'?'on':''}" data-m="reg">حساب جديد</button></div>
+${mode==='reg'?'<input id="n" placeholder="الاسم" autocomplete="name">':''}<input id="p" type="tel" inputmode="tel" placeholder="رقم الهاتف" autocomplete="tel"><input id="w" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="${mode==='reg'?'new-password':'current-password'}">
+<button id="go">${mode==='reg'?'إنشاء الحساب':'دخول'}</button></div>
+<div class="perks"><div><b>🎁</b>Steam · Amazon · Netflix</div><div><b>⚡</b>تسليم داخل التطبيق</div><div><b>🔒</b>أكواد أصلية</div></div></div>`;
+ $$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;auth()});
+ const go=async()=>{const b=$('#go');b.disabled=true;try{const j=await post(mode==='reg'?'/api/register':'/api/login',{name:$('#n')?.value,phone:$('#p').value,password:$('#w').value});localStorage.setItem('gt',j.token);boot()}catch(e){toast(e.message);b.disabled=false}};
+ $('#go').onclick=go;$('#w').onkeydown=e=>e.key==='Enter'&&go()}
+/* ---------- shell ---------- */
+function shell(){$('#app').innerHTML=`<header class="hd"><div><img src="/static/logo.png" alt=""><span class="brand">GIFTO</span><span class="sp"></span><span class="muted">${esc(user.name)}</span><button class="ib" id="lo" aria-label="خروج">${IC.out}</button></div></header>
+<div class="wrap" id="main"></div><nav class="nav"><div><button data-v="shop">${IC.shop}المتجر</button><button data-v="cards">${IC.gift}بطاقاتي<span class="dot" id="dot" hidden></span></button></div></nav>`;
+ $('#lo').onclick=async()=>{localStorage.removeItem('gt');await post('/api/logout',{}).catch(()=>{});user=null;auth()};
+ $$('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));show(view);refreshDot()}
+function show(v){view=v;clearInterval(timer);$$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);v==='shop'?shop():cards()}
+async function refreshDot(){try{const {requests}=await api('/api/requests');const n=requests.filter(r=>r.status!=='delivered'&&r.status!=='rejected').length;const d=$('#dot');if(d){d.hidden=!n;d.textContent=n}}catch(e){}}
+/* ---------- shop ---------- */
+function shop(){$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="warn">وضع الاختبار: لا تُخصم أموال حقيقية.</div>':''}
+<div class="steps"><div><b>1</b>اختر البطاقة</div><div><b>2</b>حوّل وارفع الإيصال</div><div><b>3</b>استلم الكود</div></div>
+<div class="search">${IC.search}<input id="q" placeholder="ابحث: Steam, Amazon, Netflix…" enterkeyhint="search"><button id="sq">بحث</button></div>
+<div class="brands">${BR.map(([n,q])=>`<button class="chip" data-q="${q}">${n}</button>`).join('')}</div><div id="prods"></div><div id="order"></div>`;
+ const run=q=>{$('#q').value=q;search()};$('#sq').onclick=()=>search();$('#q').onkeydown=e=>e.key==='Enter'&&search();$$('[data-q]').forEach(b=>b.onclick=()=>run(b.dataset.q));
+ sel?drawOrder():0}
+async function search(){const q=$('#q').value.trim();if(!q)return;$('#order').innerHTML='';sel=null;$('#prods').innerHTML='<div class="sk"></div><div class="sk"></div>';
+ try{const {products}=await api('/api/products?q='+encodeURIComponent(q));found=products;
+  $('#prods').innerHTML=products.length?products.map((p,i)=>`<button class="prod" data-i="${i}">${avatar(p.name,p.image)}<span class="nm">${esc(p.name)}<small>${esc(p.country||'')} · ${p.packages.length?'من '+Math.min(...p.packages.map(x=>x.value))+'$':'مبلغ حر'}</small></span><span>‹</span></button>`).join('')
+  :'<div class="empty">لا نتائج. جرّب اسماً آخر (المتاح حالياً: البطاقات بالدولار).</div>';
+  $$('[data-i]').forEach(b=>b.onclick=()=>{sel=found[+b.dataset.i];pkg=null;$('#prods').innerHTML='';drawOrder();$('#order').scrollIntoView({behavior:'smooth'})})}
+ catch(e){$('#prods').innerHTML='';toast(e.message)}}
+let val=0,file=null;
+function drawOrder(){const p=sel,pk=p.packages.filter(x=>x.value>=cfg.min&&x.value<=cfg.max),mx=Math.min(cfg.max,p.range?+p.range.max:1e9);
+ $('#order').innerHTML=`<div class="card"><div class="gc-top">${avatar(p.name,p.image)}<div class="t"><b>${esc(p.name)}</b><span class="muted">${esc(p.country||'')}</span></div><button class="sec ib" id="back" aria-label="رجوع">‹</button></div>
+ <h2>اختر الفئة</h2><div class="dens">${pk.map(x=>`<button class="den" data-pk="${esc(x.id)}" data-v="${x.value}">$${x.value}<small>${money(x.value*cfg.mru_per_usd)} أوقية</small></button>`).join('')}</div>
+ ${p.range?`<input id="am" type="number" inputmode="decimal" min="${p.range.min}" max="${mx}" step="${p.range.step||1}" placeholder="أو مبلغ حر بالدولار (${p.range.min}–${mx})">`:''}
+ ${!pk.length&&!p.range?'<div class="muted">لا فئات متاحة ضمن حدود المتجر.</div>':''}
+ <div class="total"><span>المبلغ المستحق</span><b id="tot">—</b></div>
+ ${cfg.payment?`<div class="muted">حوّل المبلغ إلى:</div><div class="pay">${esc(cfg.payment)}</div><button class="sec" id="cp">نسخ بيانات الدفع</button>`:'<div class="muted">حوّل المبلغ حسب تعليمات المتجر ثم ارفع الإيصال.</div>'}
+ <h2>إيصال الدفع</h2><label class="file" id="fl">${IC.up}<span id="fn">اضغط لرفع صورة الإيصال</span><input id="rc" type="file" accept="image/*"></label>
+ <button id="go">إرسال الطلب</button></div>`;
+ val=0;pkg=null;file=null;const upd=()=>$('#tot').textContent=val?money(val*cfg.mru_per_usd)+' أوقية':'—';
+ $('#back').onclick=()=>{sel=null;$('#order').innerHTML=''};
+ $$('[data-pk]').forEach(b=>b.onclick=()=>{pkg=b.dataset.pk;val=+b.dataset.v;if($('#am'))$('#am').value='';$$('.den').forEach(x=>x.classList.toggle('on',x===b));upd()});
+ if($('#am'))$('#am').oninput=()=>{pkg=null;$$('.den').forEach(x=>x.classList.remove('on'));val=+$('#am').value||0;upd()};
+ if($('#cp'))$('#cp').onclick=()=>copy(cfg.payment);
+ $('#rc').onchange=e=>{file=e.target.files[0]||null;$('#fl').classList.toggle('has',!!file);$('#fn').textContent=file?'✓ '+file.name:'اضغط لرفع صورة الإيصال'};
+ $('#go').onclick=async()=>{if(!val)return toast('اختر فئة أو أدخل مبلغاً');if(!file)return toast('ارفع صورة إيصال الدفع');
+  const fd=new FormData();fd.append('product_id',sel.id);if(pkg)fd.append('package_id',pkg);else fd.append('amount',val);fd.append('receipt',file);
+  const b=$('#go');b.disabled=true;b.textContent='جارٍ الإرسال…';
+  try{await api('/api/requests',{method:'POST',body:fd});sel=null;toast('تم إرسال طلبك ✓','ok');refreshDot();show('cards')}catch(e){toast(e.message);b.disabled=false;b.textContent='إرسال الطلب'}}}
+/* ---------- my cards ---------- */
+async function cards(){$('#main').innerHTML='<h1>بطاقاتي</h1><div id="list"><div class="sk"></div><div class="sk"></div></div>';await loadCards();
+ timer=setInterval(()=>view==='cards'&&loadCards(),8000)}
+async function loadCards(){try{const {requests}=await api('/api/requests'),l=$('#list');if(!l)return;
+ l.innerHTML=requests.length?requests.map(card).join(''):`<div class="empty">${IC.gift}<div>لا توجد بطاقات بعد</div><br><button id="gs">تصفّح المتجر</button></div>`;
+ $$('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));if($('#gs'))$('#gs').onclick=()=>show('shop');
+ const n=requests.filter(r=>r.status!=='delivered'&&r.status!=='rejected').length,d=$('#dot');if(d){d.hidden=!n;d.textContent=n}}catch(e){if(view==='cards')toast(e.message)}}
+const card=r=>`<article class="card gc"><div class="gc-top">${avatar(r.product_name)}<div class="t"><b>${esc(r.product_name||'بطاقة')}</b><span class="muted">${new Date(r.created_at).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'})} · #${esc(r.public_id)}</span></div><div class="amt">$${money(r.amount_usd)}</div></div>
+<div style="margin-top:10px"><span class="pill s-${r.status}">${ST[r.status]||r.status}</span>${r.is_mock?' <span class="pill">تجريبي</span>':''}</div>
 ${r.gift_code?`<div class="code">${esc(r.gift_code)}</div><button class="sec" data-copy="${esc(r.gift_code)}">نسخ الكود</button>`:''}
-${r.pin?`<div class="muted">PIN: <b>${esc(r.pin)}</b></div>`:''}${r.link?`<div class="muted"><a style="color:#f0b90b" href="${esc(r.link)}" target="_blank" rel="noopener">رابط الاستلام</a></div>`:''}
-${r.instructions?`<div class="muted">${esc(r.instructions)}</div>`:''}
-${r.note&&r.status==='rejected'?`<div class="muted">السبب: ${esc(r.note)}</div>`:''}</div>`;
+${r.pin?`<div class="msg">PIN: <b>${esc(r.pin)}</b> <a href="#" data-copy="${esc(r.pin)}" onclick="event.preventDefault();copy('${esc(r.pin)}')">نسخ</a></div>`:''}
+${r.link?`<div class="msg"><a href="${esc(r.link)}" target="_blank" rel="noopener">رابط الاستلام ↗</a></div>`:''}
+${r.instructions?`<div class="msg">${esc(r.instructions)}</div>`:''}
+${MSG[r.status]?`<div class="msg">${MSG[r.status]}</div>`:''}${r.status==='rejected'&&r.note?`<div class="msg">السبب: ${esc(r.note)}</div>`:''}</article>`;
 boot();
 </script></body></html>

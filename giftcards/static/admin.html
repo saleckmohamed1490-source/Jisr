@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إدارة البطاقات</title><link rel="stylesheet" href="/static/style.css"></head><body><div class="wrap" id="app"></div>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07070c"><link rel="icon" href="/static/favicon.png">
+<title>إدارة البطاقات</title><link rel="stylesheet" href="/static/style.css"></head><body><header class="hd"><div><img src="/static/logo.png" alt=""><span class="brand">GIFTO</span><span class="sp"></span><span class="muted">الإدارة</span></div></header><div class="wrap" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');let filter='pending';
 const api=async(u,o={})=>{const r=await fetch(u,{credentials:'same-origin',...o});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j};
@@ -7,10 +7,10 @@ const post=(u,b,m='POST')=>api(u,{method:m,headers:{'Content-Type':'application/
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={pending:'قيد المراجعة',processing:'جارٍ',delivered:'مسلَّمة',rejected:'مرفوضة',failed:'فشلت',review:'تحقق يدوي'};
 async function boot(){const s=await api('/api/admin/state');s.admin?dash(s):login()}
-function login(){app.innerHTML=`<h1>🔐 الإدارة</h1><div class="card"><input id="u" placeholder="المستخدم" value="admin"><input id="w" type="password" placeholder="كلمة المرور"><div class="err" id="e"></div><button id="go">دخول</button></div>`;
+function login(){app.innerHTML=`<h1>تسجيل دخول الإدارة</h1><div class="card"><input id="u" placeholder="المستخدم" value="admin"><input id="w" type="password" placeholder="كلمة المرور"><div class="err" id="e"></div><button id="go">دخول</button></div>`;
 $('#go').onclick=async()=>{try{await post('/api/admin/login',{username:$('#u').value,password:$('#w').value});boot()}catch(e){$('#e').textContent=e.message}}}
 async function dash(s){const st=await api('/api/admin/settings');const {requests}=await api('/api/admin/requests'+(filter?'?status='+filter:''));
-app.innerHTML=`<h1>إدارة البطاقات</h1>
+app.innerHTML=`<h1>الطلبات</h1>
 ${s.mock?'<div class="warn">⚠️ وضع تجريبي (BITREFILL_MOCK=1): لا يُشترى شيء حقيقي.</div>':''}
 ${!s.ready?'<div class="warn">⚠️ مفتاح Bitrefill غير مضبوط — لا يمكن الموافقة.</div>':''}
 <div class="card"><div class="row"><input id="rate" type="number" step="0.01" value="${st.mru_per_usd}"><button id="sv" style="flex:0 0 90px">حفظ</button></div>
