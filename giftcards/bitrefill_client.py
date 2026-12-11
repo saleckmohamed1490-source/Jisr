@@ -46,11 +46,20 @@ def _call(method, path, body=None, params=None, timeout=20):
 
 def _slim(p):
     """يحوّل منتج Bitrefill إلى شكل مبسّط للواجهة."""
-    pk = [{"id": x.get("id") or x.get("package_id"), "value": float(x["value"])}
-          for x in (p.get("packages") or []) if x.get("value") is not None]
+    pk = []
+    for x in (p.get("packages") or []):
+        try:
+            pk.append({"id": x.get("id") or x.get("package_id"), "value": float(x["value"])})
+        except (TypeError, ValueError, KeyError):
+            continue   # باقات غير نقدية (إنترنت/اشتراكات)
     rg = p.get("range") or None
-    if rg and rg.get("min") is None:
-        rg = None
+    if rg:
+        try:
+            rg = {k: float(v) for k, v in rg.items() if v is not None}
+            if "min" not in rg or "max" not in rg:
+                rg = None
+        except (TypeError, ValueError):
+            rg = None
     return {"id": p["id"], "name": p.get("name"), "image": p.get("image"), "country": p.get("country_code"),
             "currency": p.get("currency"), "in_stock": p.get("in_stock", True), "packages": pk, "range": rg}
 
@@ -97,7 +106,11 @@ def list_all(max_pages=80):
         if not new:
             break
         for p in new:
-            seen.add(p["id"]); out.append(_slim(p))
+            seen.add(p["id"])
+            try:
+                out.append(_slim(p))
+            except Exception:
+                continue
         if len(data) < 50:
             break
         start += 50

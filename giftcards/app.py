@@ -213,7 +213,7 @@ _cat_lock = threading.Lock()
 def _load_catalog():
     try:
         res = bf.list_all()
-        items = [p for p in res if p["in_stock"] and p["currency"] == "USD" and p.get("name")
+        items = [p for p in res if p["in_stock"] and p["currency"] == "USD" and p.get("name") and (p["packages"] or p["range"])
                  and (bf.MOCK or bf.TEST or not p["id"].startswith("test-"))]
         items.sort(key=lambda p: (p["name"] or "").lower())
         if items:
