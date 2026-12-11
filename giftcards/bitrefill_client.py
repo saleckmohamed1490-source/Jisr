@@ -77,6 +77,33 @@ def search_products(q):
     return [_slim(p) for p in _call("GET", "/products/search", params=params).get("data", [])]
 
 
+def list_all(max_pages=80):
+    """يجلب كل المنتجات (بطاقات الهدايا) صفحةً صفحة. حصة Bitrefill: 1000 طلب/ساعة، لذلك يُخزَّن الناتج."""
+    if MOCK:
+        return list(_MOCK_PRODUCTS)
+    out, seen, start = [], set(), 0
+    for _ in range(max_pages):
+        params = {"limit": 50, "start": start, "type": "gift_card"}
+        if TEST:
+            params["include_test_products"] = "true"
+        try:
+            data = _call("GET", "/products", params=params, timeout=30).get("data", [])
+        except BitrefillError:
+            if "type" not in params:
+                raise
+            params.pop("type")   # بعض الحسابات لا تدعم الفلتر
+            data = _call("GET", "/products", params=params, timeout=30).get("data", [])
+        new = [p for p in data if p.get("id") not in seen]
+        if not new:
+            break
+        for p in new:
+            seen.add(p["id"]); out.append(_slim(p))
+        if len(data) < 50:
+            break
+        start += 50
+    return out
+
+
 def get_product(pid):
     if MOCK:
         return next((p for p in _MOCK_PRODUCTS if p["id"] == pid), None)

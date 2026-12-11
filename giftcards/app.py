@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -203,6 +204,40 @@ def products():
             return jsonify(error="تعذّر جلب المنتجات الآن"), 502
         hit = _pcache[q.lower()] = (time.time(), res)
     return jsonify(products=hit[1])
+
+
+_cat = {"t": 0, "items": [], "loading": False, "err": ""}
+_cat_lock = threading.Lock()
+
+
+def _load_catalog():
+    try:
+        res = bf.list_all()
+        items = [p for p in res if p["in_stock"] and p["currency"] == "USD" and p.get("name")
+                 and (bf.MOCK or bf.TEST or not p["id"].startswith("test-"))]
+        items.sort(key=lambda p: (p["name"] or "").lower())
+        if items:
+            _cat.update(t=time.time(), items=items, err="")
+        else:
+            _cat["err"] = "empty"
+    except Exception as e:
+        _cat["err"] = str(e)[:120]
+    finally:
+        _cat["loading"] = False
+
+
+@app.get("/api/catalog")
+@user_required
+def catalog():
+    """كل منتجات Bitrefill (تُحمَّل في الخلفية وتُخزَّن ساعة)."""
+    rate_limit("catalog", 30, 60)
+    stale = time.time() - _cat["t"] > 3600
+    if stale:
+        with _cat_lock:
+            if not _cat["loading"]:
+                _cat["loading"] = True
+                threading.Thread(target=_load_catalog, daemon=True).start()
+    return jsonify(products=_cat["items"], loading=_cat["loading"] and not _cat["items"], error=_cat["err"] if not _cat["items"] else "")
 
 
 @app.post("/api/register")

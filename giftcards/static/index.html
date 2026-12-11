@@ -49,8 +49,8 @@ function me(){$('#main').innerHTML=`<div class="card me-card"><div class="av">${
  $('#lo2').onclick=async()=>{localStorage.removeItem('gt');await post('/api/logout',{}).catch(()=>{});user=null;view='shop';auth()}}
 async function refreshDot(){try{const {requests}=await api('/api/requests');const n=requests.filter(r=>r.status!=='delivered'&&r.status!=='rejected').length;const d=$('#dot');if(d){d.hidden=!n;d.textContent=n}}catch(e){}}
 /* ---------- shop ---------- */
-const CATS=[['popular','الأكثر طلباً'],['games','ألعاب'],['shopping','تسوق'],['entertainment','ترفيه'],['food','طعام']];
-let cat='popular',grid=null,searching=false,val=0,file=null;
+const CATS=[['all','الكل'],['popular','الأكثر طلباً'],['games','ألعاب'],['shopping','تسوق'],['entertainment','ترفيه'],['food','طعام']];
+let cat='all',grid=null,searching=false,val=0,file=null,ALL=null,shown=48,filt='';
 const tile=(p,i)=>`<button class="tile" data-i="${i}"><div class="art">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc((p.name||'?')[0].toUpperCase())}</span></div><div class="tn">${esc(p.name)}</div><div class="tm">${p.packages.length?'من '+Math.min(...p.packages.map(x=>x.value))+'$':'مبلغ حر'}</div></button>`;
 const skel=n=>Array.from({length:n},()=>'<div class="tile sk2"></div>').join('');
 function leave(){$('#buybar')?.remove();$('.nav').hidden=false}
@@ -61,11 +61,18 @@ function shop(){leave();$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="
 <div class="muted" id="gt"></div><div class="grid" id="grid"></div>`;
  $('#sq').onclick=doSearch;$('#q').onkeydown=e=>{if(e.key==='Enter')doSearch()};$$('[data-c]').forEach(b=>b.onclick=()=>loadCat(b.dataset.c));
  grid?drawGrid():loadCat(cat)}
-function drawGrid(){$('#gt').textContent=grid.title||'';$('#grid').innerHTML=grid.items.length?grid.items.map(tile).join(''):'<div class="empty" style="grid-column:1/-1">لا نتائج. جرّب اسماً آخر (المتاح: البطاقات بالدولار).</div>';
- $$('[data-i]').forEach(b=>b.onclick=()=>openProduct(grid.items[+b.dataset.i]))}
-async function loadCat(k){cat=k;searching=false;$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===k));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
+
+function drawGrid(){$('#gt').textContent=grid.title||'';const its=grid.all?grid.items.slice(0,shown):grid.items;
+ $('#grid').innerHTML=its.length?its.map(tile).join('')+(grid.all&&grid.items.length>shown?'<button class="sec" id="more" style="grid-column:1/-1">عرض المزيد ('+(grid.items.length-shown)+')</button>':''):'<div class="empty" style="grid-column:1/-1">لا نتائج. جرّب اسماً آخر (المتاح: البطاقات بالدولار).</div>';
+ $$('[data-i]').forEach(b=>b.onclick=()=>openProduct(grid.items[+b.dataset.i]));if($('#more'))$('#more').onclick=()=>{shown+=48;drawGrid()}}
+async function loadAll(){cat='all';searching=false;shown=48;filt='';$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==='all'));$('#gt').textContent='';$('#grid').innerHTML=skel(8);
+ try{if(!ALL){for(let i=0;i<40;i++){const r=await api('/api/catalog');if(r.products.length){ALL=r.products;break}if(r.error){throw new Error('تعذّر تحميل المنتجات الآن')}if(view!=='shop'||cat!=='all')return;await new Promise(f=>setTimeout(f,2500))}}
+  if(!ALL)throw new Error('تعذّر تحميل المنتجات الآن');grid={all:true,items:ALL,title:ALL.length+' منتج'};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
+async function loadCat(k){if(k==='all')return loadAll();cat=k;searching=false;$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===k));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
  try{const {products}=await api('/api/featured?cat='+k);grid={items:products,title:''};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
-async function doSearch(){const q=$('#q').value.trim();if(!q)return;searching=true;$$('[data-c]').forEach(b=>b.classList.remove('on'));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
+async function doSearch(){const q=$('#q').value.trim();if(!q){if(ALL)loadAll();return}
+ if(ALL){const l=q.toLowerCase(),f=ALL.filter(p=>(p.name||'').toLowerCase().includes(l)||p.id.includes(l));if(f.length){searching=true;shown=48;$$('[data-c]').forEach(b=>b.classList.remove('on'));grid={all:true,items:f,title:`نتائج «${q}»`};drawGrid();return}}
+ searching=true;$$('[data-c]').forEach(b=>b.classList.remove('on'));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
  try{const {products}=await api('/api/products?q='+encodeURIComponent(q));grid={items:products,title:`نتائج «${q}»`};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
 function openProduct(p){sel=p;pkg=null;val=0;file=null;$('.nav').hidden=true;window.scrollTo(0,0);
  const pk=p.packages.filter(x=>x.value>=cfg.min&&x.value<=cfg.max),mx=Math.min(cfg.max,p.range?+p.range.max:1e9);
