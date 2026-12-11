@@ -210,8 +210,8 @@ def register():
     rate_limit("reg")
     j = request.get_json(silent=True) or {}
     name, phone, pw = (j.get("name") or "").strip(), re.sub(r"\D", "", j.get("phone") or ""), j.get("password") or ""
-    if not name or not (7 <= len(phone) <= 15) or len(pw) < 6:
-        return jsonify(error="تحقق من الاسم والهاتف (7–15 رقم) وكلمة المرور (6 أحرف على الأقل)"), 400
+    if not name or not re.fullmatch(r"222[2347]\d{7}", phone) or len(pw) < 6:
+        return jsonify(error="تحقق من الاسم، والهاتف (8 أرقام تبدأ بـ 2 أو 3 أو 4 أو 7)، وكلمة المرور (6 أحرف على الأقل)"), 400
     try:
         cur = db().execute("INSERT INTO users(phone,name,password_hash,created_at) VALUES(?,?,?,?)",
                            (phone, name[:60], bcrypt.hashpw(pw.encode(), bcrypt.gensalt()), now()))

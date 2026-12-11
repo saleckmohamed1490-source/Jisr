@@ -30,15 +30,15 @@ let ph='',step=1;const fmt=d=>d.replace(/(\d{2})(?=\d)/g,'$1 ');
 function auth(){clearInterval(timer);const reg=mode==='reg';
  $('#app').innerHTML=`<div class="auth"><div class="logo"><img src="/static/logo.png" alt=""><span>GIFTO</span></div>${step===1?`<div class="stack"><div class="gc2 c1">${IC.gift}<span>GIFTO</span></div><div class="gc2 c2">${IC.shop}<span>$25</span></div><div class="gc2 c3">${IC.gift}<span>$50</span></div></div>`:''}
  ${step===1?`<h1 class="at">بطاقات هدايا <b>فورية</b></h1><p class="as">ادخل برقم هاتفك وابدأ.</p>
- <div class="ph">${FLAG}<b>+222</b><span class="sep"></span><input id="p" type="tel" inputmode="numeric" placeholder="33 22 33 22" autocomplete="tel-national"></div>
+ <div class="ph">${FLAG}<b>+222</b><span class="sep"></span><input id="p" type="tel" inputmode="numeric" placeholder="33 22 33 22" maxlength="11" autocomplete="tel-national"></div>
  <button class="cont" id="nx" disabled>التالي</button>`
  :`<h1 class="at">${reg?'أنشئ <b>حسابك</b>':'مرحباً <b>بعودتك</b>'}</h1><p class="as"><span dir="ltr">+222 ${fmt(ph)}</span> · <a href="#" id="ed">تعديل</a></p>
  ${reg?'<input id="n" placeholder="الاسم" autocomplete="name">':''}<input id="w" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="${reg?'new-password':'current-password'}">
  <button class="cont" id="go" style="background:var(--ac);color:#fff">${reg?'إنشاء الحساب':'دخول'}</button><button class="lnk" id="sw">${reg?'لدي حساب بالفعل':'ليس لدي حساب'}</button>`}</div>`;
- if(step===1){const i=$('#p'),b=$('#nx');const upd=()=>{ph=i.value.replace(/\D/g,'').slice(0,8);i.value=fmt(ph);b.disabled=ph.length<8};i.value=fmt(ph);upd();i.oninput=upd;i.onkeydown=e=>e.key==='Enter'&&!b.disabled&&b.click();b.onclick=()=>{step=2;auth()}}
+ if(step===1){const i=$('#p'),b=$('#nx');const upd=()=>{ph=i.value.replace(/\D/g,'');if(ph&&!/[2347]/.test(ph[0]))ph=ph.slice(1).replace(/^[^2347]+/,'');ph=ph.slice(0,8);i.value=fmt(ph);b.disabled=ph.length!==8};i.value=fmt(ph);upd();i.oninput=upd;i.onkeydown=e=>{if(e.key==='Enter'&&!b.disabled)b.click()};b.onclick=()=>{step=2;auth()}}
  else{$('#ed').onclick=e=>{e.preventDefault();step=1;auth()};$('#sw').onclick=()=>{mode=reg?'login':'reg';auth()};
   const go=async()=>{const b=$('#go');b.disabled=true;try{const j=await post(reg?'/api/register':'/api/login',{name:$('#n')?.value,phone:'222'+ph,password:$('#w').value});localStorage.setItem('gt',j.token);step=1;ph='';boot()}catch(e){toast(e.message);b.disabled=false}};
-  $('#go').onclick=go;$('#w').onkeydown=e=>e.key==='Enter'&&go()}}
+  $('#go').onclick=go;$('#w').onkeydown=e=>{if(e.key==='Enter')go()}}}
 /* ---------- shell ---------- */
 function shell(){$('#app').innerHTML=`<header class="hd"><div><img src="/static/logo.png" alt=""><span class="brand">GIFTO</span></div></header><div class="wrap" id="main"></div>
 <nav class="nav"><div><button data-v="shop">${IC.shop}المتجر</button><button data-v="cards">${IC.gift}بطاقاتي<span class="dot" id="dot" hidden></span></button><button data-v="me">${IC.user}حسابي</button></div></nav>`;
@@ -59,7 +59,7 @@ function shop(){leave();$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="
 <div class="search">${IC.search}<input id="q" placeholder="ابحث عن بطاقة أو علامة…" enterkeyhint="search"><button id="sq">بحث</button></div>
 <div class="brands" id="tabs">${CATS.map(([k,n])=>`<button class="chip ${!searching&&k===cat?'on':''}" data-c="${k}">${n}</button>`).join('')}</div>
 <div class="muted" id="gt"></div><div class="grid" id="grid"></div>`;
- $('#sq').onclick=doSearch;$('#q').onkeydown=e=>e.key==='Enter'&&doSearch();$$('[data-c]').forEach(b=>b.onclick=()=>loadCat(b.dataset.c));
+ $('#sq').onclick=doSearch;$('#q').onkeydown=e=>{if(e.key==='Enter')doSearch()};$$('[data-c]').forEach(b=>b.onclick=()=>loadCat(b.dataset.c));
  grid?drawGrid():loadCat(cat)}
 function drawGrid(){$('#gt').textContent=grid.title||'';$('#grid').innerHTML=grid.items.length?grid.items.map(tile).join(''):'<div class="empty" style="grid-column:1/-1">لا نتائج. جرّب اسماً آخر (المتاح: البطاقات بالدولار).</div>';
  $$('[data-i]').forEach(b=>b.onclick=()=>openProduct(grid.items[+b.dataset.i]))}
