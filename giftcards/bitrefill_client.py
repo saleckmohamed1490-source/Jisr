@@ -55,15 +55,22 @@ def _slim(p):
             "currency": p.get("currency"), "in_stock": p.get("in_stock", True), "packages": pk, "range": rg}
 
 
-_MOCK_PRODUCTS = [
-    {"id": "test-gift-card-code", "name": "Test Gift Card (تجريبي)", "currency": "USD", "in_stock": True,
-     "packages": [{"id": f"test-gift-card-code<&>{v}", "value": v} for v in (5, 10, 25)], "range": None},
-]
+def _mk(pid, name, vals, rng=None):
+    return {"id": pid, "name": name, "currency": "USD", "in_stock": True, "country": "US", "image": None,
+            "packages": [{"id": f"{pid}<&>{v}", "value": v} for v in vals], "range": rng}
+
+
+_MOCK_PRODUCTS = [_mk("test-gift-card-code", "Test Gift Card (تجريبي)", (5, 10, 25)),
+                  _mk("steam-us", "Steam", (5, 10, 20, 50)), _mk("amazon-us", "Amazon.com", (10, 25, 50, 100)),
+                  _mk("netflix-us", "Netflix", (15, 25, 50)), _mk("psn-us", "PlayStation Store", (10, 25, 50)),
+                  _mk("spotify-us", "Spotify", (10, 30)), _mk("google-play-us", "Google Play", (10, 25, 50)),
+                  _mk("apple-us", "Apple Gift Card", (10, 25, 50), {"min": 5, "max": 100, "step": 1}),
+                  _mk("xbox-us", "Xbox", (10, 25, 50)), _mk("roblox-us", "Roblox", (10, 25))]
 
 
 def search_products(q):
     if MOCK:
-        return [p for p in _MOCK_PRODUCTS if q.lower() in p["name"].lower() or q.lower() in p["id"]] or _MOCK_PRODUCTS
+        return [p for p in _MOCK_PRODUCTS if q.lower() in p["name"].lower() or q.lower() in p["id"]]
     params = {"q": q, "limit": 20}
     if TEST:
         params["include_test_products"] = "true"

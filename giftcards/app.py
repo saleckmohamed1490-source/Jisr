@@ -12,6 +12,7 @@ from functools import wraps
 from pathlib import Path
 
 import bcrypt
+from concurrent.futures import ThreadPoolExecutor
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from flask import Flask, Response, abort, g, jsonify, request, send_file, send_from_directory, session
 from PIL import Image
@@ -238,6 +239,48 @@ def me():
         return jsonify(user=None)
     u = db().execute("SELECT name,phone FROM users WHERE id=?", (uid,)).fetchone()
     return jsonify(user=dict(u) if u else None)
+
+
+FEATURED = {
+    "popular": ["steam", "amazon", "netflix", "playstation", "spotify", "google play", "apple", "xbox", "roblox", "disney", "uber eats", "starbucks"],
+    "games": ["steam", "playstation", "xbox", "nintendo", "roblox", "fortnite", "razer", "league of legends"],
+    "shopping": ["amazon", "ebay", "walmart", "apple", "google play", "target", "best buy", "ikea"],
+    "entertainment": ["netflix", "spotify", "disney", "youtube", "twitch", "hulu", "audible"],
+    "food": ["uber eats", "starbucks", "doordash", "domino", "kfc", "mcdonald"],
+}
+_fcache = {}
+
+
+@app.get("/api/featured")
+@user_required
+def featured():
+    """كتالوج الواجهة: أول منتج متاح بالدولار لكل علامة، يُخزَّن ساعة لتخفيف الطلبات على Bitrefill."""
+    rate_limit("feat", 30, 60)
+    cat = request.args.get("cat", "popular")
+    if cat not in FEATURED:
+        return jsonify(error="قسم غير معروف"), 400
+    hit = _fcache.get(cat)
+    if not hit or time.time() - hit[0] > 3600:
+        qs = (["test"] if bf.TEST and not bf.MOCK and cat == "popular" else []) + FEATURED[cat]
+
+        def one(q):
+            try:
+                res = bf.search_products(q)
+            except (bf.BitrefillError, bf.BitrefillUnknown):
+                return []
+            ok = [p for p in res if p["in_stock"] and p["currency"] == "USD" and (q == "test" or bf.MOCK or not p["id"].startswith("test-"))]
+            return ok[:1]
+        with ThreadPoolExecutor(4) as ex:
+            lists = list(ex.map(one, qs))
+        seen, items = set(), []
+        for l in lists:
+            for p in l:
+                if p["id"] not in seen:
+                    seen.add(p["id"]); items.append(p)
+        if not items:   # لا نخزّن الفشل
+            return jsonify(products=[])
+        hit = _fcache[cat] = (time.time(), items)
+    return jsonify(products=hit[1])
 
 
 @app.post("/api/requests")

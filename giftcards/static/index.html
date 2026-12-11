@@ -16,8 +16,7 @@ const IC={search:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
  up:svg('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>')};
 const ST={pending:'قيد المراجعة',processing:'قيد المعالجة',review:'قيد المعالجة',failed:'قيد المعالجة',delivered:'تم التسليم',rejected:'مرفوض'};
 const MSG={pending:'تتم مراجعة طلبك وإيصال الدفع. ستظهر البطاقة هنا فور الموافقة.',processing:'نجهّز بطاقتك الآن…',review:'نعالج طلبك، ستظهر البطاقة هنا قريباً.',failed:'نعالج طلبك، ستظهر البطاقة هنا قريباً.'};
-const BR=[['Steam','steam'],['Amazon','amazon'],['Netflix','netflix'],['PlayStation','playstation'],['Spotify','spotify'],['Google Play','google play'],['Apple','apple'],['Xbox','xbox']];
-let cfg,user,view='shop',sel=null,pkg=null,found=[],timer=null,mode='login';
+let cfg,user,view='shop',sel=null,pkg=null,timer=null,mode='login';
 function toast(m,t='err'){const d=document.createElement('div');d.className='toast '+t;d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),3800)}
 const money=n=>Number(n).toLocaleString('en',{maximumFractionDigits:2});
 const avatar=(n,img)=>`<div class="av">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc((n||'?')[0].toUpperCase())}</div>`;
@@ -37,37 +36,43 @@ function shell(){$('#app').innerHTML=`<header class="hd"><div><img src="/static/
 <div class="wrap" id="main"></div><nav class="nav"><div><button data-v="shop">${IC.shop}المتجر</button><button data-v="cards">${IC.gift}بطاقاتي<span class="dot" id="dot" hidden></span></button></div></nav>`;
  $('#lo').onclick=async()=>{localStorage.removeItem('gt');await post('/api/logout',{}).catch(()=>{});user=null;auth()};
  $$('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));show(view);refreshDot()}
-function show(v){view=v;clearInterval(timer);$$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);v==='shop'?shop():cards()}
+function show(v){leave();view=v;clearInterval(timer);$$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);v==='shop'?shop():cards()}
 async function refreshDot(){try{const {requests}=await api('/api/requests');const n=requests.filter(r=>r.status!=='delivered'&&r.status!=='rejected').length;const d=$('#dot');if(d){d.hidden=!n;d.textContent=n}}catch(e){}}
 /* ---------- shop ---------- */
-function shop(){$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="warn">وضع الاختبار: لا تُخصم أموال حقيقية.</div>':''}
-<div class="steps"><div><b>1</b>اختر البطاقة</div><div><b>2</b>حوّل وارفع الإيصال</div><div><b>3</b>استلم الكود</div></div>
-<div class="search">${IC.search}<input id="q" placeholder="ابحث: Steam, Amazon, Netflix…" enterkeyhint="search"><button id="sq">بحث</button></div>
-<div class="brands">${BR.map(([n,q])=>`<button class="chip" data-q="${q}">${n}</button>`).join('')}</div><div id="prods"></div><div id="order"></div>`;
- const run=q=>{$('#q').value=q;search()};$('#sq').onclick=()=>search();$('#q').onkeydown=e=>e.key==='Enter'&&search();$$('[data-q]').forEach(b=>b.onclick=()=>run(b.dataset.q));
- sel?drawOrder():0}
-async function search(){const q=$('#q').value.trim();if(!q)return;$('#order').innerHTML='';sel=null;$('#prods').innerHTML='<div class="sk"></div><div class="sk"></div>';
- try{const {products}=await api('/api/products?q='+encodeURIComponent(q));found=products;
-  $('#prods').innerHTML=products.length?products.map((p,i)=>`<button class="prod" data-i="${i}">${avatar(p.name,p.image)}<span class="nm">${esc(p.name)}<small>${esc(p.country||'')} · ${p.packages.length?'من '+Math.min(...p.packages.map(x=>x.value))+'$':'مبلغ حر'}</small></span><span>‹</span></button>`).join('')
-  :'<div class="empty">لا نتائج. جرّب اسماً آخر (المتاح حالياً: البطاقات بالدولار).</div>';
-  $$('[data-i]').forEach(b=>b.onclick=()=>{sel=found[+b.dataset.i];pkg=null;$('#prods').innerHTML='';drawOrder();$('#order').scrollIntoView({behavior:'smooth'})})}
- catch(e){$('#prods').innerHTML='';toast(e.message)}}
-let val=0,file=null;
-function drawOrder(){const p=sel,pk=p.packages.filter(x=>x.value>=cfg.min&&x.value<=cfg.max),mx=Math.min(cfg.max,p.range?+p.range.max:1e9);
- $('#order').innerHTML=`<div class="card"><div class="gc-top">${avatar(p.name,p.image)}<div class="t"><b>${esc(p.name)}</b><span class="muted">${esc(p.country||'')}</span></div><button class="sec ib" id="back" aria-label="رجوع">‹</button></div>
+const CATS=[['popular','الأكثر طلباً'],['games','ألعاب'],['shopping','تسوق'],['entertainment','ترفيه'],['food','طعام']];
+let cat='popular',grid=null,searching=false,val=0,file=null;
+const tile=(p,i)=>`<button class="tile" data-i="${i}"><div class="art">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc((p.name||'?')[0].toUpperCase())}</span></div><div class="tn">${esc(p.name)}</div><div class="tm">${p.packages.length?'من '+Math.min(...p.packages.map(x=>x.value))+'$':'مبلغ حر'}</div></button>`;
+const skel=n=>Array.from({length:n},()=>'<div class="tile sk2"></div>').join('');
+function leave(){$('#buybar')?.remove();$('.nav').hidden=false}
+function shop(){leave();$('#main').innerHTML=`${cfg.mock||cfg.test?'<div class="warn">وضع الاختبار: لا تُخصم أموال حقيقية.</div>':''}
+<div class="hero2"><h1>اشترِ بطاقات الهدايا</h1><p>ادفع بالأوقية، واستلم الكود داخل التطبيق</p></div>
+<div class="search">${IC.search}<input id="q" placeholder="ابحث عن بطاقة أو علامة…" enterkeyhint="search"><button id="sq">بحث</button></div>
+<div class="brands" id="tabs">${CATS.map(([k,n])=>`<button class="chip ${!searching&&k===cat?'on':''}" data-c="${k}">${n}</button>`).join('')}</div>
+<div class="muted" id="gt"></div><div class="grid" id="grid"></div>`;
+ $('#sq').onclick=doSearch;$('#q').onkeydown=e=>e.key==='Enter'&&doSearch();$$('[data-c]').forEach(b=>b.onclick=()=>loadCat(b.dataset.c));
+ grid?drawGrid():loadCat(cat)}
+function drawGrid(){$('#gt').textContent=grid.title||'';$('#grid').innerHTML=grid.items.length?grid.items.map(tile).join(''):'<div class="empty" style="grid-column:1/-1">لا نتائج. جرّب اسماً آخر (المتاح: البطاقات بالدولار).</div>';
+ $$('[data-i]').forEach(b=>b.onclick=()=>openProduct(grid.items[+b.dataset.i]))}
+async function loadCat(k){cat=k;searching=false;$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===k));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
+ try{const {products}=await api('/api/featured?cat='+k);grid={items:products,title:''};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
+async function doSearch(){const q=$('#q').value.trim();if(!q)return;searching=true;$$('[data-c]').forEach(b=>b.classList.remove('on'));$('#gt').textContent='';$('#grid').innerHTML=skel(6);
+ try{const {products}=await api('/api/products?q='+encodeURIComponent(q));grid={items:products,title:`نتائج «${q}»`};drawGrid()}catch(e){$('#grid').innerHTML='';toast(e.message)}}
+function openProduct(p){sel=p;pkg=null;val=0;file=null;$('.nav').hidden=true;window.scrollTo(0,0);
+ const pk=p.packages.filter(x=>x.value>=cfg.min&&x.value<=cfg.max),mx=Math.min(cfg.max,p.range?+p.range.max:1e9);
+ $('#main').innerHTML=`<button class="sec back" id="back">‹ رجوع</button>
+ <div class="phead"><div class="art big">${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.remove()">`:''}<span>${esc((p.name||'?')[0].toUpperCase())}</span></div><div><h1 style="margin:0">${esc(p.name)}</h1><span class="muted">${esc(p.country||'')} · كود رقمي يُسلَّم فوراً بعد الموافقة</span></div></div>
  <h2>اختر الفئة</h2><div class="dens">${pk.map(x=>`<button class="den" data-pk="${esc(x.id)}" data-v="${x.value}">$${x.value}<small>${money(x.value*cfg.mru_per_usd)} أوقية</small></button>`).join('')}</div>
  ${p.range?`<input id="am" type="number" inputmode="decimal" min="${p.range.min}" max="${mx}" step="${p.range.step||1}" placeholder="أو مبلغ حر بالدولار (${p.range.min}–${mx})">`:''}
  ${!pk.length&&!p.range?'<div class="muted">لا فئات متاحة ضمن حدود المتجر.</div>':''}
- <div class="total"><span>المبلغ المستحق</span><b id="tot">—</b></div>
- ${cfg.payment?`<div class="muted">حوّل المبلغ إلى:</div><div class="pay">${esc(cfg.payment)}</div><button class="sec" id="cp">نسخ بيانات الدفع</button>`:'<div class="muted">حوّل المبلغ حسب تعليمات المتجر ثم ارفع الإيصال.</div>'}
- <h2>إيصال الدفع</h2><label class="file" id="fl">${IC.up}<span id="fn">اضغط لرفع صورة الإيصال</span><input id="rc" type="file" accept="image/*"></label>
- <button id="go">إرسال الطلب</button></div>`;
- val=0;pkg=null;file=null;const upd=()=>$('#tot').textContent=val?money(val*cfg.mru_per_usd)+' أوقية':'—';
- $('#back').onclick=()=>{sel=null;$('#order').innerHTML=''};
+ <h2>الدفع</h2><div class="card">${cfg.payment?`<div class="muted">حوّل المبلغ المستحق إلى:</div><div class="pay">${esc(cfg.payment)}</div><button class="sec" id="cp">نسخ بيانات الدفع</button>`:'<div class="muted">حوّل المبلغ حسب تعليمات المتجر ثم ارفع الإيصال.</div>'}
+ <label class="file" id="fl">${IC.up}<span id="fn">ارفع صورة إيصال الدفع</span><input id="rc" type="file" accept="image/*"></label></div><div style="height:90px"></div>`;
+ const bb=document.createElement('div');bb.id='buybar';bb.className='buybar';bb.innerHTML='<div><small>المبلغ المستحق</small><b id="tot">—</b></div><button id="go">إرسال الطلب</button>';document.body.append(bb);
+ const upd=()=>$('#tot').textContent=val?money(val*cfg.mru_per_usd)+' أوقية':'—';
+ $('#back').onclick=()=>shop();
  $$('[data-pk]').forEach(b=>b.onclick=()=>{pkg=b.dataset.pk;val=+b.dataset.v;if($('#am'))$('#am').value='';$$('.den').forEach(x=>x.classList.toggle('on',x===b));upd()});
  if($('#am'))$('#am').oninput=()=>{pkg=null;$$('.den').forEach(x=>x.classList.remove('on'));val=+$('#am').value||0;upd()};
  if($('#cp'))$('#cp').onclick=()=>copy(cfg.payment);
- $('#rc').onchange=e=>{file=e.target.files[0]||null;$('#fl').classList.toggle('has',!!file);$('#fn').textContent=file?'✓ '+file.name:'اضغط لرفع صورة الإيصال'};
+ $('#rc').onchange=e=>{file=e.target.files[0]||null;$('#fl').classList.toggle('has',!!file);$('#fn').textContent=file?'✓ '+file.name:'ارفع صورة إيصال الدفع'};
  $('#go').onclick=async()=>{if(!val)return toast('اختر فئة أو أدخل مبلغاً');if(!file)return toast('ارفع صورة إيصال الدفع');
   const fd=new FormData();fd.append('product_id',sel.id);if(pkg)fd.append('package_id',pkg);else fd.append('amount',val);fd.append('receipt',file);
   const b=$('#go');b.disabled=true;b.textContent='جارٍ الإرسال…';
