@@ -221,7 +221,8 @@ def _load_catalog():
         else:
             _cat["err"] = "empty"
     except Exception as e:
-        _cat["err"] = str(e)[:120]
+        _cat["err"] = str(e)[:160]
+        app.logger.error("catalog load failed: %s", e)
     finally:
         _cat["loading"] = False
 
