@@ -28,11 +28,10 @@ const ORB=[[72,11.9,'#fde6f0','#e11d74',IC.gift],[89.5,64.4,'#efe9fe','#7c3aed',
 const orbit=()=>`<div class="orbit-wrap"><svg class="rings" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="22" stroke="#e6e6ee" stroke-width=".5"/><circle cx="50" cy="50" r="34" stroke="#ececf3" stroke-width=".5"/><circle cx="50" cy="50" r="46" stroke="#f0f0f5" stroke-width=".5"/></svg><div class="orbit">${ORB.map(([x,y,bg,fg,ic])=>`<div class="oi" style="left:${x}%;top:${y}%;background:${bg};color:${fg}">${ic}</div>`).join('')}</div><div class="center"><img src="/static/logo.png" alt=""></div></div>`;
 let ph='',step=1;const fmt=d=>d.replace(/(\d{2})(?=\d)/g,'$1 ');
 function auth(){clearInterval(timer);const reg=mode==='reg';
- $('#app').innerHTML=`<div class="auth"><div class="logo"><img src="/static/logo.png" alt=""><span>GIFTO</span></div>${step===1?orbit():''}
- <div class="dash"><i class="on"></i><i class="${step===2?'on':''}"></i></div>
- ${step===1?`<h1 class="at">أهلاً بك في <b>GIFTO</b></h1><p class="as">أدخل رقم هاتفك للدخول أو إنشاء حساب.</p>
+ $('#app').innerHTML=`<div class="auth"><div class="logo"><img src="/static/logo.png" alt=""><span>GIFTO</span></div>${step===1?`<div class="stack"><div class="gc2 c1">${IC.gift}<span>GIFTO</span></div><div class="gc2 c2">${IC.shop}<span>$25</span></div><div class="gc2 c3">${IC.gift}<span>$50</span></div></div>`:''}
+ ${step===1?`<h1 class="at">بطاقات هدايا <b>فورية</b></h1><p class="as">ادخل برقم هاتفك وابدأ.</p>
  <div class="ph">${FLAG}<b>+222</b><span class="sep"></span><input id="p" type="tel" inputmode="numeric" placeholder="33 22 33 22" autocomplete="tel-national"></div>
- <button class="cont" id="nx" disabled>متابعة</button>`
+ <button class="cont" id="nx" disabled>التالي</button>`
  :`<h1 class="at">${reg?'أنشئ <b>حسابك</b>':'مرحباً <b>بعودتك</b>'}</h1><p class="as"><span dir="ltr">+222 ${fmt(ph)}</span> · <a href="#" id="ed">تعديل</a></p>
  ${reg?'<input id="n" placeholder="الاسم" autocomplete="name">':''}<input id="w" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="${reg?'new-password':'current-password'}">
  <button class="cont" id="go" style="background:var(--ac);color:#fff">${reg?'إنشاء الحساب':'دخول'}</button><button class="lnk" id="sw">${reg?'لدي حساب بالفعل':'ليس لدي حساب'}</button>`}</div>`;
