@@ -30,9 +30,9 @@ class R:
         s.keypoints = type("K", (), {"xy": [T([[0, 0]] * 9 + [list(wrist), list(wrist)])], "conf": [T([1] * 11)]})()
     def plot(s): return np.full((480, 640, 3), 60, np.uint8)
 class Model:
-    n = 0
+    def __init__(s): s.n = 0
     def track(s, frame, **k):
-        Model.n += 1; clock["t"] += 0.25; n = Model.n
+        s.n += 1; clock["t"] += 0.25; n = s.n
         if n <= 8:  return [R((100, 300), (100, 300))]            # يده عند الرف (يسار الإطار)
         if n <= 12: return [R((300, 300), (500, 100))]            # يبتعد
         if n <= 14: return [R((320, 400), (500, 100))]            # قبل خط الباب (y=420)
@@ -74,4 +74,31 @@ res.append(ok("رابط صفارة سيئ", c.post("/api/settings", json={"siren
 res.append(ok("قائمة الكاميرات تخفي كلمة السر", "***" in (c.post("/api/cameras", json={"name": "b", "source": "rtsp://u:secret@1.2.3.4/s"}, headers=H) and str(c.get("/api/cameras").json))))
 res.append(ok("إيقاف", c.post(f"/api/cameras/{cid}/stop", headers=H).status_code == 200))
 res.append(ok("الصفحة الرئيسية", c.get("/").status_code == 200))
+# ---- إشعارات الهاتف والعلامة ----
+import notify, threading
+while any("on_alert" in x.name for x in threading.enumerate()): time.sleep(0.1)   # انتهاء إشعار الإنذار الأول
+sent = {"push": [], "tg": []}
+notify.send_push = lambda p: sent["push"].append(p) or 1
+notify.send_telegram = lambda s, text, jpg=None: sent["tg"].append((text, str(jpg))) or True
+alarm.HOOKS[:] = [notify.on_alert]
+res.append(ok("manifest بلا دخول", c.get("/manifest.webmanifest").json["dir"] == "rtl"))
+res.append(ok("service worker بلا دخول", b"push" in c.get("/sw.js").data))
+res.append(ok("أيقونة", c.get("/static/icon-192.png").status_code == 200))
+res.append(ok("مفتاح VAPID", len(c.get("/api/push/key").json["key"]) > 80))
+res.append(ok("اشتراك سيئ مرفوض", c.post("/api/push/subscribe", json={"endpoint": "http://x"}, headers=H).status_code == 400))
+res.append(ok("اشتراك صالح", c.post("/api/push/subscribe", json={"endpoint": "https://push.example/abc", "keys": {"p256dh": "k", "auth": "a"}}, headers=H).status_code == 200 and len(notify.subs()) == 1))
+res.append(ok("توكن سيئ", c.post("/api/settings", json={"telegram_token": "abc"}, headers=H).status_code == 400))
+tok = "123456789:ABCdefGHIjklMNOpqrsTUVwxyz0123456789"
+res.append(ok("حفظ تيليجرام والعلامة", c.post("/api/settings", json={"telegram_token": tok, "telegram_chat": "555666777", "brand": "حارس سالك"}, headers=H).status_code == 200))
+res.append(ok("التوكن مخفي", c.get("/api/settings").json["telegram_token"] != tok and "سالك" in c.get("/manifest.webmanifest").json["name"]))
+res.append(ok("إعادة الحفظ تُبقي التوكن", c.post("/api/settings", json={"telegram_token": c.get("/api/settings").json["telegram_token"]}, headers=H).status_code == 200 and m.settings()["telegram_token"] == tok))
+c.post("/api/settings", json={"auto_siren": False, "min_pickups": 1}, headers=H)
+cid2 = c.get("/api/cameras").json[0]["id"]; c.post(f"/api/cameras/{cid2}/start", headers=H)
+for _ in range(100):
+    if sent["push"] and sent["tg"]: break
+    time.sleep(0.1)
+res.append(ok("إشعار دفع عند الإنذار", len(sent["push"]) >= 1 and "الباب" in sent["push"][0]["body"] and "سالك" in sent["push"][0]["title"]))
+res.append(ok("رسالة Telegram مع الصورة", len(sent["tg"]) >= 1 and sent["tg"][0][1].endswith(".jpg")))
+res.append(ok("اختبار الإشعارات", c.post("/api/push/test", headers=H).json["devices"] == 1))
+c.post(f"/api/cameras/{cid2}/stop", headers=H)
 sys.exit(0 if all(res) else 1)

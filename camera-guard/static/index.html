@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>حارس الكاميرا</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#050a14">
+<link rel="icon" href="/static/icon-192.png"><link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#0b1220;--card:#162033;--tx:#e5e7eb;--mut:#8b9bb4;--red:#ef4444;--grn:#22c55e;--blu:#3b82f6;--amb:#f59e0b}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
@@ -25,7 +28,7 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
 <div class="row"><button style="width:100%" onclick="login()">دخول</button></div></div>
 
 <div id="app" hidden>
-<header><h1>🛡️ حارس الكاميرا</h1><nav>
+<header><h1>🛡️ <span id="brand">حارس الكاميرا</span></h1><nav>
 <button id="t-cams" class="on" onclick="tab('cams')">الكاميرات</button>
 <button id="t-alerts" onclick="tab('alerts')">الإنذارات <span id="cnt"></span></button>
 <button id="t-set" onclick="tab('set')">الإعدادات</button></nav></header>
@@ -43,6 +46,13 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
  <label>مدة بقاء اليد عند الرف ليُعدّ «أخذ» (ثانية) <input id="s_pick" type="number" step="0.1" min="0.2" max="5"></label>
  <label>مدة الوقوف عند الكاشير ليُعدّ «دفع» (ثانية) <input id="s_pay" type="number" step="0.5" min="0.5" max="30"></label>
  <label>عدد مرات الأخذ قبل الاشتباه <input id="s_min" type="number" min="1" max="10"></label>
+ <label>اسم تطبيقك / علامتك <input id="s_brand" maxlength="40"></label>
+ <h3 style="margin-bottom:0">📱 إشعارات الهاتف</h3>
+ <div class="mut">١) ثبّت التطبيق على الهاتف ثم فعّل الإشعارات (يتطلب HTTPS أو localhost). ٢) أو استخدم Telegram (يعمل بدون HTTPS).</div>
+ <div class="row"><button id="instbtn" class="x" hidden onclick="installApp()">⬇️ تثبيت التطبيق</button><button onclick="enablePush()">🔔 تفعيل الإشعارات على هذا الجهاز</button><button class="x" onclick="testPush()">اختبار الإشعارات</button></div>
+ <label>Telegram: توكن البوت <input id="s_tgt" dir="ltr" style="width:100%" placeholder="123456:ABC..." autocomplete="off"></label>
+ <label>Telegram: معرّف المحادثة (أرقام) <input id="s_tgc" dir="ltr" placeholder="123456789"></label>
+ <label><input type="checkbox" id="s_tgp"> إرسال صورة الإنذار مع الرسالة <span class="mut">(الصورة تمرّ عبر خوادم Telegram؛ عطّلها إن كانت الخصوصية مهمة)</span></label>
  <div class="row"><button class="g" onclick="saveSet()">حفظ</button><button class="a" onclick="testSiren()">🔊 اختبار الصفارة</button></div>
  <p class="mut">زيادة «مدة الأخذ» وعدد مرات الأخذ تقلل الإنذارات الخاطئة. ضع لافتة «المكان تحت المراقبة» والتزم بأنظمة الخصوصية.</p>
 </div></section>
@@ -117,9 +127,24 @@ async function poll(){try{const {stats}=await api('/api/alerts');$('cnt').textCo
  if(!$('cams').hidden&&!$('mz').classList.contains('show'))loadCams()}catch(e){}}
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>o.stop(),500)}catch(e){}}
 /* الإعدادات */
-async function loadSet(){const s=await api('/api/settings');$('s_auto').checked=s.auto_siren;$('s_url').value=s.siren_url;$('s_pick').value=s.pick_seconds;$('s_pay').value=s.pay_seconds;$('s_min').value=s.min_pickups}
-async function saveSet(){await api('/api/settings','POST',{auto_siren:$('s_auto').checked,siren_url:$('s_url').value,pick_seconds:+$('s_pick').value,pay_seconds:+$('s_pay').value,min_pickups:+$('s_min').value});toast('تم الحفظ')}
+async function loadSet(){const s=await api('/api/settings');$('s_brand').value=s.brand;$('s_tgt').value=s.telegram_token;$('s_tgc').value=s.telegram_chat;$('s_tgp').checked=s.telegram_photo;$('s_auto').checked=s.auto_siren;$('s_url').value=s.siren_url;$('s_pick').value=s.pick_seconds;$('s_pay').value=s.pay_seconds;$('s_min').value=s.min_pickups}
+async function saveSet(){await api('/api/settings','POST',{auto_siren:$('s_auto').checked,siren_url:$('s_url').value,pick_seconds:+$('s_pick').value,pay_seconds:+$('s_pay').value,min_pickups:+$('s_min').value,brand:$('s_brand').value,telegram_token:$('s_tgt').value,telegram_chat:$('s_tgc').value,telegram_photo:$('s_tgp').checked});toast('تم الحفظ');applyBrand()}
+async function applyBrand(){const s=await api('/api/settings');$('brand').textContent=s.brand;document.title=s.brand}
+/* التطبيق والإشعارات */
+let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instbtn').hidden=false});
+async function installApp(){if(deferred){deferred.prompt();deferred=null;$('instbtn').hidden=true}}
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function enablePush(){
+ if(!window.isSecureContext||!('serviceWorker' in navigator)||!('PushManager' in window))return toast('الإشعارات تتطلب HTTPS (أو localhost). استخدم Telegram أو فعّل HTTPS');
+ if(await Notification.requestPermission()!='granted')return toast('لم تُمنح صلاحية الإشعارات');
+ const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+ const {key}=await api('/api/push/key');
+ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
+ await api('/api/push/subscribe','POST',sub.toJSON());toast('تم تفعيل الإشعارات على هذا الجهاز ✅')}
+async function testPush(){const r=await api('/api/push/test','POST');toast(`أُرسل إلى ${r.devices} جهاز${r.telegram?' + Telegram':''}`)}
 async function testSiren(){const r=await api('/api/siren/test','POST');toast(r.played.length?'تم تشغيل الصفارة':'لا يوجد مكبر صوت أو رابط صفارة')}
-function boot(){$('login').hidden=true;$('app').hidden=false;loadCams();poll();if(!boot.t)boot.t=setInterval(poll,4000)}
+function boot(){$('login').hidden=true;$('app').hidden=false;applyBrand();loadCams();poll();
+ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+ if(location.hash=='#alerts')tab('alerts');if(!boot.t)boot.t=setInterval(poll,4000)}
 api('/api/cameras').then(boot).catch(()=>{});
 </script></body></html>

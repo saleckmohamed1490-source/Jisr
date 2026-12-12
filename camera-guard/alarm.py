@@ -1,10 +1,11 @@
 """الصفارة وحفظ الإنذارات (صورة + ملف وصف)."""
-import json, math, os, shutil, struct, subprocess, sys, time, urllib.request, uuid, wave
+import json, math, os, shutil, struct, subprocess, sys, threading, time, urllib.request, uuid, wave
 from pathlib import Path
 
 OUT = Path(__file__).parent / "data" / "alerts"      # يضبطها التطبيق
 COOLDOWN = 10.0
 _last: dict = {}
+HOOKS: list = []          # دوال تُستدعى عند كل إنذار: (id, camera, jpg_path, settings)
 
 
 def _wav():
@@ -52,4 +53,6 @@ def trigger(frame, cam_name, cam_id, settings):
     print(f"🚨 {aid} {cam_name}")
     if settings.get("auto_siren"):
         play_siren(settings)
+    for cb in HOOKS:
+        threading.Thread(target=cb, args=(aid, cam_name, OUT / f"{aid}.jpg", dict(settings)), daemon=True).start()
     return aid

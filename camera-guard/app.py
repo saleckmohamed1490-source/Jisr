@@ -5,11 +5,12 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_from_directory, session
 
-import alarm, worker
+import alarm, notify, worker
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("CG_DATA", BASE / "data")); DATA.mkdir(parents=True, exist_ok=True)
 alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
+notify.init(DATA); alarm.HOOKS.append(notify.on_alert)
 PASSWORD = os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 
@@ -19,7 +20,9 @@ if not sk.exists(): sk.write_text(secrets.token_hex(32))
 app.secret_key = sk.read_text()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict", MAX_CONTENT_LENGTH=1 << 20)
 
-DEFAULTS = {"auto_siren": True, "siren_url": "", "pick_seconds": 0.8, "pay_seconds": 3.0, "min_pickups": 1}
+DEFAULTS = {"auto_siren": True, "siren_url": "", "pick_seconds": 0.8, "pay_seconds": 3.0, "min_pickups": 1,
+            "brand": "حارس الكاميرا", "telegram_token": "", "telegram_chat": "", "telegram_photo": True}
+MASK = "••••••"
 lock = threading.RLock()
 workers: dict = {}
 fails = {"n": 0, "until": 0.0}
@@ -48,7 +51,7 @@ def mask(src):
 
 @app.before_request
 def guard():
-    open_paths = ("/", "/api/login")
+    open_paths = ("/", "/api/login", "/sw.js", "/manifest.webmanifest")
     if request.path in open_paths or request.path.startswith("/static/"):
         return
     if not session.get("ok"):
@@ -198,7 +201,9 @@ def stream(cid):
 # ---------- الإعدادات والصفارة ----------
 @app.get("/api/settings")
 def get_settings():
-    return jsonify(settings())
+    s = settings()
+    if s["telegram_token"]: s["telegram_token"] = MASK
+    return jsonify(s)
 
 
 @app.post("/api/settings")
@@ -212,6 +217,14 @@ def set_settings():
         s["pick_seconds"] = min(5.0, max(0.2, float(j.get("pick_seconds", s["pick_seconds"]))))
         s["pay_seconds"] = min(30.0, max(0.5, float(j.get("pay_seconds", s["pay_seconds"]))))
         s["min_pickups"] = min(10, max(1, int(j.get("min_pickups", s["min_pickups"]))))
+        s["brand"] = str(j.get("brand", s["brand"])).strip()[:40] or DEFAULTS["brand"]
+        tok = str(j.get("telegram_token", MASK if s["telegram_token"] else "")).strip()
+        if tok != MASK:
+            if tok and not re.fullmatch(r"\d{5,}:[\w-]{20,}", tok): raise ValueError("توكن Telegram غير صحيح")
+            s["telegram_token"] = tok
+        chat = str(j.get("telegram_chat", s["telegram_chat"])).strip()
+        if chat and not re.fullmatch(r"-?\d{3,}", chat): raise ValueError("معرّف محادثة Telegram غير صحيح (أرقام فقط)")
+        s["telegram_chat"], s["telegram_photo"] = chat, bool(j.get("telegram_photo", s["telegram_photo"]))
     except (ValueError, TypeError) as e:
         return jsonify(error=str(e) or "قيم غير صحيحة"), 400
     with lock:
@@ -220,6 +233,44 @@ def set_settings():
             cam = find(cid)
             if cam: start_worker(cam)
     return jsonify(ok=True)
+
+
+# ---------- إشعارات الهاتف ----------
+@app.get("/api/push/key")
+def push_key():
+    try:
+        return jsonify(key=notify.public_key())
+    except ImportError:
+        return jsonify(error="ثبّت pywebpush (pip install -r requirements.txt)"), 501
+
+
+@app.post("/api/push/subscribe")
+def push_sub():
+    return (jsonify(ok=True) if notify.add_sub(request.get_json(silent=True)) else (jsonify(error="اشتراك غير صالح"), 400))
+
+
+@app.post("/api/push/test")
+def push_test():
+    s = settings()
+    n = notify.send_push({"title": "🔔 " + s["brand"], "body": "اختبار الإشعارات يعمل", "url": "/#alerts", "tag": "test"})
+    t = notify.send_telegram(s, "🔔 " + s["brand"] + ": اختبار الإشعارات يعمل")
+    return jsonify(devices=n, telegram=t)
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    b = settings()["brand"]
+    icons = [{"src": f"/static/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]
+    return Response(json.dumps({"name": b, "short_name": b[:12], "start_url": "/", "display": "standalone", "dir": "rtl",
+                                "lang": "ar", "background_color": "#0b1220", "theme_color": "#050a14", "icons": icons},
+                               ensure_ascii=False), mimetype="application/manifest+json")
+
+
+@app.get("/sw.js")
+def sw():
+    r = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
 
 
 @app.post("/api/siren/test")
