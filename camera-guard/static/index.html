@@ -7,8 +7,8 @@
 <style>
 :root{--bg:#0b1220;--card:#162033;--tx:#e5e7eb;--mut:#8b9bb4;--red:#ef4444;--grn:#22c55e;--blu:#3b82f6;--amb:#f59e0b}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
-header{background:#050a14;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-h1{margin:0;font-size:1.15rem}nav{display:flex;gap:6px}nav button{background:#1e2a42}nav button.on{background:var(--blu)}
+header{background:#050a14;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:1.15rem}nav{display:flex;gap:6px;flex-wrap:wrap}nav button{background:#1e2a42}nav button.on{background:var(--blu)}
 main{max-width:1100px;margin:auto;padding:16px}
 .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
@@ -31,6 +31,7 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
 <header><h1>🛡️ <span id="brand">حارس الكاميرا</span></h1><nav>
 <button id="t-cams" class="on" onclick="tab('cams')">الكاميرات</button>
 <button id="t-alerts" onclick="tab('alerts')">الإنذارات <span id="cnt"></span></button>
+<button id="t-tv" onclick="tab('tv')">الشاشات</button>
 <button id="t-set" onclick="tab('set')">الإعدادات</button></nav></header>
 <main>
 <section id="cams"><div class="card"><b>إضافة كاميرا</b>
@@ -40,6 +41,12 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
 
 <section id="alerts" hidden><div class="card" id="astats"></div><div class="grid" id="alist"></div></section>
 
+<section id="tv" hidden>
+ <div class="card"><b>📺 ربط شاشة التلفاز (الفلاش)</b>
+  <div class="mut" style="margin:6px 0">١) وصّل الفلاش بالتلفاز وافتح عليه الرابط: <b dir="ltr" id="tvurl"></b> (أو شغّل tv-kiosk).<br>٢) اضغط «اكتشاف الشاشة»، ثم «ربط» وأدخل الرمز الظاهر على التلفاز.</div>
+  <div class="row"><button onclick="scanTv()">🔍 اكتشاف الشاشة</button><button class="a" onclick="testTv()">🔔 اختبار على الشاشات</button></div></div>
+ <div class="card"><b>شاشات ظاهرة على الشبكة</b><div id="tvfound" class="mut">اضغط «اكتشاف الشاشة»</div></div>
+ <div class="card"><b>شاشات مرتبطة</b><div id="tvpaired"></div></div></section>
 <section id="set" hidden><div class="card">
  <label><input type="checkbox" id="s_auto"> تشغيل الصفارة تلقائيًا عند الإنذار <span class="mut">(أوقفها أسبوعًا للتجربة: تُحفظ الصور فقط)</span></label>
  <label>رابط صفارة شبكية (اختياري) <input id="s_url" dir="ltr" style="width:100%" placeholder="http://192.168.1.50/relay/0?turn=on&timer=10"></label>
@@ -76,8 +83,8 @@ async function api(p,method='GET',body){
  const j=await r.json().catch(()=>({}));if(!r.ok){toast(j.error||'حدث خطأ');throw 0}return j}
 async function login(){await api('/api/login','POST',{password:$('pw').value});boot()}
 $('pw').addEventListener('keydown',e=>e.key=='Enter'&&login());
-function tab(t){for(const x of['cams','alerts','set']){$(x).hidden=x!=t;$('t-'+x).classList.toggle('on',x==t)}
- if(t=='alerts')loadAlerts();if(t=='set')loadSet()}
+function tab(t){for(const x of['cams','alerts','tv','set']){$(x).hidden=x!=t;$('t-'+x).classList.toggle('on',x==t)}
+ if(t=='alerts')loadAlerts();if(t=='set')loadSet();if(t=='tv'){$('tvurl').textContent=location.origin+'/tv';scanTv()}}
 /* الكاميرات */
 async function loadCams(){const c=await api('/api/cameras');
  $('camlist').innerHTML=c.length?c.map(x=>`<div class="card"><b><span class="dot ${x.status=='يعمل'?'on':''}"></span>${esc(x.name)}</b>
@@ -126,6 +133,18 @@ async function poll(){try{const {stats}=await api('/api/alerts');$('cnt').textCo
  if(lastTotal!==null&&stats.total>lastTotal){toast('🚨 إنذار جديد!');beep();if(!$('alerts').hidden)loadAlerts()}lastTotal=stats.total;
  if(!$('cams').hidden&&!$('mz').classList.contains('show'))loadCams()}catch(e){}}
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>o.stop(),500)}catch(e){}}
+/* شاشات التلفاز */
+let tvKey='';
+async function scanTv(){const d=await api('/api/tvdevices');
+ const k=JSON.stringify(d.found.map(x=>x.id));
+ if(k!=tvKey){tvKey=k;$('tvfound').innerHTML=d.found.length?d.found.map(x=>`<div class="row"><span>📺 ${esc(x.name)} <span class="mut" dir="ltr">${esc(x.ip)}</span></span>
+  <input id="c_${esc(x.id)}" inputmode="numeric" maxlength="6" placeholder="الرمز الظاهر على التلفاز" style="width:200px"><button class="g" onclick="pairTv('${esc(x.id)}')">ربط</button></div>`).join(''):'<span class="mut">لم تظهر أي شاشة. افتح الرابط على التلفاز ثم أعد الاكتشاف.</span>'}
+ $('tvpaired').innerHTML=d.paired.length?d.paired.map(x=>`<div class="row"><span><span class="dot ${x.online?'on':''}"></span>${esc(x.name)} <span class="mut">${x.online?'متصلة':'غير متصلة'} · ${esc(x.ip)} · ${esc(x.paired_at)}</span></span>
+  <button class="x" onclick="unpairTv('${esc(x.id)}')">إلغاء الربط</button></div>`).join(''):'<span class="mut">لا توجد شاشات مرتبطة</span>'}
+async function pairTv(id){try{const r=await api('/api/tvdevices/pair','POST',{id,code:$('c_'+id).value});toast(r.message)}catch(e){}tvKey='';scanTv()}
+async function unpairTv(id){if(confirm('إلغاء ربط الشاشة؟')){await api('/api/tvdevices/'+id,'DELETE');tvKey='';scanTv()}}
+async function testTv(){await api('/api/tvdevices/test','POST');toast('أُرسل اختبار إلى الشاشات المرتبطة')}
+setInterval(()=>{if(!$('tv').hidden)scanTv().catch(()=>{})},2500);
 /* الإعدادات */
 async function loadSet(){const s=await api('/api/settings');$('s_brand').value=s.brand;$('s_tgt').value=s.telegram_token;$('s_tgc').value=s.telegram_chat;$('s_tgp').checked=s.telegram_photo;$('s_auto').checked=s.auto_siren;$('s_url').value=s.siren_url;$('s_pick').value=s.pick_seconds;$('s_pay').value=s.pay_seconds;$('s_min').value=s.min_pickups}
 async function saveSet(){await api('/api/settings','POST',{auto_siren:$('s_auto').checked,siren_url:$('s_url').value,pick_seconds:+$('s_pick').value,pay_seconds:+$('s_pay').value,min_pickups:+$('s_min').value,brand:$('s_brand').value,telegram_token:$('s_tgt').value,telegram_chat:$('s_tgc').value,telegram_photo:$('s_tgp').checked});toast('تم الحفظ');applyBrand()}

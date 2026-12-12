@@ -80,7 +80,7 @@ while any("on_alert" in x.name for x in threading.enumerate()): time.sleep(0.1) 
 sent = {"push": [], "tg": []}
 notify.send_push = lambda p: sent["push"].append(p) or 1
 notify.send_telegram = lambda s, text, jpg=None: sent["tg"].append((text, str(jpg))) or True
-alarm.HOOKS[:] = [notify.on_alert]
+alarm.HOOKS[:] = [notify.on_alert, m.tv_hook]
 res.append(ok("manifest بلا دخول", c.get("/manifest.webmanifest").json["dir"] == "rtl"))
 res.append(ok("service worker بلا دخول", b"push" in c.get("/sw.js").data))
 res.append(ok("أيقونة", c.get("/static/icon-192.png").status_code == 200))
@@ -100,5 +100,42 @@ for _ in range(100):
 res.append(ok("إشعار دفع عند الإنذار", len(sent["push"]) >= 1 and "الباب" in sent["push"][0]["body"] and "سالك" in sent["push"][0]["title"]))
 res.append(ok("رسالة Telegram مع الصورة", len(sent["tg"]) >= 1 and sent["tg"][0][1].endswith(".jpg")))
 res.append(ok("اختبار الإشعارات", c.post("/api/push/test", headers=H).json["devices"] == 1))
+c.post(f"/api/cameras/{cid2}/stop", headers=H)
+# ---- شاشة التلفاز (الفلاش) ----
+import tv as tvm
+TVC = m.app.test_client(); did = "a1b2c3d4e5f60718"
+res.append(ok("معرّف شاشة سيئ", TVC.post("/api/tv/hello", json={"id": "../x"}).status_code == 400))
+h = TVC.post("/api/tv/hello", json={"id": did, "name": "تلفاز الباب"}).json
+code = h.get("code", "")
+res.append(ok("الشاشة تظهر برمز ربط", h["paired"] is False and len(code) == 6 and code.isdigit()))
+res.append(ok("state بلا رمز = 401", TVC.get("/api/tv/state").status_code == 401))
+res.append(ok("stream بلا رمز = 401", TVC.get(f"/api/tv/stream/{cid2}").status_code == 401))
+d = c.get("/api/tvdevices").json
+res.append(ok("اكتشاف الشاشة بدون كشف الرمز", [x["id"] for x in d["found"]] == [did] and code not in str(d)))
+res.append(ok("الاكتشاف يتطلب دخول الأدمن", m.app.test_client().get("/api/tvdevices").status_code == 401))
+res.append(ok("رمز خاطئ", c.post("/api/tvdevices/pair", json={"id": did, "code": "000000" if code != "000000" else "111111"}, headers=H).status_code == 403))
+res.append(ok("ربط بالرمز الصحيح", c.post("/api/tvdevices/pair", json={"id": did, "code": code}, headers=H).status_code == 200))
+h2 = TVC.post("/api/tv/hello", json={"id": did, "name": "تلفاز الباب"}).json
+tok = h2.get("token", "")
+res.append(ok("الشاشة تستلم رمزها السري مرة واحدة", h2["paired"] and len(tok) > 20 and "token" not in TVC.post("/api/tv/hello", json={"id": did}, headers={"X-TV-Token": tok}).json))
+res.append(ok("لا يُخزَّن الرمز السري نصًّا", tok not in open(os.path.join(tmp, "tv_devices.json")).read()))
+st = TVC.get("/api/tv/state?since=0", headers={"X-TV-Token": tok})
+res.append(ok("state بالرمز", st.status_code == 200 and st.json["brand"] and isinstance(st.json["cameras"], list)))
+res.append(ok("إنذار الكاميرا وصل للشاشة", any(e["aid"] and "الباب" in e["camera"] for e in st.json["events"])))
+aid_ = [e["aid"] for e in st.json["events"] if e["aid"]][0]
+res.append(ok("صورة الإنذار للشاشة بالرمز", TVC.get(f"/api/tv/alert/{aid_}.jpg?tv={tok}").status_code == 200 and TVC.get(f"/api/tv/alert/{aid_}.jpg").status_code == 401))
+c.post(f"/api/cameras/{cid2}/start", headers=H); time.sleep(0.5)
+sr = TVC.get(f"/api/tv/stream/{cid2}?tv={tok}", buffered=False)
+res.append(ok("بث الكاميرا للشاشة", sr.status_code == 200 and "multipart" in sr.content_type)); sr.close()
+res.append(ok("اختبار الشاشات", c.post("/api/tvdevices/test", headers=H).status_code == 200
+              and any(e["test"] for e in TVC.get("/api/tv/state?since=0", headers={"X-TV-Token": tok}).json["events"])))
+res.append(ok("تظهر كمتصلة", c.get("/api/tvdevices").json["paired"][0]["online"] is True))
+res.append(ok("إلغاء الربط", c.delete(f"/api/tvdevices/{did}", headers=H).status_code == 200
+              and TVC.get("/api/tv/state", headers={"X-TV-Token": tok}).status_code == 401))
+h3 = TVC.post("/api/tv/hello", json={"id": did}, headers={"X-TV-Token": tok}).json
+res.append(ok("بعد الإلغاء تعود لشاشة الربط", h3["paired"] is False and "code" in h3))
+tvm.unpaired[did]["tries"] = 5
+res.append(ok("قفل بعد محاولات كثيرة", c.post("/api/tvdevices/pair", json={"id": did, "code": "x"}, headers=H).status_code == 403))
+res.append(ok("صفحة التلفاز", TVC.get("/tv").status_code == 200 and "شاشة المراقبة".encode() in TVC.get("/tv").data))
 c.post(f"/api/cameras/{cid2}/stop", headers=H)
 sys.exit(0 if all(res) else 1)

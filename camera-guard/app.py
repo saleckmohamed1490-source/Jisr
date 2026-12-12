@@ -5,12 +5,14 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_from_directory, session
 
-import alarm, notify, worker
+import alarm, notify, tv, worker
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("CG_DATA", BASE / "data")); DATA.mkdir(parents=True, exist_ok=True)
 alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
-notify.init(DATA); alarm.HOOKS.append(notify.on_alert)
+notify.init(DATA); tv.init(DATA)
+def tv_hook(aid, cam, jpg, s): tv.push_event(cam, aid)
+alarm.HOOKS += [notify.on_alert, tv_hook]
 PASSWORD = os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 
@@ -51,9 +53,9 @@ def mask(src):
 
 @app.before_request
 def guard():
-    open_paths = ("/", "/api/login", "/sw.js", "/manifest.webmanifest")
-    if request.path in open_paths or request.path.startswith("/static/"):
-        return
+    open_paths = ("/", "/tv", "/api/login", "/sw.js", "/manifest.webmanifest")
+    if request.path in open_paths or request.path.startswith(("/static/", "/api/tv/")):
+        return                                    # /api/tv/* تتحقق برمز الشاشة بنفسها
     if not session.get("ok"):
         return jsonify(error="unauthorized"), 401
     if request.method in ("POST", "DELETE") and request.headers.get("X-Requested-With") != "cg":
@@ -186,6 +188,10 @@ def snapshot(cid):
 
 @app.get("/api/cameras/<cid>/stream")
 def stream(cid):
+    return _mjpeg(cid)
+
+
+def _mjpeg(cid):
     def gen():
         last = None
         while True:
@@ -196,6 +202,69 @@ def stream(cid):
                 yield b"--f\r\nContent-Type: image/jpeg\r\n\r\n" + last + b"\r\n"
             time.sleep(0.1)
     return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=f")
+
+
+# ---------- شاشات التلفاز (الفلاش) ----------
+def _tv_dev():
+    return tv.auth(request.headers.get("X-TV-Token") or request.args.get("tv", ""))
+
+
+@app.get("/tv")
+def tv_page():
+    return send_from_directory(app.static_folder, "tv.html")
+
+
+@app.post("/api/tv/hello")
+def tv_hello():
+    j = request.get_json(silent=True) or {}
+    r = tv.hello(j.get("id"), j.get("name"), request.remote_addr, request.headers.get("X-TV-Token", ""))
+    return (jsonify(r), 200) if r else (jsonify(error="bad id"), 400)
+
+
+@app.get("/api/tv/state")
+def tv_state():
+    if not _tv_dev(): return jsonify(error="unpaired"), 401
+    try: since = int(request.args.get("since", 0))
+    except ValueError: since = 0
+    ev, seq = tv.since(since)
+    cams = [{"id": c["id"], "name": c["name"]} for c in cameras() if c["id"] in workers]
+    return jsonify(brand=settings()["brand"], cameras=cams, events=ev, seq=seq)
+
+
+@app.get("/api/tv/stream/<cid>")
+def tv_stream(cid):
+    if not _tv_dev(): return jsonify(error="unpaired"), 401
+    return _mjpeg(cid)
+
+
+@app.get("/api/tv/alert/<name>")
+def tv_alert_img(name):
+    if not _tv_dev(): return jsonify(error="unpaired"), 401
+    return alert_img(name)
+
+
+@app.get("/api/tvdevices")
+def tv_devices():
+    return jsonify(found=tv.discover(), paired=tv.paired_list())
+
+
+@app.post("/api/tvdevices/pair")
+def tv_pair():
+    j = request.get_json(silent=True) or {}
+    r = tv.pair(str(j.get("id", "")), str(j.get("code", "")))
+    msg = {"ok": "تم الربط ✅", "gone": "الشاشة لم تعد ظاهرة، افتح /tv على التلفاز", "bad": "الرمز غير صحيح",
+           "locked": "محاولات كثيرة؛ تغيّر الرمز على الشاشة، أعد المحاولة"}[r]
+    return (jsonify(ok=True, message=msg) if r == "ok" else (jsonify(error=msg), 403 if r in ("bad", "locked") else 404))
+
+
+@app.delete("/api/tvdevices/<did>")
+def tv_unpair(did):
+    tv.unpair(did); return jsonify(ok=True)
+
+
+@app.post("/api/tvdevices/test")
+def tv_test():
+    tv.push_event("اختبار", None, test=True); return jsonify(ok=True)
 
 
 # ---------- الإعدادات والصفارة ----------
