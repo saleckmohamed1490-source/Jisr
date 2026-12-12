@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حارس المجمّع</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--tx:#e2e8f0;--mut:#94a3b8;--red:#ef4444;--grn:#22c55e;--blu:#3b82f6;--amb:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px;background:#020617;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.2rem;margin:0}main{padding:16px;max-width:1100px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border-radius:10px;padding:14px}.stat b{display:block;font-size:1.6rem}.stat span{color:var(--mut);font-size:.85rem}
+.alert{border-inline-start:5px solid var(--red);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;animation:p 1s 3}
+@keyframes p{50%{background:#7f1d1d}}
+button{border:0;border-radius:6px;padding:8px 12px;color:#fff;cursor:pointer;font:inherit}
+.b{background:var(--blu)}.g{background:var(--grn)}.a{background:var(--amb)}.r{background:var(--red)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px;text-align:start;border-bottom:1px solid #334155;font-size:.9rem}
+.tag{font-family:monospace;color:var(--mut)}.paid{color:var(--grn)}.unpaid{color:var(--red)}
+h2{font-size:1rem;margin:18px 0 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input{background:#0f172a;color:var(--tx);border:1px solid #334155;border-radius:6px;padding:7px}
+#login{max-width:320px;margin:80px auto}
+</style></head><body>
+<div id="login" class="card"><h2>دخول فريق الأمن</h2>
+<input id="key" type="password" placeholder="مفتاح الدخول" style="width:100%;margin:8px 0">
+<button class="b" onclick="login()" style="width:100%">دخول</button></div>
+<div id="app" hidden>
+<header><h1>🛡️ حارس المجمّع</h1><span id="clock" style="color:var(--mut)"></span></header>
+<main>
+<div class="stats" id="stats"></div>
+<h2>🚨 الإنذارات المفتوحة</h2><div id="alerts"></div>
+<h2>🧪 محاكاة (تجريبي)</h2>
+<div class="card row">
+<button class="a" onclick="seed()">تحميل منتجات تجريبية</button>
+<select id="simtag"></select>
+<button class="g" onclick="pay()">دفع عند الكاشير</button>
+<select id="simgate"></select>
+<button class="r" onclick="scan()">مرور من البوابة</button>
+<span id="simres" style="color:var(--mut)"></span></div>
+<h2>📦 المنتجات</h2><div class="card"><table id="prods"></table></div>
+</main></div>
+<script>
+let K=localStorage.getItem('k')||'';
+const H=()=>({'X-Api-Key':K,'Content-Type':'application/json'});
+const api=async(p,o={})=>{const r=await fetch(p,{headers:H(),...o});if(r.status==401){logout();throw 0}return r.json()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function logout(){localStorage.removeItem('k');location.reload()}
+async function login(){K=document.getElementById('key').value;try{await api('/api/stats');localStorage.setItem('k',K);start()}catch(e){}}
+let lastOpen=0;
+async function refresh(){
+ const s=await api('/api/stats');
+ const L={open_alerts:'إنذارات مفتوحة',alerts_today:'إنذارات اليوم',prevented_value:'قيمة المسترد',scans_today:'مسح اليوم',unpaid_items:'بضائع غير مدفوعة'};
+ stats.innerHTML=Object.keys(L).map(k=>`<div class="card stat"><b>${esc(s[k])}</b><span>${L[k]}</span></div>`).join('');
+ if(s.open_alerts>lastOpen) beep(); lastOpen=s.open_alerts;
+ const a=await api('/api/alerts?status=open');
+ alerts.innerHTML=a.length?a.map(x=>`<div class="card alert"><div><b>${esc(x.product)}</b> — ${esc(x.store)} (${esc(x.price)})<br>
+  <small>${esc(x.gate)} · <span class="tag">${esc(x.tag)}</span> · ${esc(x.ts.replace('T',' ').slice(0,19))}</small></div>
+  <div class="row"><button class="g" onclick="res(${x.id},'resolved')">تم استرداد البضاعة</button>
+  <button class="a" onclick="res(${x.id},'false_alarm')">إنذار خاطئ</button></div></div>`).join(''):'<div class="card" style="color:var(--mut)">لا توجد إنذارات ✅</div>';
+ const p=await api('/api/products');
+ prods.innerHTML='<tr><th>الوسم</th><th>المنتج</th><th>المتجر</th><th>السعر</th><th>الحالة</th></tr>'+p.map(x=>`<tr><td class="tag">${esc(x.tag)}</td><td>${esc(x.name)}</td><td>${esc(x.store)}</td><td>${esc(x.price)}</td><td class="${x.paid?'paid':'unpaid'}">${x.paid?'مدفوع':'غير مدفوع'}</td></tr>`).join('');
+ const cur=simtag.value;simtag.innerHTML=p.map(x=>`<option value="${esc(x.tag)}">${esc(x.name)} (${esc(x.tag)})</option>`).join('');simtag.value=cur;
+}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>o.stop(),400)}catch(e){}}
+async function res(id,status){await api(`/api/alerts/${id}/resolve`,{method:'POST',body:JSON.stringify({status})});refresh()}
+async function seed(){await api('/api/demo/seed',{method:'POST'});refresh()}
+async function pay(){await api('/api/pos/pay',{method:'POST',body:JSON.stringify({tags:[simtag.value]})});simres.textContent='تم الدفع';refresh()}
+async function scan(){const r=await api('/api/gate/scan',{method:'POST',body:JSON.stringify({gate:simgate.value,tags:[simtag.value]})});simres.textContent=r.alarm?'🚨 إنذار!':'✅ مسموح';refresh()}
+async function start(){login_.hidden=true;app_.hidden=false;
+ const g=await api('/api/gates');simgate.innerHTML=g.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+ refresh();setInterval(refresh,3000);setInterval(()=>clock.textContent=new Date().toLocaleTimeString('ar'),1000)}
+const login_=document.getElementById('login'),app_=document.getElementById('app');
+if(K)api('/api/stats').then(start).catch(()=>{});
+</script></body></html>
