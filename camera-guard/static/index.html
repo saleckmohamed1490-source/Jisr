@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>حارس الكاميرا</title>
+<style>
+:root{--bg:#0b1220;--card:#162033;--tx:#e5e7eb;--mut:#8b9bb4;--red:#ef4444;--grn:#22c55e;--blu:#3b82f6;--amb:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:#050a14;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:1.15rem}nav{display:flex;gap:6px}nav button{background:#1e2a42}nav button.on{background:var(--blu)}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+button{border:0;border-radius:8px;padding:8px 13px;color:#fff;background:var(--blu);cursor:pointer;font:inherit}
+button.g{background:var(--grn)}button.r{background:var(--red)}button.a{background:var(--amb);color:#111}button.x{background:#334155}
+input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-radius:8px;padding:8px;font:inherit;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.mut{color:var(--mut);font-size:.85rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;margin-inline-end:6px}.dot.on{background:var(--grn)}
+.alert img{width:100%;border-radius:8px}.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:9;padding:10px}
+.modal.show{display:flex}.box{background:var(--card);border-radius:12px;padding:14px;max-width:960px;width:100%;max-height:96vh;overflow:auto}
+.stage{position:relative}.stage img,.stage canvas{width:100%;display:block;border-radius:8px}.stage canvas{position:absolute;inset:0;cursor:crosshair}
+.pill{padding:6px 10px;border-radius:99px;background:#1e2a42;cursor:pointer;border:2px solid transparent}.pill.on{border-color:#fff}
+#login{max-width:340px;margin:12vh auto}label{display:block;margin-top:10px}#toast{position:fixed;bottom:16px;inset-inline:0;text-align:center;pointer-events:none}
+#toast span{background:#000d;padding:9px 16px;border-radius:9px;display:none}
+</style></head><body>
+<div id="login" class="card"><h2>🛡️ حارس الكاميرا</h2><input id="pw" type="password" placeholder="كلمة المرور" style="width:100%">
+<div class="row"><button style="width:100%" onclick="login()">دخول</button></div></div>
+
+<div id="app" hidden>
+<header><h1>🛡️ حارس الكاميرا</h1><nav>
+<button id="t-cams" class="on" onclick="tab('cams')">الكاميرات</button>
+<button id="t-alerts" onclick="tab('alerts')">الإنذارات <span id="cnt"></span></button>
+<button id="t-set" onclick="tab('set')">الإعدادات</button></nav></header>
+<main>
+<section id="cams"><div class="card"><b>إضافة كاميرا</b>
+ <div class="row"><input id="cn" placeholder="اسم الكاميرا (مثلًا: الباب الرئيسي)"><input id="cs" placeholder="rtsp://مستخدم:سر@IP:554/..." style="flex:1;min-width:240px" dir="ltr"><button class="g" onclick="addCam()">إضافة</button></div>
+ <div class="mut" dir="ltr" style="margin-top:8px;text-align:left">Hikvision: rtsp://user:pass@IP:554/Streaming/Channels/101 &nbsp;|&nbsp; Dahua: rtsp://user:pass@IP:554/cam/realmonitor?channel=1&amp;subtype=0 &nbsp;|&nbsp; Webcam: 0</div></div>
+ <div class="grid" id="camlist"></div></section>
+
+<section id="alerts" hidden><div class="card" id="astats"></div><div class="grid" id="alist"></div></section>
+
+<section id="set" hidden><div class="card">
+ <label><input type="checkbox" id="s_auto"> تشغيل الصفارة تلقائيًا عند الإنذار <span class="mut">(أوقفها أسبوعًا للتجربة: تُحفظ الصور فقط)</span></label>
+ <label>رابط صفارة شبكية (اختياري) <input id="s_url" dir="ltr" style="width:100%" placeholder="http://192.168.1.50/relay/0?turn=on&timer=10"></label>
+ <label>مدة بقاء اليد عند الرف ليُعدّ «أخذ» (ثانية) <input id="s_pick" type="number" step="0.1" min="0.2" max="5"></label>
+ <label>مدة الوقوف عند الكاشير ليُعدّ «دفع» (ثانية) <input id="s_pay" type="number" step="0.5" min="0.5" max="30"></label>
+ <label>عدد مرات الأخذ قبل الاشتباه <input id="s_min" type="number" min="1" max="10"></label>
+ <div class="row"><button class="g" onclick="saveSet()">حفظ</button><button class="a" onclick="testSiren()">🔊 اختبار الصفارة</button></div>
+ <p class="mut">زيادة «مدة الأخذ» وعدد مرات الأخذ تقلل الإنذارات الخاطئة. ضع لافتة «المكان تحت المراقبة» والتزم بأنظمة الخصوصية.</p>
+</div></section>
+</main></div>
+
+<div class="modal" id="mz"><div class="box"><b id="zt"></b>
+ <div class="row" id="zpills"></div>
+ <div class="stage"><img id="zimg"><canvas id="zc"></canvas></div>
+ <div class="mut" id="zhelp" style="margin:8px 0"></div>
+ <div class="row"><button class="g" onclick="saveZones()">حفظ</button><button class="x" onclick="clearZone()">مسح هذه المنطقة</button><button class="x" onclick="closeM('mz')">إغلاق</button></div></div></div>
+<div class="modal" id="ml"><div class="box"><b id="lt"></b><img id="limg" style="width:100%;border-radius:8px;margin-top:8px"><div class="row"><button class="x" onclick="closeLive()">إغلاق</button></div></div></div>
+<div id="toast"><span id="tmsg"></span></div>
+
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('tmsg');t.textContent=m;t.style.display='inline-block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+async function api(p,method='GET',body){
+ const r=await fetch(p,{method,headers:{'Content-Type':'application/json','X-Requested-With':'cg'},body:body?JSON.stringify(body):undefined});
+ if(r.status==401&&p!='/api/login'){$('app').hidden=true;$('login').hidden=false;throw 0}
+ const j=await r.json().catch(()=>({}));if(!r.ok){toast(j.error||'حدث خطأ');throw 0}return j}
+async function login(){await api('/api/login','POST',{password:$('pw').value});boot()}
+$('pw').addEventListener('keydown',e=>e.key=='Enter'&&login());
+function tab(t){for(const x of['cams','alerts','set']){$(x).hidden=x!=t;$('t-'+x).classList.toggle('on',x==t)}
+ if(t=='alerts')loadAlerts();if(t=='set')loadSet()}
+/* الكاميرات */
+async function loadCams(){const c=await api('/api/cameras');
+ $('camlist').innerHTML=c.length?c.map(x=>`<div class="card"><b><span class="dot ${x.status=='يعمل'?'on':''}"></span>${esc(x.name)}</b>
+ <div class="mut" dir="ltr" style="text-align:left">${esc(x.source)}</div>
+ <div class="mut">الحالة: ${esc(x.status)} ${x.enabled?`· أشخاص: ${x.people} · إنذارات: ${x.alarms}`:''}</div>
+ <div class="row">${x.enabled?`<button class="r" onclick="act('${x.id}','stop')">إيقاف</button><button onclick="live('${x.id}','${esc(x.name)}')">بث مباشر</button>`
+  :`<button class="g" onclick="act('${x.id}','start')">تشغيل المراقبة</button>`}
+ <button class="a" onclick="zones('${x.id}','${esc(x.name)}')">${x.has_zones?'تعديل المناطق':'تحديد المناطق ⚠️'}</button>
+ <button class="x" onclick="delCam('${x.id}')">حذف</button></div></div>`).join(''):'<div class="mut">لا توجد كاميرات بعد. أضف أول كاميرا من الأعلى.</div>'}
+async function addCam(){await api('/api/cameras','POST',{name:$('cn').value,source:$('cs').value});$('cn').value=$('cs').value='';toast('تمت الإضافة، حدّد مناطقها ثم شغّلها');loadCams()}
+async function act(id,a){await api(`/api/cameras/${id}/${a}`,'POST');loadCams()}
+async function delCam(id){if(confirm('حذف الكاميرا؟')){await api('/api/cameras/'+id,'DELETE');loadCams()}}
+function live(id,n){$('lt').textContent=n;$('limg').src=`/api/cameras/${id}/stream`;$('ml').classList.add('show')}
+function closeLive(){$('limg').src='';closeM('ml')}function closeM(i){$(i).classList.remove('show')}
+/* محرر المناطق */
+const ZN=[['shelf','🟧 الرفوف','انقر على زوايا منطقة الرفوف (3 نقاط فأكثر)',3,'#ffa000'],['checkout','🟩 الكاشير','انقر على زوايا منطقة الدفع (3 نقاط فأكثر)',3,'#00c853'],
+ ['exit_line','🟥 خط الباب','انقر نقطتين على طرفي خط الباب',2,'#ff1744'],['outside_point','⬜ الخارج','انقر نقطة واحدة خارج المبنى (تحدد اتجاه الخروج)',1,'#ffffff']];
+let Z={},cur='shelf',zid=null;
+async function zones(id,n){zid=id;$('zt').textContent='تحديد المناطق: '+n;Z=(await api(`/api/cameras/${id}/zones`))||{};
+ if(Z.outside_point)Z.outside_point=[Z.outside_point];Z.shelf=Z.shelf||[];Z.checkout=Z.checkout||[];Z.exit_line=Z.exit_line||[];Z.outside_point=Z.outside_point||[];
+ const im=$('zimg');im.onload=()=>{const c=$('zc');c.width=im.naturalWidth;c.height=im.naturalHeight;draw()};
+ im.onerror=()=>{toast('تعذّر قراءة الكاميرا، تحقق من الرابط');closeM('mz')};
+ im.src=`/api/cameras/${id}/snapshot?t=${Date.now()}`;pills();pick('shelf');$('mz').classList.add('show')}
+function pills(){$('zpills').innerHTML=ZN.map(z=>`<span class="pill ${z[0]==cur?'on':''}" onclick="pick('${z[0]}')">${z[1]} (${Z[z[0]].length})</span>`).join('')}
+function pick(k){cur=k;pills();$('zhelp').textContent=ZN.find(z=>z[0]==k)[2]}
+function clearZone(){Z[cur]=[];pills();draw()}
+$('zc').addEventListener('click',e=>{const c=$('zc'),r=c.getBoundingClientRect(),zn=ZN.find(z=>z[0]==cur);
+ if(zn[3]<3&&Z[cur].length>=zn[3])Z[cur]=[];Z[cur].push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);pills();draw()});
+function draw(){const c=$('zc'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.lineWidth=Math.max(3,c.width/300);
+ for(const z of ZN){const p=Z[z[0]].map(q=>[q[0]*c.width,q[1]*c.height]);if(!p.length)continue;g.strokeStyle=g.fillStyle=z[4];
+  g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));if(z[3]>=3&&p.length>2)g.closePath();g.stroke();
+  if(z[3]>=3&&p.length>2){g.globalAlpha=.18;g.fill();g.globalAlpha=1}p.forEach(q=>{g.beginPath();g.arc(q[0],q[1],g.lineWidth*1.8,0,7);g.fill()})}}
+async function saveZones(){if(Z.shelf.length<3||Z.checkout.length<3||Z.exit_line.length!=2||Z.outside_point.length!=1)return toast('أكمل المناطق الأربع');
+ await api(`/api/cameras/${zid}/zones`,'POST',{shelf:Z.shelf,checkout:Z.checkout,exit_line:Z.exit_line,outside_point:Z.outside_point[0]});
+ closeM('mz');toast('حُفظت المناطق');loadCams()}
+/* الإنذارات */
+let lastTotal=null;
+async function loadAlerts(){const {items,stats}=await api('/api/alerts');
+ $('astats').innerHTML=`الإجمالي <b>${stats.total}</b> · حقيقي <b style="color:var(--grn)">${stats.real}</b> · خاطئ <b style="color:var(--amb)">${stats.false}</b>
+ <div class="mut">صنّف كل إنذار (حقيقي/خاطئ) لتعرف دقة النظام قبل الاعتماد على الصفارة.</div>`;
+ $('alist').innerHTML=items.length?items.map(a=>`<div class="card alert"><img src="/alerts/${esc(a.id)}.jpg" loading="lazy"><div><b>${esc(a.camera)}</b> <span class="mut">${esc(a.ts)}</span> ${a.label=='real'?'✅ حقيقي':a.label=='false'?'⚠️ خاطئ':''}</div>
+  <div class="row"><button class="g" onclick="lab('${a.id}','real')">حقيقي</button><button class="a" onclick="lab('${a.id}','false')">إنذار خاطئ</button><button class="x" onclick="delA('${a.id}')">حذف</button></div></div>`).join(''):'<div class="mut">لا توجد إنذارات ✅</div>'}
+async function lab(id,l){await api(`/api/alerts/${id}/label`,'POST',{label:l});loadAlerts()}
+async function delA(id){await api('/api/alerts/'+id,'DELETE');loadAlerts()}
+async function poll(){try{const {stats}=await api('/api/alerts');$('cnt').textContent=stats.total?`(${stats.total})`:'';
+ if(lastTotal!==null&&stats.total>lastTotal){toast('🚨 إنذار جديد!');beep();if(!$('alerts').hidden)loadAlerts()}lastTotal=stats.total;
+ if(!$('cams').hidden&&!$('mz').classList.contains('show'))loadCams()}catch(e){}}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>o.stop(),500)}catch(e){}}
+/* الإعدادات */
+async function loadSet(){const s=await api('/api/settings');$('s_auto').checked=s.auto_siren;$('s_url').value=s.siren_url;$('s_pick').value=s.pick_seconds;$('s_pay').value=s.pay_seconds;$('s_min').value=s.min_pickups}
+async function saveSet(){await api('/api/settings','POST',{auto_siren:$('s_auto').checked,siren_url:$('s_url').value,pick_seconds:+$('s_pick').value,pay_seconds:+$('s_pay').value,min_pickups:+$('s_min').value});toast('تم الحفظ')}
+async function testSiren(){const r=await api('/api/siren/test','POST');toast(r.played.length?'تم تشغيل الصفارة':'لا يوجد مكبر صوت أو رابط صفارة')}
+function boot(){$('login').hidden=true;$('app').hidden=false;loadCams();poll();if(!boot.t)boot.t=setInterval(poll,4000)}
+api('/api/cameras').then(boot).catch(()=>{});
+</script></body></html>

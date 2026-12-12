@@ -1,51 +1,55 @@
-"""الصفارة: صوت على الجهاز + (اختياري) رابط لصفارة ذكية/ريليه + حفظ صورة."""
-import math, os, shutil, struct, subprocess, sys, time, urllib.request, wave
+"""الصفارة وحفظ الإنذارات (صورة + ملف وصف)."""
+import json, math, os, shutil, struct, subprocess, sys, time, urllib.request, uuid, wave
 from pathlib import Path
 
-SIREN_URL = os.environ.get("SIREN_URL", "")      # مثال: http://192.168.1.50/relay/0?turn=on&timer=10
-AUTO_SIREN = os.environ.get("AUTO_SIREN", "1") == "1"
+OUT = Path(__file__).parent / "data" / "alerts"      # يضبطها التطبيق
 COOLDOWN = 10.0
-OUT = Path(__file__).parent / "alerts"
-WAV = OUT / "siren.wav"
-_last = 0.0
+_last: dict = {}
 
 
-def _make_wav():
-    OUT.mkdir(exist_ok=True)
-    if WAV.exists():
-        return
-    rate, secs = 22050, 3
-    with wave.open(str(WAV), "w") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
-        for i in range(rate * secs):
-            f = 900 + 500 * math.sin(2 * math.pi * 2 * i / rate)   # صفارة متذبذبة
-            w.writeframes(struct.pack("<h", int(20000 * math.sin(2 * math.pi * f * i / rate))))
+def _wav():
+    OUT.mkdir(parents=True, exist_ok=True)
+    p = OUT.parent / "siren.wav"
+    if not p.exists():
+        rate = 22050
+        with wave.open(str(p), "w") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+            for i in range(rate * 3):
+                f = 900 + 500 * math.sin(2 * math.pi * 2 * i / rate)   # صفارة متذبذبة
+                w.writeframes(struct.pack("<h", int(20000 * math.sin(2 * math.pi * f * i / rate))))
+    return p
 
 
-def _play():
-    _make_wav()
+def play_siren(settings):
+    """يشغّل الصوت على الجهاز و/أو يستدعي رابط صفارة شبكية. يرجع وصف ما حدث."""
+    done = []
+    p = _wav()
     if sys.platform.startswith("win"):
-        import winsound; winsound.PlaySound(str(WAV), winsound.SND_FILENAME | winsound.SND_ASYNC); return
-    for cmd in (["afplay"], ["paplay"], ["aplay", "-q"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]):
-        if shutil.which(cmd[0]):
-            subprocess.Popen(cmd + [str(WAV)]); return
-    print("\a[تحذير] لا يوجد مشغّل صوت؛ استخدم SIREN_URL لصفارة خارجية")
+        import winsound; winsound.PlaySound(str(p), winsound.SND_FILENAME | winsound.SND_ASYNC); done.append("local")
+    else:
+        for cmd in (["afplay"], ["paplay"], ["aplay", "-q"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]):
+            if shutil.which(cmd[0]):
+                subprocess.Popen(cmd + [str(p)], stderr=subprocess.DEVNULL); done.append("local"); break
+    url = settings.get("siren_url", "")
+    if url:
+        try: urllib.request.urlopen(url, timeout=2); done.append("url")
+        except Exception as e: print("تعذر الاتصال بالصفارة:", e)
+    return done
 
 
-def trigger(frame=None, cv2=None, reason="شخص عبر الباب بمشتريات غير مدفوعة"):
-    """يرجع True إن أُطلق الإنذار (مع مهلة بين الإنذارات)."""
-    global _last
-    if time.time() - _last < COOLDOWN:
-        return False
-    _last = time.time()
-    OUT.mkdir(exist_ok=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    if frame is not None and cv2 is not None:
-        cv2.imwrite(str(OUT / f"alarm-{stamp}.jpg"), frame)
-    print(f"🚨 {stamp} {reason}")
-    if AUTO_SIREN:
-        _play()
-        if SIREN_URL:
-            try: urllib.request.urlopen(SIREN_URL, timeout=2)
-            except Exception as e: print("تعذر الاتصال بالصفارة:", e)
-    return True
+def trigger(frame, cam_name, cam_id, settings):
+    """يحفظ الصورة ويطلق الصفارة (إن فُعّلت). يرجع id الإنذار أو None أثناء المهلة."""
+    import cv2
+    if time.time() - _last.get(cam_id, 0) < COOLDOWN:
+        return None
+    _last[cam_id] = time.time()
+    OUT.mkdir(parents=True, exist_ok=True)
+    aid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
+    cv2.imwrite(str(OUT / f"{aid}.jpg"), frame)
+    (OUT / f"{aid}.json").write_text(json.dumps(
+        {"id": aid, "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "camera": cam_name, "label": None,
+         "siren": bool(settings.get("auto_siren"))}, ensure_ascii=False))
+    print(f"🚨 {aid} {cam_name}")
+    if settings.get("auto_siren"):
+        play_siren(settings)
+    return aid

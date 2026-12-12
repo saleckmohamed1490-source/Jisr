@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""تطبيق حارس الكاميرا: إدارة الكاميرات والمناطق والإنذارات من المتصفح."""
+import hmac, json, os, re, secrets, threading, time
+from pathlib import Path
+
+from flask import Flask, Response, jsonify, request, send_from_directory, session
+
+import alarm, worker
+
+BASE = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("CG_DATA", BASE / "data")); DATA.mkdir(parents=True, exist_ok=True)
+alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
+PASSWORD = os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)
+ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
+
+app = Flask(__name__, static_folder=str(BASE / "static"), static_url_path="/static")
+sk = DATA / "secret.key"
+if not sk.exists(): sk.write_text(secrets.token_hex(32))
+app.secret_key = sk.read_text()
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict", MAX_CONTENT_LENGTH=1 << 20)
+
+DEFAULTS = {"auto_siren": True, "siren_url": "", "pick_seconds": 0.8, "pay_seconds": 3.0, "min_pickups": 1}
+lock = threading.RLock()
+workers: dict = {}
+fails = {"n": 0, "until": 0.0}
+
+
+def jload(name, default):
+    p = DATA / name
+    return json.loads(p.read_text()) if p.exists() else default
+
+
+def jsave(name, obj):
+    (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1))
+
+
+def settings():
+    return {**DEFAULTS, **jload("settings.json", {})}
+
+
+def cameras():
+    return jload("cameras.json", [])
+
+
+def mask(src):
+    return re.sub(r"://[^/@]*@", "://***@", src)
+
+
+@app.before_request
+def guard():
+    open_paths = ("/", "/api/login")
+    if request.path in open_paths or request.path.startswith("/static/"):
+        return
+    if not session.get("ok"):
+        return jsonify(error="unauthorized"), 401
+    if request.method in ("POST", "DELETE") and request.headers.get("X-Requested-With") != "cg":
+        return jsonify(error="bad request"), 400          # حماية CSRF بسيطة
+
+
+@app.post("/api/login")
+def login():
+    if time.time() < fails["until"]:
+        return jsonify(error="محاولات كثيرة، انتظر قليلًا"), 429
+    pw = (request.get_json(silent=True) or {}).get("password", "")
+    if hmac.compare_digest(str(pw), PASSWORD):
+        session["ok"] = True; fails["n"] = 0
+        return jsonify(ok=True)
+    fails["n"] += 1
+    if fails["n"] >= 5: fails["until"] = time.time() + 30; fails["n"] = 0
+    return jsonify(error="كلمة المرور خاطئة"), 401
+
+
+# ---------- الكاميرات ----------
+def find(cid):
+    return next((c for c in cameras() if c["id"] == cid), None)
+
+
+def start_worker(cam):
+    stop_worker(cam["id"])
+    w = worker.CameraWorker(cam, settings); workers[cam["id"]] = w; w.start()
+
+
+def stop_worker(cid):
+    w = workers.pop(cid, None)
+    if w: w.stop()
+
+
+@app.get("/api/cameras")
+def list_cameras():
+    out = []
+    for c in cameras():
+        w = workers.get(c["id"])
+        out.append({"id": c["id"], "name": c["name"], "source": mask(c["source"]), "enabled": c.get("enabled", False),
+                    "has_zones": bool(c.get("zones")), "status": w.status if w else "متوقف",
+                    "people": w.people if w else 0, "alarms": w.alarms if w else 0})
+    return jsonify(out)
+
+
+@app.post("/api/cameras")
+def add_camera():
+    j = request.get_json(silent=True) or {}
+    name, src = str(j.get("name", "")).strip()[:60], str(j.get("source", "")).strip()
+    ok = re.fullmatch(r"\d+|rtsps?://\S+|https?://\S+", src) or (ALLOW_FILES and os.path.isfile(src))
+    if not name or not ok:
+        return jsonify(error="اكتب اسمًا ورابطًا صحيحًا (rtsp:// أو http:// أو رقم الكاميرا)"), 400
+    with lock:
+        cams = cameras()
+        cams.append({"id": secrets.token_hex(4), "name": name, "source": src, "enabled": False, "zones": None})
+        jsave("cameras.json", cams)
+    return jsonify(ok=True), 201
+
+
+@app.delete("/api/cameras/<cid>")
+def del_camera(cid):
+    with lock:
+        stop_worker(cid)
+        jsave("cameras.json", [c for c in cameras() if c["id"] != cid])
+    return jsonify(ok=True)
+
+
+def _num_pts(v, n=None):
+    try:
+        ok = isinstance(v, list) and (n is None and len(v) >= 3 or len(v) == n) and all(
+            len(p) == 2 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in p) for p in v)
+    except TypeError:
+        ok = False
+    return ok
+
+
+@app.post("/api/cameras/<cid>/zones")
+def set_zones(cid):
+    z = request.get_json(silent=True) or {}
+    if not (_num_pts(z.get("shelf")) and _num_pts(z.get("checkout")) and _num_pts(z.get("exit_line"), 2)
+            and _num_pts([z.get("outside_point")], 1)):
+        return jsonify(error="المناطق غير مكتملة"), 400
+    z = {k: z[k] for k in ("shelf", "checkout", "exit_line", "outside_point")}
+    with lock:
+        cams = cameras(); cam = next((c for c in cams if c["id"] == cid), None)
+        if not cam: return jsonify(error="not found"), 404
+        cam["zones"] = z; jsave("cameras.json", cams)
+        if cid in workers: start_worker(cam)
+    return jsonify(ok=True)
+
+
+@app.get("/api/cameras/<cid>/zones")
+def get_zones(cid):
+    c = find(cid)
+    return jsonify(c.get("zones") if c else None)
+
+
+@app.post("/api/cameras/<cid>/<action>")
+def toggle(cid, action):
+    if action not in ("start", "stop"): return jsonify(error="bad action"), 404
+    with lock:
+        cams = cameras(); cam = next((c for c in cams if c["id"] == cid), None)
+        if not cam: return jsonify(error="not found"), 404
+        if action == "start":
+            if not cam.get("zones"): return jsonify(error="حدّد المناطق أولًا"), 400
+            start_worker(cam)
+        else:
+            stop_worker(cid)
+        cam["enabled"] = action == "start"; jsave("cameras.json", cams)
+    return jsonify(ok=True)
+
+
+@app.get("/api/cameras/<cid>/snapshot")
+def snapshot(cid):
+    import cv2
+    cam = find(cid)
+    if not cam: return jsonify(error="not found"), 404
+    w, frame = workers.get(cid), None
+    if w and w.raw is not None:
+        frame = w.raw
+    else:
+        cap = cv2.VideoCapture(int(cam["source"]) if cam["source"].isdigit() else cam["source"])
+        for _ in range(5): ok, frame = cap.read()      # تجاوز الإطارات الأولى
+        cap.release()
+        if frame is None: return jsonify(error="تعذّر قراءة الكاميرا، تحقق من الرابط"), 502
+    h, wd = frame.shape[:2]
+    if wd > worker.MAX_W: frame = cv2.resize(frame, (worker.MAX_W, int(h * worker.MAX_W / wd)))
+    return Response(cv2.imencode(".jpg", frame)[1].tobytes(), mimetype="image/jpeg")
+
+
+@app.get("/api/cameras/<cid>/stream")
+def stream(cid):
+    def gen():
+        last = None
+        while True:
+            w = workers.get(cid)
+            if not w: return
+            if w.jpg is not None and w.jpg is not last:
+                last = w.jpg
+                yield b"--f\r\nContent-Type: image/jpeg\r\n\r\n" + last + b"\r\n"
+            time.sleep(0.1)
+    return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=f")
+
+
+# ---------- الإعدادات والصفارة ----------
+@app.get("/api/settings")
+def get_settings():
+    return jsonify(settings())
+
+
+@app.post("/api/settings")
+def set_settings():
+    j, s = request.get_json(silent=True) or {}, settings()
+    try:
+        s["auto_siren"] = bool(j.get("auto_siren", s["auto_siren"]))
+        url = str(j.get("siren_url", s["siren_url"])).strip()
+        if url and not re.fullmatch(r"https?://\S+", url): raise ValueError("رابط الصفارة غير صحيح")
+        s["siren_url"] = url
+        s["pick_seconds"] = min(5.0, max(0.2, float(j.get("pick_seconds", s["pick_seconds"]))))
+        s["pay_seconds"] = min(30.0, max(0.5, float(j.get("pay_seconds", s["pay_seconds"]))))
+        s["min_pickups"] = min(10, max(1, int(j.get("min_pickups", s["min_pickups"]))))
+    except (ValueError, TypeError) as e:
+        return jsonify(error=str(e) or "قيم غير صحيحة"), 400
+    with lock:
+        jsave("settings.json", s)
+        for cid, w in list(workers.items()):          # تطبيق القيم الجديدة
+            cam = find(cid)
+            if cam: start_worker(cam)
+    return jsonify(ok=True)
+
+
+@app.post("/api/siren/test")
+def siren_test():
+    return jsonify(played=alarm.play_siren(settings()))
+
+
+# ---------- الإنذارات ----------
+@app.get("/api/alerts")
+def alerts():
+    items = [json.loads(p.read_text()) for p in sorted(alarm.OUT.glob("*.json"), reverse=True)[:200]]
+    st = {"total": len(items), "real": sum(i["label"] == "real" for i in items),
+          "false": sum(i["label"] == "false" for i in items)}
+    return jsonify(items=items, stats=st)
+
+
+@app.get("/alerts/<name>")
+def alert_img(name):
+    if not re.fullmatch(r"[\w-]+\.jpg", name): return "", 404
+    return send_from_directory(alarm.OUT, name)
+
+
+@app.post("/api/alerts/<aid>/label")
+def label(aid):
+    lab = (request.get_json(silent=True) or {}).get("label")
+    if not re.fullmatch(r"[\w-]+", aid) or lab not in ("real", "false"): return jsonify(error="bad"), 400
+    p = alarm.OUT / f"{aid}.json"
+    if not p.exists(): return jsonify(error="not found"), 404
+    j = json.loads(p.read_text()); j["label"] = lab; p.write_text(json.dumps(j, ensure_ascii=False))
+    return jsonify(ok=True)
+
+
+@app.delete("/api/alerts/<aid>")
+def del_alert(aid):
+    if not re.fullmatch(r"[\w-]+", aid): return jsonify(error="bad"), 400
+    for ext in ("json", "jpg"): (alarm.OUT / f"{aid}.{ext}").unlink(missing_ok=True)
+    return jsonify(ok=True)
+
+
+@app.get("/")
+def index():
+    return send_from_directory(app.static_folder, "index.html")
+
+
+def boot():
+    for c in cameras():
+        if c.get("enabled") and c.get("zones"): start_worker(c)
+
+
+if __name__ == "__main__":
+    if not os.environ.get("CG_PASSWORD"):
+        print(f"\n🔑 كلمة مرور الدخول لهذه الجلسة: {PASSWORD}\n   (ثبّتها عبر CG_PASSWORD=...)\n")
+    boot()
+    app.run(host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", 8080)), threaded=True)
