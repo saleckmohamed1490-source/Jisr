@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طريق التاجر الكبير — لعبة تعلّم التسويق والتسعير والميدان</title>
+<meta name="claude:search" content="لعبة تعليمية عربية تحاكي رحلة التاجر من بائع متجول إلى تاجر كبير. فيها دروس قصيرة مع اختبارات، ومهام ميدانية لاتخاذ قرارات التفاوض والمبيعات، ومحاكي متجر يومي لتسعير المنتجات الملموسة والإلكترونية وإدارة التسويق والمخزون، ومختبر لحساب الأسعار. تصميم داكن بلمسات ذهبية. تشبه ألعاب محاكاة الأعمال وتعلّم ريادة الأعمال.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1426;--bg2:#0f1b33;--card:#13213b;--card2:#182a4a;--line:#25395f;
+  --gold:#f5b942;--gold2:#ffd77a;--txt:#eaf0fb;--mut:#9fb0cc;
+  --ok:#3ecf8e;--bad:#ff6b6b;--blue:#5aa9ff;--r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Tajawal',system-ui,sans-serif;font-size:16px;line-height:1.7}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+bdi{unicode-bidi:isolate}
+#top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0b1426 70%,rgba(11,20,38,.0));padding:10px 14px 14px}
+.top-in{max-width:760px;margin:auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{margin:0;font-size:18px;font-weight:800;color:var(--gold)}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.xpbar{height:8px;background:#0a1020;border:1px solid var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .5s}
+.xpl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:2px}
+main{max-width:760px;margin:auto;padding:4px 14px 20px}
+h2{font-size:20px;margin:18px 0 8px;font-weight:800}
+h3{font-size:16px;margin:0 0 4px;font-weight:800}
+p{margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.card.gold{border-color:#7a5a1d;background:linear-gradient(160deg,#1b2744,#1a2036)}
+.mut{color:var(--mut)}.sm{font-size:13px}.gold-t{color:var(--gold)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:600px){.grid.w3{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:18px}.stat span{font-size:12px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d00;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.sm2{padding:6px 12px;font-size:14px;min-height:36px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.lcard{display:flex;gap:12px;align-items:center;cursor:pointer;text-align:right;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:8px 0;color:var(--txt)}
+.lcard .ic{font-size:28px;width:48px;height:48px;border-radius:14px;background:var(--card2);display:grid;place-items:center;flex:none}
+.lcard.done{border-color:#1f6b4d}
+.tag{font-size:12px;color:var(--gold2);font-weight:700}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.opt{display:block;width:100%;text-align:right;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;color:var(--txt)}
+.opt.right{border-color:var(--ok);background:#12382c}.opt.wrong{border-color:var(--bad);background:#3a1a22}
+.dots{display:flex;gap:5px;justify-content:center;margin:8px 0}
+.dots i{width:22px;height:5px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--gold)}
+.big{font-size:20px;line-height:1.9}
+.fb{border-radius:12px;padding:10px 12px;margin:10px 0;background:#10304a;border:1px solid #1d5a86}
+.fb.g{background:#12382c;border-color:#1f6b4d}.fb.r{background:#3a1a22;border-color:#7a2a38}.fb.y{background:#3a2f14;border-color:#7a5a1d}
+nav{position:fixed;bottom:0;inset-inline:0;z-index:30;background:#0a1226;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav .in{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+nav button{background:none;border:0;padding:4px 0;color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;border-radius:10px}
+nav button .e{display:block;font-size:21px;line-height:1.2}
+nav button.on{color:var(--gold);background:var(--card)}
+label.f{display:block;margin:10px 0 2px;font-size:14px;color:var(--mut)}
+input[type=number],select{width:100%;background:#0a1020;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;direction:ltr;text-align:right;min-height:42px}
+input[type=range]{width:100%;accent-color:var(--gold);direction:ltr}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.res{background:#0e2a22;border:1px solid #1f6b4d;border-radius:14px;padding:12px;margin-top:12px}
+.res .v{font-size:30px;font-weight:800;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{flex:1}
+.bar{height:10px;border-radius:99px;background:#0a1020;border:1px solid var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue)}
+.ach{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card)}
+.ach.lock{opacity:.45;filter:grayscale(1)}.ach .e{font-size:26px}
+#modal{position:fixed;inset:0;background:rgba(3,8,20,.78);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+#modal.show{display:flex}
+#modal .box{background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:20px;max-width:420px;width:100%;max-height:85vh;overflow:auto;text-align:center}
+#modal .box h2{margin-top:0;color:var(--gold)}
+#modal .em{font-size:54px}
+#toast{position:fixed;top:12px;inset-inline:12px;z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+#toast div{background:#1d2c4d;border:1px solid var(--gold);color:var(--txt);padding:8px 16px;border-radius:12px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.45);animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.prod .ph{display:flex;gap:10px;align-items:center}.prod .pi{font-size:30px}
+.ev{display:flex;gap:10px;align-items:center}.ev .e{font-size:34px}
+</style>
+</head>
+<body>
+<header id="top"><div class="top-in" id="hdr"></div></header>
+<main id="app"></main>
+<nav><div class="in" id="nav"></div></nav>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ البيانات ============ */
+const RANKS=[
+ {xp:0,n:'بائع متجول',i:'🛒'},{xp:120,n:'تاجر صغير',i:'🏪'},{xp:320,n:'صاحب متجر',i:'🏬'},
+ {xp:620,n:'تاجر جملة',i:'📦'},{xp:1000,n:'رجل أعمال',i:'💼'},{xp:1500,n:'التاجر الكبير',i:'👑'}
+];
+const TIPS=[
+ 'لا تبع منتجاً ثم تبحث عن مشترٍ؛ ابحث عن مشكلة يدفع الناس لحلّها.',
+ 'الهامش ليس الإضافة: إضافة 50% على التكلفة = هامش 33% فقط من السعر.',
+ 'الربح على الورق ليس مالاً في يدك. راقب السيولة النقدية دائماً.',
+ 'المنتج الرقمي يُسعَّر بالقيمة التي يحققها للعميل لا بتكلفة صنعه.',
+ 'ابدأ بكمية تجريبية صغيرة، وكبّر ما ينجح فقط.',
+ 'اجمع 3 عروض أسعار على الأقل قبل أن تتفاوض مع أي مورد.',
+ 'جلب عميل جديد أغلى بخمس مرات تقريباً من الاحتفاظ بعميل قديم.',
+ 'قل «غالي» عند الزبون غالباً = «لم أفهم القيمة بعد». اشرح قبل أن تخفض.',
+ 'لا تخاطر بأكثر من 10–20% من رأس مالك في تجربة واحدة.',
+ 'شكاوى عملاء منافسيك هي أفضل مصدر لأفكار التميّز.',
+ 'ثلاث باقات (أساسية/قياسية/مميزة) تزيد المبيعات: الغالية ترفع قيمة الوسطى.',
+ 'التاجر الكبير يبني أنظمة، لا يعتمد على جهده الشخصي وحده.'
+];
+
+const LESSONS=[
+{id:'mk1',ic:'📣',cat:'تسويق',t:'ما هو التسويق فعلاً؟',cards:[
+ 'التسويق ليس إعلاناً فقط. هو فهم حاجة العميل ثم صناعة منتج وسعر ومكان وطريقة وصول تناسبها. البيع هو الخطوة الأخيرة، والتسويق هو كل ما قبلها وبعدها.',
+ 'المزيج التسويقي (4P): المنتج (ماذا أبيع؟) • السعر (بكم؟) • المكان (أين وكيف يصل العميل إليّ؟) • الترويج (كيف يعرف بي؟). إذا ضعف أحدها انهار الباقي.',
+ 'القاعدة الذهبية: لا تشتري بضاعة ثم تبحث عمّن يشتريها. ابحث أولاً عن مشكلة حقيقية يدفع الناس مالاً لحلّها، ثم اصنع أو اشترِ الحل.'],
+ quiz:[
+ {q:'تاجر عنده منتج ممتاز لكن لا أحد يعرف به. أي عنصر من الـ4P هو الأضعف عنده؟',o:['المنتج','الترويج (التعريف بالمنتج)','السعر','لا يوجد ضعف'],a:1,w:'المنتج جيد، لكن غياب الترويج يعني أن العملاء لا يعرفون بوجوده.'},
+ {q:'ما أذكى خطوة قبل شراء كمية كبيرة من بضاعة جديدة؟',o:['تقليد أول تاجر أراه','شراء أرخص ما أجد','التأكد من وجود طلب حقيقي بتجربة صغيرة','الانتظار حتى ينتهي الموسم'],a:2,w:'الطلب الحقيقي يُختبر بكمية صغيرة قبل أن تُحبس أموالك في المخزون.'},
+ {q:'ما الفرق بين التسويق والبيع؟',o:['التسويق للشركات الكبيرة فقط','لا فرق بينهما','البيع يأتي قبل التسويق دائماً','التسويق يبني الطلب والثقة، والبيع يُغلق الصفقة'],a:3,w:'التسويق يهيّئ العميل ويبني الثقة، ثم يأتي البيع ليُتمّ الصفقة.'}]},
+{id:'mk2',ic:'🎯',cat:'تسويق',t:'العميل المستهدف والمنافسون',cards:[
+ 'لا تبع للجميع. اختر شريحة محددة: من هم؟ أعمارهم؟ مشكلتهم؟ ميزانيتهم؟ أين يتواجدون (إنستغرام، تيك توك، السوق، واتساب)؟ كلما كان وصفك أدق، صارت رسالتك أقوى وإعلانك أرخص.',
+ 'حلّل 3 منافسين على الأقل: ماذا يبيعون؟ بكم؟ وما شكاوى عملائهم؟ شكاوى المنافس هي فرصتك.',
+ 'عرضك الفريد (USP) جملة واحدة تجيب: «لماذا أشتري منك أنت؟» مثل: أسرع توصيل، ضمان أطول، جودة أعلى، أو خدمة ودودة. «نحن الأفضل» ليست USP.'],
+ quiz:[
+ {q:'أي وصف يصلح لعميل مستهدف؟',o:['الجميع، فكل شخص يحتاج منتجي','أمهات عاملات في المدن يبحثن عن وجبات صحية سريعة','أي شخص يملك مالاً','أصدقائي وعائلتي فقط'],a:1,w:'الوصف الدقيق يجعل رسالتك واضحة وتكلفة الوصول إليهم أقل.'},
+ {q:'أين تجد أفضل أفكار التميّز عن المنافسين؟',o:['في أرباحهم المعلنة','في ألوان شعاراتهم','في شكاوى عملائهم وتقييماتهم السلبية','في عدد متابعيهم'],a:2,w:'الشكاوى تكشف حاجات لم تُلبَّ، وهي فرصتك للتميّز.'},
+ {q:'أي جملة تصلح عرضاً فريداً (USP)؟',o:['نحن الأفضل في السوق','جودة عالية وأسعار مناسبة','توصيل خلال 24 ساعة أو الطلب مجاني','نبيع كل ما تحتاجه'],a:2,w:'العرض الفريد محدد وقابل للقياس ويعطي سبباً واضحاً للشراء منك.'}]},
+{id:'mk3',ic:'🧲',cat:'تسويق',t:'الإعلانات والقمع التسويقي',cards:[
+ 'رحلة العميل: يعرفك (وعي) ← يهتم ← يقارن ← يشتري ← يعيد الشراء ويرشّحك. أغلب الناس لن يشتروا من أول مرة؛ لذلك تحتاج محتوى وتذكيراً (إعادة استهداف).',
+ 'ثلاثة أرقام لا تتجاهلها: تكلفة اكتساب العميل CAC = الإنفاق التسويقي ÷ عدد العملاء الجدد. قيمة العميل مدى الحياة LTV = ربحه عبر كل مشترياته. العائد على الإعلان ROAS = إيراد الإعلان ÷ إنفاقه. القاعدة: LTV ≥ 3 أضعاف CAC.',
+ 'ابدأ بميزانية صغيرة (5–10$ يومياً)، جرّب 3 إعلانات مختلفة، أوقف الخاسر، وزد الرابح تدريجياً (حوالي 20% كل مرة). الفيديو القصير وتجارب العملاء تبني ثقة شبه مجانية.'],
+ quiz:[
+ {q:'أنفقت 200$ على الإعلانات وجلبت 20 عميلاً جديداً. كم تكلفة اكتساب العميل (CAC)؟',o:['4000$','10$','20$','180$'],a:1,w:'200 ÷ 20 = 10$ للعميل الواحد.'},
+ {q:'ما النسبة الصحية عادةً بين LTV وCAC؟',o:['1 إلى 1','أقل من 1','لا تهم','3 إلى 1 أو أكثر'],a:3,w:'إذا لم يربح العميل لك 3 أضعاف ما كلّفك جلبه، فالنمو هشّ.'},
+ {q:'إعلانك ناجح بميزانية 10$ يومياً. أذكى تصرف؟',o:['أرفعها 20 ضعفاً فوراً','أزيدها تدريجياً (≈20%) وأراقب النتائج','أوقفه لأنه نجح','أغيّر كل شيء فيه'],a:1,w:'الزيادة التدريجية تحميك لو تغيّر الأداء مع اتساع الجمهور.'}]},
+{id:'mk4',ic:'🏷️',cat:'تسويق',t:'العلامة التجارية والثقة',cards:[
+ 'العلامة التجارية = وعد + انطباع. اسم بسيط، شعار واضح، ألوان ونبرة ثابتة في كل مكان. الثقة تُبنى بالتكرار والاتساق.',
+ 'الدليل الاجتماعي: صور وتجارب العملاء، تقييمات، أرقام («+500 عميل راضٍ»)، وضمانات. الناس تشتري ممن اشترى منه غيرهم.',
+ 'القصص أقوى من المواصفات: لماذا بدأت؟ ما المشكلة التي عشتها وحللتها؟ والندرة والإلحاح الصادقان (كمية محدودة فعلاً، عرض ينتهي فعلاً) يرفعان المبيعات، أما الكاذبان فيدمّران الثقة.'],
+ quiz:[
+ {q:'ما الذي يبني الثقة بعلامتك أسرع؟',o:['كثرة الشعارات','رفع الأسعار','حذف التعليقات السلبية','الدليل الاجتماعي: تجارب وتقييمات عملاء حقيقيين'],a:3,w:'الناس يثقون بتجارب غيرهم أكثر مما يثقون بكلامك عن نفسك.'},
+ {q:'الندرة الصادقة تعني:',o:['كتابة «آخر قطعتين» على كل منتج دائماً','رفع السعر فجأة','كمية محدودة فعلاً أو عرض ينتهي فعلاً في موعده','إخفاء المنتج'],a:2,w:'الندرة المصطنعة تُكشف سريعاً وتضرّ بسمعتك.'},
+ {q:'لماذا تتذكر الناس القصص أكثر من المواصفات؟',o:['لأنها أطول','لأنها تربط المنتج بمشكلة ومشاعر حقيقية','لأنها أرخص','لأنها تغني عن الجودة'],a:1,w:'المشاعر تُرسّخ الذاكرة، والمواصفات وحدها تُنسى.'}]},
+{id:'pr1',ic:'📦',cat:'تسعير',t:'تسعير المنتج الملموس',cards:[
+ 'التكلفة الحقيقية للوحدة = سعر الشراء + الشحن والجمارك + التغليف + توصيل العميل + عمولة الدفع/المنصة + تكلفة جلب العميل. أغلب المبتدئين ينسون نصفها فيخسرون وهم يظنون أنهم يربحون.',
+ 'الهامش ≠ الإضافة. إضافة 50% على التكلفة (100 ← 150) تعني هامشاً 33% فقط من السعر. المعادلة: السعر = التكلفة ÷ (1 − الهامش المطلوب). مثال: تكلفة 60$ وهامش 40% ← السعر = 60 ÷ 0.6 = 100$.',
+ 'نقطة التعادل = المصاريف الثابتة ÷ ربح الوحدة. إيجار ورواتب 1000$ وربح الوحدة 10$ ← تحتاج 100 وحدة شهرياً قبل أن تربح شيئاً.',
+ 'التسعير النفسي: 99 تبدو أرخص من 100، والرقم المدوّر يوحي بالفخامة. ولا تنافس بالسعر الأدنى دائماً: الأرخص يجذب الأكثر مساومة والأقل ولاءً. السعر يُحدَّد بين تكلفتك (الحد الأدنى) وقيمة المنتج عند العميل (الحد الأعلى) مع النظر لسعر المنافسين.'],
+ quiz:[
+ {q:'التكلفة الكاملة للمنتج 60$ وتريد هامش ربح 40% من السعر. ما السعر؟',o:['84$','75$','96$','100$'],a:3,w:'60 ÷ (1 − 0.4) = 100$. الرقم 84$ هو فخ «الإضافة 40%».'},
+ {q:'ربح الوحدة 8$ ومصاريفك الثابتة 800$ شهرياً. ما نقطة التعادل؟',o:['100 وحدة','64 وحدة','8 وحدات','800 وحدة'],a:0,w:'800 ÷ 8 = 100 وحدة قبل أن يبدأ الربح الفعلي.'},
+ {q:'ما الخطأ الأشيع عند حساب تكلفة المنتج؟',o:['شراء كميات صغيرة','التسعير بالدولار','نسيان الشحن والعمولات وتكلفة جلب العميل','التفاوض مع المورد'],a:2,w:'التكاليف المخفية تأكل الهامش بصمت.'}]},
+{id:'pr2',ic:'💻',cat:'تسعير',t:'تسعير المنتج الإلكتروني',cards:[
+ 'المنتج الرقمي (دورة، قالب، كتاب، برنامج) تكلفة نسخته الإضافية شبه صفر. لذلك لا تسعّره على التكلفة، بل على القيمة التي يحققها للعميل.',
+ 'التسعير بالقيمة: اسأل ماذا سيربح العميل أو يوفّر؟ إن كانت دورتك تساعده على كسب 1000$ إضافية فسعر 100–200$ يبدو رخيصاً له. سعّر النتيجة، لا عدد الساعات أو الفيديوهات.',
+ 'ثلاث باقات: أساسية / قياسية / مميزة. الباقة الغالية تجعل المتوسطة تبدو معقولة (تأثير الإرساء)، وغالباً تختار الأغلبية الوسطى. أضف ضمان استرجاع المال لتقلّل خوف الشراء.',
+ 'الاشتراك الشهري يبني دخلاً متكرراً ويرفع LTV. أطلق بسعر تأسيسي لأول 50 عميلاً لتجمع شهادات، ثم ارفع السعر تدريجياً. انتبه: السعر الرخيص جداً (5$) يوحي بقيمة ضعيفة ويجذب العملاء المتعبين.'],
+ quiz:[
+ {q:'لماذا لا نسعّر المنتج الرقمي بنفس طريقة الملموس؟',o:['لأن تكلفة النسخة الإضافية شبه صفر، فالقيمة للعميل هي الأساس','لأنه لا يحتاج وقتاً','لأن الأسعار الرقمية ثابتة','لأن العملاء لا يهتمون بالسعر'],a:0,w:'حين تكون التكلفة الحدية صفراً، تُحدَّد القيمة السعر لا التكلفة.'},
+ {q:'ما فائدة وضع باقة «مميزة» غالية؟',o:['لا فائدة','تقلل المبيعات','تجعل الباقة الوسطى تبدو معقولة (تأثير الإرساء)','تغني عن الضمان'],a:2,w:'المقارنة تجعل الوسطى تبدو خياراً ذكياً.'},
+ {q:'دورتك تساعد العميل على توفير نحو 500$ شهرياً. أنسب نطاق سعر؟',o:['5$ حتى يشتريها الجميع','9$ لأنها كلّفتك قليلاً','من 49$ إلى 149$ مع ضمان استرجاع','500$ بلا ضمان'],a:2,w:'السعر بجزء صغير من القيمة مع ضمان يجمع بين الربح وسهولة الشراء.'}]},
+{id:'fd1',ic:'🤝',cat:'الميدان',t:'الميدان: الموردون والتفاوض',cards:[
+ 'الميدان هو السوق الحقيقي: الأسواق الشعبية، المعارض، المصانع، تجار الجملة والموزعون. التاجر الكبير لا يبني ثروته من خلف الشاشة فقط؛ يزور ويسأل ويقارن ويبني علاقات.',
+ 'قبل أي تفاوض: اجمع 3 عروض على الأقل، اطلب عينة، واسأل عن شروط الدفع والاسترجاع. المورد الجيد يهمه استمرار التعامل لا صفقة واحدة.',
+ 'تفاوض على أكثر من السعر: خصم الكمية، تأجيل الدفع 30 يوماً، شحن مجاني، حصرية في منطقتك. ابدأ بطلب تجريبي صغير ثم ضاعف.',
+ 'اعرف بديلك قبل أن تجلس للتفاوض. من لا بديل له يقبل أي شرط. ولا تُظهر حماسك الزائد للمنتج، ولا تدفع كل المبلغ مقدماً لمورد جديد.'],
+ quiz:[
+ {q:'وجدت مورداً بسعر أقل بكثير من السوق لكنه يطلب دفعاً كاملاً مقدماً ولا يعطي عينة. تصرفك؟',o:['أدفع فوراً قبل أن تضيع الفرصة','أطلب عينة وأبدأ بطلب صغير وأتحقق من سمعته','أطلب خصماً إضافياً وأدفع','أشتري كل ما أستطيع'],a:1,w:'السعر المغري بلا ضمان أو عينة علامة خطر شائعة.'},
+ {q:'ما أقوى ورقة في التفاوض؟',o:['الاستعجال الظاهر','الصوت العالي','وجود بدائل وعروض أخرى جاهزة','كثرة الأسئلة'],a:2,w:'البديل الجاهز يمنحك القدرة على الانسحاب، وهذه قوتك الحقيقية.'},
+ {q:'غير السعر، ما الذي يمكن التفاوض عليه مع المورد؟',o:['الألوان فقط','لا شيء','اسم الشركة','مدة الدفع والكمية والشحن والحصرية'],a:3,w:'شروط الدفع والشحن قد تساوي خصماً أكبر من السعر نفسه.'}]},
+{id:'fd2',ic:'😊',cat:'الميدان',t:'المبيعات وخدمة العملاء',cards:[
+ 'الزبون الذي يقول «غالي» غالباً يقصد «لم أفهم القيمة بعد». لا تخفّض فوراً: اشرح الفائدة والضمان والفرق عن الأرخص، ثم قدّم خياراً أصغر بدل خصم السعر.',
+ 'المبيعات الإضافية (Upsell / Cross-sell): اعرض منتجاً مكمّلاً بعد الشراء. «مع الساعة، حزام إضافي بنصف السعر». رفع قيمة السلة 20% أرخص من جلب عميل جديد.',
+ 'الشكوى فرصة: اسمع، اعتذر، حلّ بسرعة، ثم عوّض بشيء بسيط. العميل الذي حُلّت مشكلته بسرعة يصبح أكثر ولاءً. وجلب عميل جديد أغلى نحو 5 مرات من الاحتفاظ بعميل قديم.'],
+ quiz:[
+ {q:'زبون يقول «غالي». أول ما تفعله:',o:['أخفض 30% فوراً','أشرح القيمة والضمان والفرق ثم أقدّم خياراً بديلاً','أتجاهله','أقول: هذا سعري ولا نقاش'],a:1,w:'الاعتراض على السعر غالباً اعتراض على القيمة المفهومة.'},
+ {q:'لماذا الـUpsell والـCross-sell مفيدان؟',o:['يرفعان قيمة السلة دون تكلفة جلب عميل جديد','يخدعان العميل','يخفضان الأسعار','يلغيان الحاجة للتسويق'],a:0,w:'العميل الذي اشترى منك بالفعل أسهل وأرخص إقناعاً.'},
+ {q:'عميل اشتكى من تأخر الطلب. الأفضل:',o:['إنكار الخطأ','تجاهل الرسالة','حظره','الاعتذار وحل سريع مع تعويض بسيط'],a:3,w:'الحل السريع يحوّل الشكوى إلى ولاء.'}]},
+{id:'fin1',ic:'💰',cat:'المال والنمو',t:'المال والتدفق النقدي',cards:[
+ 'الربح على الورق ليس نقداً في يدك. البضاعة المخزّنة والفواتير غير المحصّلة مال محبوس. كثير من الشركات الرابحة تفلس بسبب نقص السيولة.',
+ 'افصل مالك الشخصي عن مال التجارة وحدّد لنفسك راتباً. توزيع تقريبي للأرباح: 50% إعادة استثمار، 20% احتياطي طوارئ، 30% لك وللتسويق (عدّله حسب مرحلتك).',
+ 'لا تضع كل رأس المال في منتج واحد أو مورد واحد. خزّن ما يكفي 4–6 أسابيع فقط؛ الزائد يأكل السيولة ويعرّضك للتقادم والتلف.',
+ 'تتبّع 4 أرقام أسبوعياً: الإيراد، هامش الربح الصافي، تكلفة اكتساب العميل، ومعدل دوران المخزون.'],
+ quiz:[
+ {q:'لماذا قد تفلس شركة رابحة على الورق؟',o:['لأن الضرائب عالية','لأن النقد محبوس في المخزون والفواتير غير المحصّلة','لأن الإعلانات كثيرة','لا يمكن ذلك'],a:1,w:'الأرباح المحاسبية لا تدفع الفواتير؛ النقد وحده يدفعها.'},
+ {q:'كم تخزّن عادةً من بضاعة سريعة الدوران؟',o:['ما يعرضه المورد كله','لا شيء إطلاقاً','ما يكفي سنة كاملة','ما يكفي 4–6 أسابيع تقريباً'],a:3,w:'المخزون الزائد نقد نائم يمكن استخدامه في النمو.'},
+ {q:'لماذا نفصل المال الشخصي عن مال التجارة؟',o:['لنعرف ربحنا الحقيقي ولا نستنزف رأس المال','لا داعي لذلك','للتهرب من التتبع','لزيادة الضرائب'],a:0,w:'الخلط يخفي الأرقام الحقيقية ويستنزف رأس المال دون أن تنتبه.'}]},
+{id:'gr1',ic:'🚀',cat:'المال والنمو',t:'التوسع وإدارة المخاطر',cards:[
+ 'اختبر صغيراً ثم كبّر ما ينجح. جرّب منتجاً بـ 50–100 وحدة؛ إن بيع بسرعة وبهامش جيد فضاعف الكمية.',
+ 'عند التوسع ينخفض سعر الوحدة بالشراء بكميات أكبر وتقل تكلفة التشغيل بالأتمتة (متجر إلكتروني، نظام طلبات). لكن التوسع المتسرع يقتل السيولة.',
+ 'نوّع: منتج ملموس + منتج رقمي. الملموس يعطيك مبيعات سريعة، والرقمي يعطيك هامشاً عالياً ودخلاً متكرراً. التاجر الكبير يبني أنظمة وفريقاً لا يعتمد على جهده وحده.',
+ 'قاعدة المخاطر: لا تخاطر بأكثر من 10–20% من رأس مالك في تجربة واحدة، وكن دائماً قادراً على تحمّل خسارتها دون أن يتوقف عملك.'],
+ quiz:[
+ {q:'عندك فكرة منتج جديدة. الخطوة الأذكى؟',o:['أشتري 5000 قطعة فوراً','أجرّب بكمية صغيرة (50–100) ثم أكبّر إن نجحت','أنتظر سنة','أستدين بكل ما أقدر'],a:1,w:'التجربة الصغيرة تكشف الحقيقة بأقل خسارة.'},
+ {q:'ما حدّ المخاطرة المعقول في تجربة واحدة؟',o:['كل رأس المال','لا شيء','نحو 10–20% من رأس المال','ضعف رأس المال'],a:2,w:'بهذا الحد تتحمل الفشل وتستمر في المحاولة.'},
+ {q:'لماذا يجمع التاجر الذكي بين منتج ملموس ورقمي؟',o:['لا فائدة','لأنه أسهل','لتقليل العملاء','الملموس يعطي مبيعات سريعة والرقمي هامشاً عالياً ودخلاً متكرراً'],a:3,w:'التنويع يوازن بين السرعة والهامش ويقلل الاعتماد على مصدر واحد.'}]}
+];
+
+const MISSIONS=[
+{id:'m1',ic:'🏭',t:'سوق الجملة: العرض المغري',st:'رأس مالك 1200$. مورد في سوق الجملة يعرض: 500 قطعة بسعر 2$ للقطعة (1000$) أو 100 قطعة بسعر 2.6$ (260$). لم تختبر هذا المنتج عند الزبائن بعد.',
+ c:[{t:'أشتري الـ500 قطعة فالسعر أرخص',s:0,f:'وفّرت 0.6$ في الوحدة لكنك ربطت 83% من رأس مالك في منتج لم يُختبر. إن لم يُبَع ستتجمد سيولتك.'},
+    {t:'أشتري 100 قطعة تجربة، وأتفاوض على سعر الـ500 إن نجح المنتج',s:2,f:'قرار تاجر ذكي: خطر محدود، وتتعلم ما يشتريه الزبون فعلاً، وتفاوض من موقع قوة بعد النجاح.'},
+    {t:'أرفض وأبحث عن مورد آخر لمدة شهر',s:1,f:'الحذر جيد، لكن الشهر ضائع. كان يمكنك التجربة الصغيرة مع هذا المورد والمقارنة في الوقت نفسه.'}]},
+{id:'m2',ic:'🗣️',t:'الزبون المساوم',st:'زبون في محلك أمام ساعة سعرها 120$ (تكلفتك الكاملة 70$) يقول: «غالية! أعطني خصم 30%». هامشك الآن 42%، وبعد الخصم سيصبح 17% فقط.',
+ c:[{t:'أوافق فوراً حتى لا يذهب',s:0,f:'خسرت أكثر من نصف ربحك (من 50$ إلى 14$) دون أن تبيّن للزبون قيمة المنتج.'},
+    {t:'أخفض 15% وأنتهي',s:1,f:'أفضل من 30%، لكنك خفّضت دون أن تأخذ شيئاً بالمقابل ودون شرح القيمة.'},
+    {t:'أشرح القيمة (ضمان سنتين، جلد طبيعي) وأعرض هدية (حزام) أو 10% إن اشترى اليوم',s:2,f:'ممتاز: دافعت عن القيمة، وقدّمت بديلاً أرخص عليك من الخصم، ودفعته لقرار فوري.'},
+    {t:'أرفض بحدة وأقول: السعر ثابت',s:0,f:'الصرامة بلا شرح تُفقدك الزبون. الأفضل أن تفتح حواراً حول القيمة.'}]},
+{id:'m3',ic:'⚔️',t:'حرب الأسعار',st:'منافس قريب منك خفّض أسعاره 20%. مبيعاتك تراجعت قليلاً هذا الأسبوع، وهامشك الحالي 35%.',
+ c:[{t:'أخفض مثله فوراً',s:0,f:'سباق إلى القاع: هامشك سيذوب، والمنافس قد يخفض أكثر. الخاسر غالباً من ليس لديه ميزة غير السعر.'},
+    {t:'أتجاهل الأمر تماماً',s:1,f:'قد ينجح مؤقتاً، لكن التجاهل دون مراقبة أو رد استراتيجي مخاطرة.'},
+    {t:'أحافظ على السعر وأبرز ما يميزني (خدمة، ضمان)، وأطلق حزمة مع منتج مكمّل وأراقب أسبوعين',s:2,f:'رد ناضج: تنافس بالقيمة لا بالسعر، وتحمي هامشك، وتقيس قبل أن تقرر.'}]},
+{id:'m4',ic:'😡',t:'الشكوى العلنية',st:'عميل غاضب وصله طلبه متأخراً ومكسوراً، وكتب شكواه في مجموعة الحي على واتساب.',
+ c:[{t:'أرد عليه علناً: «التأخير ليس ذنبنا»',s:0,f:'الدفاع العلني يشعل الموقف أمام عشرات العملاء المحتملين.'},
+    {t:'أعتذر علناً بلطف، وأرسل بديلاً فوراً بشحن مجاني وخصم للطلب القادم، ثم أطلب رأيه',s:2,f:'ممتاز: حوّلت الشكوى إلى دعاية لخدمتك وربما عميل وفيّ.'},
+    {t:'أحذف تعليقه وأحظره',s:0,f:'الحظر لا يحل المشكلة، وقد ينتشر الأمر أكثر.'},
+    {t:'أعيد له المال بصمت دون اعتذار',s:1,f:'حللت المال لكنك لم تحل الشعور؛ الاعتذار يكلفك كلمة ويكسبك الكثير.'}]},
+{id:'m5',ic:'🌟',t:'عرض المؤثر',st:'مؤثر لديه 500 ألف متابع يطلب 800$ للإعلان عن منتجك. رأس مالك 1500$ وهامش منتجك 30$ للقطعة.',
+ c:[{t:'أدفع فوراً — متابعون كثر!',s:0,f:'أكثر من نصف رأس مالك على رهان واحد، والمتابعون الكثر لا يعني مشترين.'},
+    {t:'أرفض كل التعاون مع المؤثرين',s:1,f:'تحرم نفسك من قناة قد تنجح. المشكلة في الدفع المسبق الكبير لا في القناة.'},
+    {t:'أقترح عمولة على المبيعات مع كود خصم خاص، وأجرّب مؤثراً أصغر أولاً',s:2,f:'تقيس العائد الحقيقي، وتشارك الخطر، وتحمي سيولتك.'}]},
+{id:'m6',ic:'🎓',t:'تسعير الدورة الرقمية',st:'أنشأت دورة «مهارات البيع» تساعد الطالب على رفع دخله. صديقك ينصحك: «سعّرها 5$ ليشتريها الجميع».',
+ c:[{t:'أسعّرها 5$',s:0,f:'السعر الرخيص يوحي بقيمة ضعيفة ويحتاج آلاف المبيعات حتى تربح، ويجذب عملاء غير جادّين.'},
+    {t:'سعر واحد 500$ بلا ضمان',s:1,f:'جرأة محمودة لكنها بلا إثبات ولا ضمان؛ ستُبعد كثيراً من المشترين المحتملين.'},
+    {t:'باقات: 29$ أساسية / 79$ قياسية (مع تمارين وجلسة) / 199$ مميزة (مع متابعة) + ضمان 14 يوماً',s:2,f:'تسعير بالقيمة + تأثير الإرساء + ضمان يقلل المخاطرة. هذا ما يفعله المحترفون.'}]},
+{id:'m7',ic:'📍',t:'اختيار موقع المتجر',st:'تريد فتح متجر: شارع رئيسي بإيجار 900$ شهرياً وحركة كبيرة، أو شارع فرعي بإيجار 250$ وحركة قليلة، أو بسطة/متجر إلكتروني للتجربة.',
+ c:[{t:'الشارع الرئيسي مباشرة، فالحركة هي الأهم',s:0,f:'إيجار ثقيل قبل أن تعرف نسبة التحويل الحقيقية. قد تُغرقك المصاريف الثابتة.'},
+    {t:'أختار الأرخص دائماً',s:1,f:'الإيجار الرخيص مغرٍ، لكن قلة الحركة قد تقتل المبيعات. القرار يحتاج أرقاماً.'},
+    {t:'أزور المواقع في أوقات مختلفة، أحسب المارة والتحويل المتوقع، وأبدأ ببسطة أو متجر إلكتروني للاختبار',s:2,f:'الميدان أولاً: أرقام حقيقية ثم قرار، وتبدأ بمخاطرة صغيرة.'}]},
+{id:'m8',ic:'🎁',t:'صفقة العمر',st:'تاجر يغادر البلد ويعرض عليك كل مخزونه (3000$ — كل رأس مالك) بنصف السعر. لا تعرف سرعة بيع بضاعته.',
+ c:[{t:'أشتري كل شيء — فرصة لا تتكرر!',s:0,f:'«الفرصة التي لا تتكرر» عبارة المحتالين والمتسرعين. قد تخسر رأس مالك كله في بضاعة راكدة.'},
+    {t:'أرفض فوراً',s:1,f:'آمن لكنك قد تخسر فرصة حقيقية. الأفضل فحصها بحكمة.'},
+    {t:'أفحص الجودة والطلب وأشتري جزءاً فقط (20–30%) من أسرع الأصناف دوراناً، وأفاوض على التقسيط للباقي',s:2,f:'تستفيد من الخصم بخطر محسوب وتحافظ على سيولتك.'}]},
+{id:'m9',ic:'🏢',t:'عميل الجملة الكبير',st:'شركة تطلب طلبية ضخمة بقيمة 2500$، لكنها تريد الدفع بعد 90 يوماً. رأس مالك 2000$ وطلبيتك تحتاج شراء بضاعة الآن.',
+ c:[{t:'أقبل مباشرة — طلبية كبيرة!',s:0,f:'ستموّل الشركة من جيبك 90 يوماً، وقد تتعثر أنت قبل أن تُحصّل.'},
+    {t:'أطلب دفعة مقدمة 40–50% والباقي على دفعتين، بعقد مكتوب',s:2,f:'تحمي سيولتك وتؤمّن حقك قانونياً وتكسب الصفقة.'},
+    {t:'أرفض لأن المخاطرة كبيرة',s:1,f:'حذر مفهوم، لكنك أهملت إمكانية التفاوض على شروط دفع أنسب.'}]}
+];
+
+const PRODUCTS=[
+ {id:'mug',n:'كوب حراري',ic:'☕',type:'phys',cost:12,ship:3,ref:40,size:4,k:2.6},
+ {id:'watch',n:'ساعة يد كلاسيكية',ic:'⌚',type:'phys',cost:42,ship:6,ref:130,size:2,k:2.0},
+ {id:'perfume',n:'عطر فاخر',ic:'🧴',type:'phys',cost:65,ship:4,ref:210,size:1.3,k:1.7},
+ {id:'template',n:'قالب متجر جاهز',ic:'🧩',type:'dig',dev:250,ref:60,size:2.8,k:2.2},
+ {id:'course',n:'دورة تسويق احترافية',ic:'🎓',type:'dig',dev:450,ref:150,size:1.2,k:1.8}
+];
+const CH={
+ social:{n:'إعلانات السوشيال',i:'📱',k:.12,d:'نتائج سريعة ومتوقعة نسبياً'},
+ influencer:{n:'مؤثر / إنفلونسر',i:'🌟',k:.15,v:true,d:'قد ينجح بقوة أو يخيّب (مخاطرة عالية)'},
+ content:{n:'محتوى وعلامة تجارية',i:'🎬',k:.06,b:true,d:'أثر أقل اليوم، لكنه يبني علامة تدوم'}
+};
+const EVENTS=[
+ {w:5,e:'☀️',t:'يوم عادي في السوق',d:'لا شيء استثنائي اليوم. اعتمد على حساباتك.',dem:1,demP:1,demD:1,ref:1,ship:1,rep:0},
+ {w:2,e:'🎁',t:'موسم تسوق وهدايا',d:'الطلب أعلى بنحو 50% على كل شيء. تأكد أن مخزونك يكفي!',dem:1.5,demP:1,demD:1,ref:1,ship:1,rep:0},
+ {w:2,e:'⚔️',t:'منافس يخفض أسعاره',d:'أسعار السوق للمنتجات الملموسة انخفضت 15% وطلبها أضعف. فكّر قبل أن تلحق به.',dem:1,demP:.85,demD:1,ref:.85,ship:1,rep:0},
+ {w:1.5,e:'📉',t:'ركود اقتصادي',d:'الناس تشدّ الحزام: الطلب أقل بنحو 30%.',dem:.7,demP:1,demD:1,ref:1,ship:1,rep:0},
+ {w:2,e:'🔥',t:'ترند على السوشيال',d:'موضوع تسويقي رائج يرفع الطلب على المنتجات الرقمية 80%.',dem:1,demP:1,demD:1.8,ref:1,ship:1,rep:0},
+ {w:1.5,e:'🚚',t:'ارتفاع تكلفة الشحن',d:'الشحن أغلى بنحو 60% اليوم. راجع هوامشك على المنتجات الملموسة.',dem:1,demP:1,demD:1,ref:1,ship:1.6,rep:0},
+ {w:1.5,e:'⭐',t:'عميل ينشر تجربة رائعة',d:'تقييم إيجابي ينتشر: الطلب أعلى 30% وسمعتك تتحسن.',dem:1.3,demP:1,demD:1,ref:1,ship:1,rep:3}
+];
+const ACH=[
+ {id:'a1',e:'📖',t:'أول درس',d:'أكمل درساً واحداً',f:s=>cnt(s.lessons)>=1},
+ {id:'a2',e:'🎒',t:'طالب مجتهد',d:'أكمل 5 دروس',f:s=>cnt(s.lessons)>=5},
+ {id:'a3',e:'🎓',t:'خريج الأكاديمية',d:'أكمل كل الدروس',f:s=>cnt(s.lessons)>=LESSONS.length},
+ {id:'a4',e:'🧭',t:'أول نزول للميدان',d:'أنهِ مهمة ميدانية',f:s=>cnt(s.missions)>=1},
+ {id:'a5',e:'🦅',t:'قرارات الكبار',d:'احصل على أفضل نتيجة في 5 مهام',f:s=>Object.values(s.missions).filter(v=>v===2).length>=5},
+ {id:'a6',e:'🏆',t:'سيّد الميدان',d:'أفضل نتيجة في كل المهام',f:s=>Object.values(s.missions).filter(v=>v===2).length>=MISSIONS.length},
+ {id:'a7',e:'💚',t:'أول يوم رابح',d:'اربح في يوم داخل المتجر',f:s=>s.sim.profitDays>=1},
+ {id:'a8',e:'📅',t:'صمدت أسبوعاً',d:'أكمل 7 أيام تجارية',f:s=>s.sim.day>7},
+ {id:'a9',e:'💻',t:'دخول العالم الرقمي',d:'أنشئ منتجاً إلكترونياً',f:s=>s.sim.unlocked.template||s.sim.unlocked.course},
+ {id:'a10',e:'🧮',t:'عقل الأرقام',d:'استخدم مختبر التسعير',f:s=>s.flags.lab},
+ {id:'a11',e:'🏷️',t:'علامة محبوبة',d:'ابنِ علامة تجارية قوتها 15+',f:s=>s.sim.brand>=15},
+ {id:'a12',e:'📈',t:'رأس مال ×2.5',d:'صافي ثروة 2500$',f:s=>s.sim.best>=2500},
+ {id:'a13',e:'🚀',t:'صافي ثروة 5000$',d:'اصل إلى 5000$',f:s=>s.sim.best>=5000},
+ {id:'a14',e:'👑',t:'التاجر الكبير',d:'اصل إلى 10000$ في المتجر',f:s=>s.sim.best>=10000}
+];
+
+/* ============ الحالة ============ */
+const KEY='trader-path-v1';
+const DEMAND=.4;
+const $=q=>document.querySelector(q);
+const cnt=o=>Object.keys(o).length;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const m=n=>{n=Math.round(n);return '<bdi dir="ltr">'+(n<0?'−':'')+Math.abs(n).toLocaleString('en-US')+'$</bdi>'};
+const m2=n=>'<bdi dir="ltr">'+(n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'$</bdi>';
+const pc=n=>'<bdi dir="ltr">'+(Math.round(n*10)/10)+'%</bdi>';
+
+function pickEvent(first){
+ if(first) return {...EVENTS[0],id:0};
+ const tot=EVENTS.reduce((a,e)=>a+e.w,0);let r=Math.random()*tot;
+ for(let i=0;i<EVENTS.length;i++){r-=EVENTS[i].w;if(r<=0)return {...EVENTS[i],id:i}}
+ return {...EVENTS[0],id:0};
+}
+function newSim(prev){
+ return {day:1,cash:1000,rep:50,brand:0,
+  stock:{mug:0,watch:0,perfume:0},cost:{mug:0,watch:0,perfume:0},
+  unlocked:{template:false,course:false},
+  prices:Object.fromEntries(PRODUCTS.map(p=>[p.id,p.ref])),
+  budget:0,channel:'social',phase:'plan',last:null,event:pickEvent(true),
+  profitDays:0,totalProfit:0,best:prev?prev.best:1000,mile:prev?prev.mile:{},won:prev?prev.won:false,runs:prev?prev.runs+1:0};
+}
+function defaults(){return {xp:0,lessons:{},missions:{},ach:{},flags:{},sim:newSim()}}
+function load(){
+ try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.sim){const d=defaults();return {...d,...r,flags:{...d.flags,...r.flags}}}}catch(e){}
+ return defaults();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+let UI={view:'home',lesson:null,mission:null,lab:'phys',L:{
+ cost:40,inb:5,pack:2,del:6,fee:3,cac:8,margin:25,fixed:600,comp:0,
+ dev:500,units:60,dfee:5,dcac:12,value:600,cap:15,months:6}};
+const modalQ=[];
+
+/* ============ مساعدات ============ */
+function rankIdx(){let r=0;RANKS.forEach((k,i)=>{if(S.xp>=k.xp)r=i});return r}
+function toast(t){const T=$('#toast');while(T.children.length>=3)T.firstChild.remove();const d=document.createElement('div');d.innerHTML=t;T.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function modal(o){modalQ.push(o);if(!$('#modal').classList.contains('show'))showModal()}
+function showModal(){
+ const o=modalQ[0];if(!o){$('#modal').classList.remove('show');return}
+ $('#mbox').innerHTML=`<div class="em">${o.e||'✨'}</div><h2>${o.t}</h2><div>${o.b||''}</div><p><button class="btn full" data-a="mclose">${o.btn||'حسناً'}</button></p>`;
+ $('#modal').classList.add('show');
+}
+function addXP(n){
+ if(!n)return;const b=rankIdx();S.xp+=n;const a=rankIdx();
+ toast(`✨ +${n} نقطة خبرة`);
+ if(a>b){const r=RANKS[a];modal({e:r.i,t:'ترقية! أصبحت: '+r.n,b:`<p>وصلت إلى <b class="gold-t">${r.n}</b> بخبرة ${S.xp} نقطة.</p>`+(a===RANKS.length-1?'<p>🏆 أنت الآن <b>التاجر الكبير</b>! لكن التعلّم لا ينتهي.</p>':'<p>استمر: تعلّم، انزل للميدان، وأدر متجرك.</p>')})}
+}
+function netWorth(s){let v=s.cash;for(const id in s.stock)v+=s.stock[id]*s.cost[id];return v}
+function checkAch(){
+ ACH.forEach(a=>{if(!S.ach[a.id]&&a.f(S)){S.ach[a.id]=1;toast(`${a.e} إنجاز جديد: ${a.t}`);addXP(25)}});
+}
+function commit(){checkAch();save();render()}
+function poisson(l){
+ if(l<=0)return 0;
+ if(l>30){const g=Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random());return Math.max(0,Math.round(l+Math.sqrt(l)*g))}
+ const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1;
+}
+function psych(p){
+ if(!isFinite(p)||p<=0)return 0;
+ if(p<20)return Math.ceil(p)-0.01;
+ return Math.ceil((p-9)/10)*10+9;
+}
+
+/* ============ الواجهة ============ */
+function renderHdr(){
+ const r=RANKS[rankIdx()],n=RANKS[rankIdx()+1];
+ const pct=n?clamp((S.xp-r.xp)/(n.xp-r.xp)*100,0,100):100;
+ $('#hdr').innerHTML=`<div class="brand"><h1>🧭 طريق التاجر الكبير</h1><span class="chip">${r.i} ${r.n}</span></div>
+ <div class="xpbar"><i style="width:${pct}%"></i></div>
+ <div class="xpl"><span>${S.xp} نقطة خبرة</span><span>${n?`التالي: ${n.n} عند ${n.xp}`:'أعلى رتبة 👑'}</span></div>`;
+}
+const NAV=[['home','🏠','الرئيسية'],['learn','📚','تعلّم'],['field','🧭','الميدان'],['shop','🏪','متجري'],['lab','🧮','التسعير'],['trophy','🏆','إنجازات']];
+function renderNav(){
+ $('#nav').innerHTML=NAV.map(n=>`<button class="${UI.view===n[0]?'on':''}" data-a="nav" data-v="${n[0]}"><span class="e">${n[1]}</span>${n[2]}</button>`).join('');
+}
+function render(){
+ const y=window.scrollY,v=UI.view;
+ renderHdr();renderNav();
+ const f={home:vHome,learn:vLearn,field:vField,shop:vShop,lab:vLab,trophy:vTrophy}[v];
+ $('#app').innerHTML=f();
+ if(v==='lab')labOut();
+ if(UI._keep){window.scrollTo(0,y);UI._keep=false}
+}
+function go(v){UI.view=v;UI.lesson=null;UI.mission=null;if(v==='lab')S.flags.lab=1;window.scrollTo(0,0);commit()}
+
+/* ---------- الرئيسية ---------- */
+function vHome(){
+ const nl=LESSONS.find(l=>!S.lessons[l.id]),nm=MISSIONS.find(x=>S.missions[x.id]===undefined);
+ const tip=TIPS[(S.sim.day+cnt(S.lessons)+cnt(S.missions))%TIPS.length];
+ const nw=netWorth(S.sim);
+ return `<div class="card gold"><h2 style="margin-top:0">أهلاً أيها التاجر 👋</h2>
+ <p>هدفك: أن تتحول من <b>بائع متجول</b> إلى <b class="gold-t">تاجر كبير</b>. تتعلم التسويق والتسعير والميدان، ثم تطبّق في متجرك وتجمع الخبرة.</p></div>
+ <div class="grid w3">
+  <div class="stat"><b>${cnt(S.lessons)}/${LESSONS.length}</b><span>دروس مكتملة</span></div>
+  <div class="stat"><b>${cnt(S.missions)}/${MISSIONS.length}</b><span>مهام ميدانية</span></div>
+  <div class="stat"><b>${m(nw)}</b><span>صافي ثروة متجرك</span></div>
+ </div>
+ <h2>خطتك اليوم</h2>
+ ${nl?`<button class="lcard" data-a="openLesson" data-id="${nl.id}"><span class="ic">${nl.ic}</span><span><span class="tag">1 • تعلّم</span><h3>${nl.t}</h3><span class="mut sm">درس قصير + اختبار 3 أسئلة</span></span></button>`:'<div class="card">✅ أنهيت كل الدروس. ممتاز!</div>'}
+ ${nm?`<button class="lcard" data-a="openMission" data-id="${nm.id}"><span class="ic">${nm.ic}</span><span><span class="tag">2 • الميدان</span><h3>${nm.t}</h3><span class="mut sm">قرار ميداني حقيقي</span></span></button>`:'<div class="card">✅ أنهيت كل المهام الميدانية.</div>'}
+ <button class="lcard" data-a="nav" data-v="shop"><span class="ic">🏪</span><span><span class="tag">3 • طبّق</span><h3>${S.sim.phase==='result'?'شاهد نتيجة يومك':'أدر متجرك: اليوم '+S.sim.day}</h3><span class="mut sm">سعّر، اشترِ مخزوناً، سوّق، واربح</span></span></button>
+ <button class="lcard" data-a="nav" data-v="lab"><span class="ic">🧮</span><span><span class="tag">4 • احسب</span><h3>مختبر التسعير</h3><span class="mut sm">احسب سعر منتجك الملموس أو الإلكتروني</span></span></button>
+ <div class="card"><b class="gold-t">💡 نصيحة تاجر:</b> ${tip}</div>
+ <p class="mut sm" style="text-align:center">تقدمك يُحفظ تلقائياً في هذا المتصفح.</p>`;
+}
+
+/* ---------- التعلّم ---------- */
+function vLearn(){
+ if(UI.lesson)return vLesson();
+ const cats=[...new Set(LESSONS.map(l=>l.cat))];
+ return `<h2>📚 أكاديمية التاجر</h2><p class="mut">كل درس بطاقات قصيرة ثم اختبار. تحصل على 20 نقطة للإكمال + 10 لكل إجابة صحيحة.</p>`+
+ cats.map(c=>`<h3 class="gold-t" style="margin-top:16px">${c}</h3>`+LESSONS.filter(l=>l.cat===c).map(l=>{
+  const d=S.lessons[l.id];
+  return `<button class="lcard ${d?'done':''}" data-a="openLesson" data-id="${l.id}"><span class="ic">${l.ic}</span><span style="flex:1"><h3>${l.t}</h3><span class="mut sm">${d?`✅ أفضل نتيجة ${d.best}/3`:`${l.cards.length} بطاقات + 3 أسئلة`}</span></span></button>`}).join('')).join('');
+}
+function vLesson(){
+ const L=UI.lesson,ls=LESSONS.find(x=>x.id===L.id);
+ const top=`<p><button class="btn sec sm2" data-a="lessonClose">← رجوع</button></p><h2 style="margin-top:4px">${ls.ic} ${ls.t}</h2>`;
+ if(L.phase==='cards'){
+  return top+`<div class="dots">${ls.cards.map((_,i)=>`<i class="${i<=L.i?'on':''}"></i>`).join('')}</div>
+  <div class="card"><p class="big">${ls.cards[L.i]}</p></div>
+  <button class="btn full" data-a="lessonNext">${L.i<ls.cards.length-1?'التالي ←':'ابدأ الاختبار 📝'}</button>`;
+ }
+ if(L.phase==='quiz'){
+  const q=ls.quiz[L.q];
+  return top+`<div class="dots">${ls.quiz.map((_,i)=>`<i class="${i<=L.q?'on':''}"></i>`).join('')}</div>
+  <div class="card"><p class="mut sm">سؤال ${L.q+1} من ${ls.quiz.length}</p><p class="big">${q.q}</p>
+  ${q.o.map((o,i)=>{let c='';if(L.pick!==null){if(i===q.a)c='right';else if(i===L.pick)c='wrong'}return `<button class="opt ${c}" data-a="lessonPick" data-i="${i}" ${L.pick!==null?'disabled':''}>${o}</button>`}).join('')}
+  ${L.pick!==null?`<div class="fb ${L.pick===q.a?'g':'r'}"><b>${L.pick===q.a?'✅ صحيح!':'❌ ليست الصحيحة.'}</b> ${q.w}</div><button class="btn full" data-a="lessonNext">${L.q<ls.quiz.length-1?'التالي ←':'اعرض النتيجة'}</button>`:''}</div>`;
+ }
+ const st=L.good>=3?'🌟 ممتاز! أتقنت الدرس.':L.good===2?'👏 جيد جداً.':L.good===1?'🙂 تحتاج مراجعة.':'📖 راجع الدرس وأعد المحاولة.';
+ return top+`<div class="card gold" style="text-align:center"><div style="font-size:54px">${L.good>=2?'🎉':'📖'}</div><h2>${L.good} / ${ls.quiz.length}</h2><p>${st}</p><p class="gold-t">+${L.gain} نقطة خبرة</p></div>
+ <div class="row"><button class="btn sec" style="flex:1" data-a="openLesson" data-id="${ls.id}">إعادة الدرس</button><button class="btn" style="flex:1" data-a="lessonClose">متابعة</button></div>`;
+}
+
+/* ---------- الميدان ---------- */
+function vField(){
+ if(UI.mission)return vMission();
+ return `<h2>🧭 الميدان</h2><p class="mut">هنا قرارات التاجر الحقيقية: موردون، زبائن، منافسون. لا توجد إجابة «مثالية» دائماً، لكن هناك قرارات أذكى من غيرها. أعد المحاولة لتحسّن نتيجتك.</p>`+
+ MISSIONS.map(x=>{const d=S.missions[x.id];const stars=d===undefined?'':'⭐'.repeat(d+1);
+  return `<button class="lcard ${d===2?'done':''}" data-a="openMission" data-id="${x.id}"><span class="ic">${x.ic}</span><span style="flex:1"><h3>${x.t}</h3><span class="mut sm">${d===undefined?'مهمة جديدة':stars}</span></span></button>`}).join('');
+}
+function vMission(){
+ const M=UI.mission,x=MISSIONS.find(z=>z.id===M.id);
+ let h=`<p><button class="btn sec sm2" data-a="missionClose">← رجوع</button></p><h2 style="margin-top:4px">${x.ic} ${x.t}</h2><div class="card"><p class="big">${x.st}</p></div><h3>ما قرارك؟</h3>`;
+ x.order.forEach(i=>{const c=x.c[i];let cl='';if(M.pick!==null){if(c.s===2)cl='right';else if(i===M.pick)cl='wrong'}
+  h+=`<button class="opt ${cl}" data-a="missionPick" data-i="${i}" ${M.pick!==null?'disabled':''}>${c.t}</button>`});
+ if(M.pick!==null){const c=x.c[M.pick];
+  h+=`<div class="fb ${c.s===2?'g':c.s===1?'y':'r'}"><b>${c.s===2?'⭐⭐⭐ قرار ممتاز':c.s===1?'⭐⭐ قرار مقبول':'⭐ قرار ضعيف'}</b><br>${c.f}</div>`;
+  if(c.s<2){const best=x.c.find(z=>z.s===2);h+=`<div class="fb"><b>الأفضل كان:</b> ${best.t}<br>${best.f}</div>`}
+  h+=`<div class="row"><button class="btn sec" style="flex:1" data-a="openMission" data-id="${x.id}">أعد المحاولة</button><button class="btn" style="flex:1" data-a="missionClose">متابعة</button></div>`}
+ return h;
+}
+
+/* ---------- المتجر ---------- */
+function unitCostFull(p,s,ev,price){
+ const base=s.stock[p.id]>0?s.cost[p.id]:p.cost;
+ return base+p.ship*ev.ship+price*.03;
+}
+function vShop(){
+ const s=S.sim,ev=s.event,nw=netWorth(s);
+ const stockV=nw-s.cash;
+ let h=`<h2>🏪 متجري — اليوم ${s.day}</h2>
+ <div class="grid w3" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat"><b>${m(s.cash)}</b><span>النقد</span></div>
+  <div class="stat"><b>${m(stockV)}</b><span>مخزون (بالتكلفة)</span></div>
+  <div class="stat"><b>${m(nw)}</b><span>صافي الثروة</span></div>
+ </div>
+ <div class="card"><div class="row sp sm"><span>السمعة ${Math.round(s.rep)}/100</span><span>العلامة ${Math.round(s.brand)}</span><span>الهدف: ${m(10000)}</span></div>
+ <div class="bar" style="margin-top:6px"><i style="width:${clamp(nw/100,0,100)}%;background:var(--gold)"></i></div></div>`;
+ if(s.phase==='result')return h+vResult();
+ h+=`<div class="card ev"><span class="e">${ev.e}</span><div><h3>${ev.t}</h3><span class="mut sm">${ev.d}</span></div></div>`;
+ h+=`<h3 class="gold-t">📦 المنتجات الملموسة</h3>`;
+ PRODUCTS.filter(p=>p.type==='phys').forEach(p=>{
+  const price=s.prices[p.id],tot=unitCostFull(p,s,ev,price),mg=(price-tot)/price*100,comp=p.ref*ev.ref;
+  h+=`<div class="card prod"><div class="ph"><span class="pi">${p.ic}</span><div style="flex:1"><h3>${p.n}</h3><span class="mut sm">مخزون: <b>${s.stock[p.id]}</b> قطعة • تكلفة الشراء ${m2(p.cost)}</span></div></div>
+  <div class="row" style="margin:8px 0"><button class="btn sec sm2" data-a="buy" data-id="${p.id}" data-n="5">+5</button><button class="btn sec sm2" data-a="buy" data-id="${p.id}" data-n="20">+20 (خصم 4%)</button><button class="btn sec sm2" data-a="buy" data-id="${p.id}" data-n="50">+50 (خصم 8%)</button></div>
+  <label class="f">سعر البيع ($)</label><input type="number" min="1" step="1" inputmode="decimal" data-i="price" data-id="${p.id}" value="${price}">
+  <p class="sm mut" style="margin-top:6px">سعر المنافسين اليوم ≈ ${m(comp)} • تكلفتك الكاملة للوحدة ≈ ${m2(tot)} • هامشك <b class="${mg<15?'bad':'ok'}">${pc(mg)}</b></p></div>`});
+ h+=`<h3 class="gold-t">💻 المنتجات الإلكترونية</h3>`;
+ PRODUCTS.filter(p=>p.type==='dig').forEach(p=>{
+  if(!s.unlocked[p.id]){
+   h+=`<div class="card prod"><div class="ph"><span class="pi">${p.ic}</span><div style="flex:1"><h3>${p.n}</h3><span class="mut sm">تكلفة إنشائه مرة واحدة ${m(p.dev)} ثم تبيعه بلا مخزون وبهامش عالٍ.</span></div></div>
+   <p><button class="btn full" data-a="unlock" data-id="${p.id}" ${s.cash<p.dev?'disabled':''}>🔓 أنشئ المنتج (${m(p.dev)})</button></p></div>`;
+  }else{
+   const price=s.prices[p.id],net=price*.95;
+   h+=`<div class="card prod"><div class="ph"><span class="pi">${p.ic}</span><div style="flex:1"><h3>${p.n}</h3><span class="mut sm">بلا مخزون • رسوم الدفع 5%</span></div></div>
+   <label class="f">سعر البيع ($)</label><input type="number" min="1" step="1" inputmode="decimal" data-i="price" data-id="${p.id}" value="${price}">
+   <p class="sm mut" style="margin-top:6px">سعر المنافسين ≈ ${m(p.ref)} • صافي ربحك للنسخة ≈ ${m2(net)}</p></div>`}
+ });
+ const mx=Math.min(500,Math.floor(s.cash/10)*10);if(s.budget>mx)s.budget=mx;
+ h+=`<h3 class="gold-t">📣 التسويق اليوم</h3><div class="card">
+ <div class="grid3">${Object.entries(CH).map(([k,c])=>`<button class="opt" style="margin:0;text-align:center;padding:8px 4px;${s.channel===k?'border-color:var(--gold);background:#2a2a1a':''}" data-a="chan" data-v="${k}"><div style="font-size:24px">${c.i}</div><div class="sm"><b>${c.n}</b></div></button>`).join('')}</div>
+ <p class="sm mut" style="margin:6px 0 0">${CH[s.channel].d}</p>
+ <label class="f">ميزانية التسويق: <b id="budL">${m(s.budget)}</b></label>
+ <input type="range" min="0" max="${mx}" step="10" value="${s.budget}" data-i="budget"></div>
+ <div class="card sm mut">مصاريف يومية ثابتة 25$ + تخزين 0.4% من قيمة المخزون يومياً + عمولة دفع (3% ملموس / 5% رقمي).</div>
+ <button class="btn full" data-a="run">▶️ افتح السوق (ابدأ اليوم ${s.day})</button>
+ <p style="text-align:center"><button class="btn sec sm2" data-a="resetAsk">↺ ابدأ تجارة جديدة</button></p>`;
+ return h;
+}
+function vResult(){
+ const s=S.sim,r=s.last;
+ let h=`<div class="card ev"><span class="e">${r.ev.e}</span><div><h3>نتيجة اليوم ${r.day}</h3><span class="mut sm">${r.ev.t}</span></div></div>
+ <div class="card"><table><tr><th>المنتج</th><th>بيع</th><th>الإيراد</th><th>الربح</th></tr>`;
+ r.lines.forEach(l=>{h+=`<tr><td>${l.ic} ${l.n}${l.unmet>0?`<br><span class="bad sm">فاتك ${l.unmet} عميل (نفد المخزون)</span>`:''}</td><td>${l.sold}</td><td>${m(l.rev)}</td><td class="${l.profit>=0?'ok':'bad'}">${m(l.profit)}</td></tr>`});
+ h+=`</table>
+ <p class="sm">التسويق: <b>${m(-r.ad)}</b> • مصاريف ثابتة: <b>${m(-r.over)}</b> • تخزين: <b>${m(-r.stor)}</b></p>
+ <p style="font-size:20px;margin:6px 0"><b>صافي اليوم: <span class="${r.net>=0?'ok':'bad'}">${m(r.net)}</span></b></p></div>`;
+ if(r.tips.length)h+=`<div class="fb y"><b>🎓 مدرّبك يقول:</b><ul style="margin:4px 0;padding-inline-start:20px">${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+ if(r.bk)h+=`<div class="fb r"><b>💥 أفلست!</b> نفد نقدك ولم يكفِ مخزونك لتغطية الديون. خبرتك لا تضيع — ابدأ تجارة جديدة وطبّق ما تعلمته.</div><button class="btn full" data-a="reset">ابدأ تجارة جديدة</button>`;
+ else h+=`<button class="btn full" data-a="nextDay">اليوم التالي ←</button>`;
+ return h;
+}
+function runDay(){
+ const s=S.sim,ev=s.event,ch=CH[s.channel];
+ let ad=Math.min(s.budget,Math.floor(s.cash/10)*10);ad=Math.max(0,ad);
+ s.cash-=ad;
+ let boost=1+ch.k*Math.sqrt(ad)*(ch.v?rnd(.4,1.7):1);
+ if(ch.b)s.brand=Math.min(60,s.brand+ad/50);
+ const brandF=1+s.brand/100,repF=.7+s.rep/166;
+ const lines=[];let cashIn=0,profitSum=0,tips=[];
+ PRODUCTS.forEach(p=>{
+  const phys=p.type==='phys';
+  if(!phys&&!s.unlocked[p.id])return;
+  const price=Math.max(1,s.prices[p.id]);
+  const refEff=p.ref*(phys?ev.ref:1),x=price/refEff;
+  const frac=2/(1+Math.pow(x,p.k));
+  const lam=DEMAND*p.size*frac*brandF*repF*boost*ev.dem*(phys?ev.demP:ev.demD)*rnd(.85,1.15);
+  const units=poisson(lam);
+  let sold=units,unmet=0;
+  if(phys){sold=Math.min(units,s.stock[p.id]);unmet=units-sold}
+  const rev=sold*price,fee=rev*(phys?.03:.05),ship=phys?sold*p.ship*ev.ship:0,cogs=phys?sold*s.cost[p.id]:0;
+  const profit=rev-fee-ship-cogs;
+  if(phys){s.stock[p.id]-=sold;if(s.stock[p.id]===0)s.cost[p.id]=0}
+  cashIn+=rev-fee-ship;profitSum+=profit;
+  lines.push({id:p.id,n:p.n,ic:p.ic,sold,unmet,rev,profit,price,x});
+  const unitTot=phys?(cogs?cogs/Math.max(sold,1):p.cost)+p.ship*ev.ship+price*.03:price*.05;
+  if(phys&&unmet>=2)tips.push(`نفد مخزون «${p.n}» وفاتك ${unmet} عميل. المخزون الكافي يحمي مبيعاتك وسمعتك (لكن لا تبالغ فتحبس النقد).`);
+  else if(sold===0&&x>1.3&&units===0)tips.push(`«${p.n}» بسعر أعلى من السوق بنسبة ${Math.round((x-1)*100)}%، فلم يشترِ أحد. السعر الأعلى يحتاج قيمة أعلى مقنعة.`);
+  else if(phys&&sold>0&&price<unitTot)tips.push(`تبيع «${p.n}» بأقل من تكلفتك الكاملة! كل قطعة تخسرك ${Math.round(unitTot-price)}$.`);
+  else if(phys&&sold>0&&(price-unitTot)/price<.15)tips.push(`هامشك على «${p.n}» ضعيف (${Math.round((price-unitTot)/price*100)}%). ارفع السعر قليلاً أو خفّض التكلفة.`);
+  else if(!phys&&sold>0&&price<p.ref*.5)tips.push(`«${p.n}» رخيص جداً (${m(price)}). المنتج الرقمي يُسعَّر بقيمته لا بتكلفته؛ جرّب سعراً أقرب للسوق.`);
+  else if(phys&&s.stock[p.id]>units*8&&s.stock[p.id]>20)tips.push(`عندك ${s.stock[p.id]} قطعة من «${p.n}» — مخزون يكفي أياماً طويلة يحبس نقدك ويكلفك تخزيناً.`);
+ });
+ const stockVal=Object.keys(s.stock).reduce((a,k)=>a+s.stock[k]*s.cost[k],0);
+ const over=25,stor=stockVal*.004;
+ s.cash+=cashIn-over-stor;
+ const net=profitSum-ad-over-stor;
+ const revT=lines.reduce((a,l)=>a+l.rev,0),unmetT=lines.reduce((a,l)=>a+l.unmet,0),soldT=lines.reduce((a,l)=>a+l.sold,0);
+ if(ad>0&&revT<ad)tips.push('إعلانك لم يسترد قيمته اليوم (الإيراد أقل من الإنفاق). قلّل الميزانية أو جرّب قناة أخرى.');
+ if(ad===0&&net<40)tips.push('لم تسوّق اليوم ومبيعاتك ضعيفة. جرّب ميزانية صغيرة وراقب العائد.');
+ if(net>0&&ad>0&&revT>ad*3)tips.push('عائد التسويق ممتاز اليوم (ROAS أكثر من 3). يمكنك رفع الميزانية تدريجياً.');
+ // السمعة
+ let dr=ev.rep;
+ if(unmetT>0)dr-=clamp(unmetT/(soldT+unmetT)*5,0,5);else if(soldT>0)dr+=.4;
+ s.rep=clamp(s.rep+dr,0,100);
+ if(net>0){s.profitDays++;addXP(5)}
+ s.totalProfit+=net;
+ const nw=netWorth(s);s.best=Math.max(s.best,nw);
+ [[2000,40],[4000,60],[6000,80]].forEach(([t,x])=>{if(nw>=t&&!s.mile[t]){s.mile[t]=1;addXP(x);toast(`💎 وصلت صافي ثروة ${t}$`)}});
+ let bk=false;
+ if(s.cash<0&&stockVal<-s.cash)bk=true;
+ if(nw>=10000&&!s.won){s.won=true;addXP(200);modal({e:'👑',t:'أصبحت تاجراً كبيراً!',b:'<p>وصل صافي ثروة متجرك إلى <b>10,000$</b>! أثبتّ أنك تفهم التسعير والتسويق وإدارة النقد. يمكنك المتابعة وتحطيم رقمك.</p>'})}
+ s.last={day:s.day,ev,lines,ad,over,stor,net,tips:tips.slice(0,3),bk};
+ s.phase='result';
+ commit();
+}
+function nextDay(){
+ const s=S.sim;s.day++;s.event=pickEvent(false);s.phase='plan';s.last=null;s.budget=0;
+ if(s.cash<0)toast('⚠️ نقدك بالسالب! بع مخزونك بسرعة');
+ UI._keep=false;window.scrollTo(0,0);commit();
+}
+function buy(id,n){
+ const s=S.sim,p=PRODUCTS.find(x=>x.id===id);
+ const d=n>=50?.08:n>=20?.04:0,unit=p.cost*(1-d),tot=unit*n;
+ if(tot>s.cash){toast('❌ نقدك لا يكفي لهذه الكمية');return}
+ const q=s.stock[id];s.cost[id]=(q*s.cost[id]+n*unit)/(q+n);s.stock[id]=q+n;s.cash-=tot;
+ toast(`🛒 اشتريت ${n} بسعر ${Math.round(tot)}$`);UI._keep=true;commit();
+}
+
+/* ---------- مختبر التسعير ---------- */
+function vLab(){
+ const L=UI.L,t=UI.lab;
+ const num=(k,lab,step)=>`<label class="f">${lab}</label><input type="number" inputmode="decimal" step="${step||1}" min="0" data-i="lab" data-k="${k}" value="${L[k]}">`;
+ return `<h2>🧮 مختبر التسعير</h2><p class="mut">غيّر الأرقام وشاهد السعر المناسب وهامشك الحقيقي ونقطة التعادل.</p>
+ <div class="tabs"><button class="btn ${t==='phys'?'':'sec'}" data-a="labTab" data-v="phys">📦 منتج ملموس</button><button class="btn ${t==='dig'?'':'sec'}" data-a="labTab" data-v="dig">💻 منتج إلكتروني</button></div>
+ <div class="card">`+(t==='phys'?
+ `${num('cost','سعر شراء الوحدة من المورد ($)')}${num('inb','الشحن والجمارك للوحدة حتى مخزنك ($)')}${num('pack','التغليف للوحدة ($)')}${num('del','توصيل الطلب للعميل ($)')}${num('cac','تكلفة جلب العميل (CAC) ($)')}${num('fee','عمولة الدفع/المنصة (%)')}${num('margin','هامش الربح الصافي المطلوب (% من السعر)')}${num('fixed','مصاريف ثابتة شهرية ($)')}${num('comp','سعر منافس مشابه (اختياري، $)')}`:
+ `${num('dev','تكلفة إنشاء المنتج: وقتك + أدوات ($)')}${num('units','المبيعات المتوقعة في أول 3 أشهر (نسخة)')}${num('dfee','عمولة الدفع (%)','0.5')}${num('dcac','تكلفة جلب العميل CAC ($)')}${num('value','القيمة التي يحققها لعميلك (ربح/توفير بالدولار)')}${num('cap','نسبة القيمة التي تلتقطها كسعر (%)')}${num('months','متوسط مدة بقاء المشترك بالأشهر (لو اشتراك)')}`)+
+ `</div><div id="labOut"></div>`;
+}
+function labOut(){
+ const L=UI.L,el=$('#labOut');if(!el)return;
+ const v=k=>Math.max(0,+L[k]||0);
+ if(UI.lab==='phys'){
+  const vc=v('cost')+v('inb')+v('pack')+v('del')+v('cac'),fee=v('fee')/100,mg=v('margin')/100;
+  const den=1-fee-mg;
+  if(den<=.02){el.innerHTML='<div class="fb r">الرسوم + الهامش المطلوب كبيران جداً (يجب أن يقل مجموعهما عن 100%).</div>';return}
+  const price=vc/den,ps=psych(price),profit=ps*(1-fee)-vc,rm=profit/ps*100;
+  const be=profit>0?Math.ceil(v('fixed')/profit):0;
+  const naive=v('cost')*1.5,np=naive*(1-fee)-vc;
+  let cmp='';
+  if(v('comp')>0)cmp=v('comp')<ps?`<div class="fb y">⚠️ سعرك المقترح (${m(ps)}) أعلى من المنافس (${m(v('comp'))}). تحتاج ميزة تبرر الفرق (ضمان/خدمة/جودة) أو تخفيض التكاليف.</div>`:`<div class="fb g">✅ سعرك المقترح أقل من المنافس (${m(v('comp'))}). يمكنك رفعه قليلاً دون خسارة الزبائن.</div>`;
+  el.innerHTML=`<div class="res"><span class="mut sm">السعر المقترح (نفسي)</span><div class="v">${m2(ps)}</div>
+  <table><tr><td>التكلفة المباشرة للوحدة</td><td>${m2(vc)}</td></tr><tr><td>ربح الوحدة الصافي</td><td class="${profit>0?'ok':'bad'}">${m2(profit)}</td></tr><tr><td>هامشك الفعلي</td><td>${pc(rm)}</td></tr><tr><td>الإضافة على التكلفة (Markup)</td><td>${pc((ps/vc-1)*100)}</td></tr>
+  <tr><td>نقطة التعادل شهرياً</td><td>${profit>0?be+' وحدة':'—'}</td></tr><tr><td>إيراد التعادل</td><td>${profit>0?m(be*ps):'—'}</td></tr></table></div>
+  <div class="fb">💡 لو سعّرت بالطريقة الساذجة «سعر الشراء + 50%» = ${m2(naive)}، فربحك الحقيقي للوحدة ${m2(np)} ${np<=0?'<b class="bad">(خسارة!)</b>':''} لأنك نسيت الشحن والتوصيل والإعلان والعمولة.</div>${cmp}`;
+ }else{
+  const units=Math.max(1,v('units')),fee=v('dfee')/100;
+  const floor=(v('dev')/units+v('dcac'))/(1-fee);
+  const vp=v('value')*v('cap')/100;
+  const std=psych(Math.max(vp,floor*1.3)),basic=psych(std*.5),prem=psych(std*2.2);
+  const prof=units*(std*(1-fee)-v('dcac'))-v('dev');
+  const monthly=Math.max(1,Math.round(std/5)),ltv=monthly*v('months')*(1-fee),ratio=v('dcac')>0?ltv/v('dcac'):0;
+  let warn=vp<floor?`<div class="fb r">⚠️ سعر القيمة (${m(vp)}) أقل من الحد الأدنى للتعويض (${m(floor)}). حسّن قيمة المنتج، أو قلل CAC، أو زد عدد المبيعات المتوقعة.</div>`:'';
+  el.innerHTML=`<div class="res"><span class="mut sm">السعر الموصى للباقة القياسية</span><div class="v">${m2(std)}</div>
+  <table><tr><td>الحد الأدنى لاسترداد التكلفة</td><td>${m2(floor)}</td></tr><tr><td>سعر القيمة (${pc(v('cap'))} من ${m(v('value'))})</td><td>${m2(vp)}</td></tr>
+  <tr><td>ربح متوقع بعد ${units} نسخة</td><td class="${prof>0?'ok':'bad'}">${m(prof)}</td></tr></table></div>
+  <div class="card"><h3>🧩 الباقات المقترحة</h3><table><tr><td>أساسية</td><td>${m2(basic)}</td></tr><tr><td><b>قياسية ⭐</b></td><td><b>${m2(std)}</b></td></tr><tr><td>مميزة (مع متابعة)</td><td>${m2(prem)}</td></tr></table><p class="sm mut">الباقة المميزة ترفع قيمة الوسطى في نظر العميل (تأثير الإرساء). أضف ضمان استرجاع 14 يوماً.</p></div>
+  <div class="card"><h3>🔁 لو بعته اشتراكاً</h3><p class="sm">اشتراك شهري ≈ <b>${m(monthly)}</b>. قيمة العميل LTV ≈ <b>${m(ltv)}</b> مقابل CAC ${m(v('dcac'))} → نسبة <b class="${ratio>=3?'ok':'bad'}">${(Math.round(ratio*10)/10)}:1</b> (المطلوب 3:1 أو أكثر).</p></div>${warn}`;
+ }
+}
+
+/* ---------- الإنجازات ---------- */
+function vTrophy(){
+ return `<h2>🏆 إنجازاتك</h2><p class="mut">${cnt(S.ach)} من ${ACH.length} • كل إنجاز +25 نقطة.</p>`+
+ ACH.map(a=>`<div class="ach ${S.ach[a.id]?'':'lock'}"><span class="e">${S.ach[a.id]?a.e:'🔒'}</span><div><b>${a.t}</b><br><span class="mut sm">${a.d}</span></div></div>`).join('')+
+ `<h2>🪜 سلّم الرتب</h2>`+RANKS.map((r,i)=>`<div class="ach ${i<=rankIdx()?'':'lock'}"><span class="e">${r.i}</span><div><b>${r.n}</b><br><span class="mut sm">من ${r.xp} نقطة خبرة</span></div></div>`).join('')+
+ `<p style="text-align:center;margin-top:18px"><button class="btn sec sm2" data-a="wipeAsk">مسح كل التقدم</button></p>`;
+}
+
+/* ============ الأحداث ============ */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,d=b.dataset;
+ const ls=()=>LESSONS.find(x=>x.id===UI.lesson.id);
+ switch(a){
+  case 'nav':go(d.v);break;
+  case 'mclose':modalQ.shift();showModal();break;
+  case 'openLesson':UI.view='learn';UI.lesson={id:d.id,phase:'cards',i:0,q:0,pick:null,good:0,gain:0};window.scrollTo(0,0);render();break;
+  case 'lessonClose':UI.lesson=null;window.scrollTo(0,0);render();break;
+  case 'lessonNext':{
+   const L=UI.lesson,l=ls();
+   if(L.phase==='cards'){if(L.i<l.cards.length-1)L.i++;else L.phase='quiz'}
+   else if(L.phase==='quiz'){
+    if(L.q<l.quiz.length-1){L.q++;L.pick=null}
+    else{
+     L.phase='done';const prev=S.lessons[l.id];
+     const gain=(prev?0:20)+10*Math.max(0,L.good-(prev?prev.best:0));
+     S.lessons[l.id]={best:Math.max(L.good,prev?prev.best:0)};L.gain=gain;addXP(gain);
+    }
+   }
+   window.scrollTo(0,0);commit();break}
+  case 'lessonPick':{const L=UI.lesson,l=ls();if(L.pick!==null)break;L.pick=+d.i;if(L.pick===l.quiz[L.q].a)L.good++;render();break}
+  case 'openMission':{const x=MISSIONS.find(z=>z.id===d.id);
+   if(!x.order||UI.mission&&UI.mission.id===x.id)x.order=x.c.map((_,i)=>i).sort(()=>Math.random()-.5);
+   UI.view='field';UI.mission={id:d.id,pick:null};window.scrollTo(0,0);render();break}
+  case 'missionClose':UI.mission=null;window.scrollTo(0,0);render();break;
+  case 'missionPick':{const M=UI.mission;if(M.pick!==null)break;const x=MISSIONS.find(z=>z.id===M.id);
+   M.pick=+d.i;const sc=x.c[M.pick].s,prev=S.missions[x.id];
+   const val=v=>v===undefined?0:[5,15,30][v];
+   const gain=val(sc>(prev===undefined?-1:prev)?sc:prev)-val(prev);
+   S.missions[x.id]=prev===undefined?sc:Math.max(prev,sc);addXP(gain);commit();break}
+  case 'labTab':UI.lab=d.v;render();break;
+  case 'chan':S.sim.channel=d.v;UI._keep=true;commit();break;
+  case 'buy':buy(d.id,+d.n);break;
+  case 'unlock':{const p=PRODUCTS.find(x=>x.id===d.id),s=S.sim;
+   if(s.cash<p.dev){toast('❌ نقدك لا يكفي');break}
+   s.cash-=p.dev;s.unlocked[p.id]=true;modal({e:p.ic,t:'أُطلق المنتج!',b:`<p>أنشأت «${p.n}» بتكلفة ${m(p.dev)}. الآن تبيعه بلا مخزون وبهامش عالٍ. تذكّر: سعّره بالقيمة لا بالتكلفة.</p>`});UI._keep=true;commit();break}
+  case 'run':runDay();break;
+  case 'nextDay':nextDay();break;
+  case 'resetAsk':modal({e:'↺',t:'ابدأ تجارة جديدة؟',b:'<p>سيعود متجرك إلى 1000$ واليوم الأول. خبرتك وإنجازاتك تبقى.</p><p><button class="btn full" data-a="reset">نعم، ابدأ من جديد</button></p>',btn:'إلغاء'});break;
+  case 'reset':modalQ.length=0;showModal();S.sim=newSim(S.sim);window.scrollTo(0,0);commit();toast('🏪 بدأت تجارة جديدة');break;
+  case 'wipeAsk':modal({e:'⚠️',t:'مسح كل التقدم؟',b:'<p>سيُحذف كل شيء: الخبرة والإنجازات والمتجر.</p><p><button class="btn full" style="background:var(--bad);color:#fff" data-a="wipe">نعم، امسح كل شيء</button></p>',btn:'إلغاء'});break;
+  case 'wipe':modalQ.length=0;showModal();S=defaults();UI.view='home';commit();break;
+ }
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.i==='budget'){S.sim.budget=+t.value;$('#budL').innerHTML=m(S.sim.budget)}
+ else if(t.dataset.i==='lab'){UI.L[t.dataset.k]=t.value;labOut()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.i==='budget'){save()}
+ else if(t.dataset.i==='price'){S.sim.prices[t.dataset.id]=clamp(Math.round((+t.value||1)*100)/100,1,5000);UI._keep=true;commit()}
+});
+commit();
+</script>
+</body>
+</html>
