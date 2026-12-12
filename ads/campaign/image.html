@@ -31,7 +31,7 @@ const L={
    <span style="font-size:48px;font-weight:900">${N('1 MRU = <span class="ac">'+r[2]+'</span>')} <small style="font-size:30px;font-weight:700">${r[3]}</small></span></div>`).join('')}</div>
   <div class="a h ${D}" style="left:60px;right:60px;top:1050px;text-align:center;font-size:50px">${T.sub}</div>`,
  country:()=>`<div class="a" style="left:0;right:0;top:150px;text-align:center;font-size:260px;line-height:1">${S.x.flag}</div>
-  <div class="a h ${D}" style="left:60px;right:60px;top:470px;text-align:center;font-size:84px">${S.from}</div>
+  <div class="a h ${D}" style="left:60px;right:60px;top:470px;text-align:center;white-space:nowrap;font-size:${Math.min(84,Math.floor(1750/S.from.replace(/<[^>]+>/g,"").length))}px">${S.from}</div>
   <div class="a" style="left:110px;right:110px;top:600px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);border-radius:40px;padding:40px;text-align:center">
    <div style="font-size:40px;color:#bbb;font-weight:700" class="${D}">${T.chip}</div>
    <div style="font-size:96px;font-weight:900;margin-top:10px">${N('1 MRU = <span class="ac">'+S.x.rate+'</span>')}</div>
