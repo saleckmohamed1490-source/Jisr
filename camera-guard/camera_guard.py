@@ -11,10 +11,9 @@ from pathlib import Path
 from logic import Config, Detector
 import alarm
 
-CFG = Path(__file__).parent / "zones.json"
 
 
-def setup(cv2, source):
+def setup(cv2, source, CFG):
     cap = cv2.VideoCapture(source); ok, frame = cap.read(); cap.release()
     if not ok: sys.exit("تعذّر قراءة الكاميرا")
     steps = [("منطقة الرفوف: انقر على زواياها ثم اضغط Enter", 3),
@@ -44,12 +43,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default="0", help="رقم الكاميرا أو رابط RTSP أو ملف فيديو")
     ap.add_argument("--model", default="yolov8n-pose.pt")
+    ap.add_argument("--zones", default="zones.json", help="ملف مناطق خاص بكل كاميرا، مثل zones-door1.json")
     ap.add_argument("--setup", action="store_true")
     ap.add_argument("--show", action="store_true", help="عرض الفيديو مع المناطق")
     a = ap.parse_args()
     import cv2
     src = int(a.source) if a.source.isdigit() else a.source
-    if a.setup: return setup(cv2, src)
+    CFG = Path(a.zones)
+    if a.setup: return setup(cv2, src, CFG)
     if not CFG.exists(): sys.exit("شغّل أولًا مع --setup لتحديد المناطق")
     from ultralytics import YOLO
     det = Detector(Config(**json.loads(CFG.read_text())))

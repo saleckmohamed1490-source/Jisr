@@ -17,6 +17,15 @@
 - `SIREN_URL=http://...` لتشغيل صفارة/ريليه ذكي عبر الشبكة عند الإنذار.
 - اختبار المنطق: `python test_logic.py`
 
+## أكثر من كاميرا
+شغّل نسخة لكل كاميرا بملف مناطق مستقل:
+
+    python camera_guard.py --source rtsp://IP1/stream --zones zones-door1.json --setup
+    python camera_guard.py --source rtsp://IP1/stream --zones zones-door1.json
+    python camera_guard.py --source rtsp://IP2/stream --zones zones-door2.json
+
+الحاسوب العادي يكفي لكاميرا أو اثنتين؛ لأكثر من ذلك يُفضَّل كرت رسوميات (GPU).
+
 ## حدود يجب معرفتها
 - الكاميرا ترى **حركة اليد لا الغرض**: من تفحّص سلعة ثم أعادها قد يُعدّ "أخذ". اضبط `min_pickups` و`pick_seconds` في `logic.py` حسب موقعك.
 - التتبع قد يخطئ مع الازدحام أو الزوايا المحجوبة؛ ضع الكاميرا عالية وتشمل الرف والباب في المشهد (أو استخدم كاميرا لكل منطقة).

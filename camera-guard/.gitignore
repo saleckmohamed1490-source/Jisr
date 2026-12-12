@@ -1,4 +1,4 @@
 __pycache__/
 alerts/
-zones.json
+zones*.json
 *.pt
