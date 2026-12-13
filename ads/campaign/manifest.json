@@ -62,5 +62,37 @@
 "c/2026-12-12/7_video_ff.mp4": {
 "sha": "e82a585ce5b2308828172a793939253e77d2c6bd",
 "size": 4709781
+},
+"c/2026-12-13/0_image_fr.jpg": {
+"sha": "314e255aeb815c45f680c1a698b184b352374567",
+"size": 150693
+},
+"c/2026-12-13/1_video_fr.mp4": {
+"sha": "3d68539386c904124c798320d109e0df3150ff32",
+"size": 4286230
+},
+"c/2026-12-13/2_image_fr.jpg": {
+"sha": "539c5e4037d6206bb599a84ef733352e1fb5df34",
+"size": 172758
+},
+"c/2026-12-13/3_video_fr.mp4": {
+"sha": "0ebf0d054d6c8789b6fecdb0156f87f4e84a5434",
+"size": 3167346
+},
+"c/2026-12-13/4_image_wo.jpg": {
+"sha": "af302ed40f7901d92622b128cc134b43de90652d",
+"size": 124315
+},
+"c/2026-12-13/5_video_wo.mp4": {
+"sha": "28b18225d1073d85c3dde2fe5e5fe89e7d6c3a7c",
+"size": 4684599
+},
+"c/2026-12-13/6_image_ff.jpg": {
+"sha": "81f68622fda3eea6bd27be4f7cc8481293bd5291",
+"size": 172038
+},
+"c/2026-12-13/7_video_ff.mp4": {
+"sha": "edfb3cdf310a5fa666f30cbe2a6fcd3738fe5574",
+"size": 3401897
 }
 }
