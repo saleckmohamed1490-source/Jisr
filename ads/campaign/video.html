@@ -30,6 +30,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0B0D;font-fam
 .watch svg{position:absolute;inset:-18px;width:556px;height:556px;transform:rotate(-90deg)}
 .vig{position:absolute;inset:0;pointer-events:none;z-index:60;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:62}
+.opt{width:900px;display:flex;align-items:center;gap:30px;background:#15171b;border:4px solid #2a2d33;border-radius:40px;padding:26px 40px;margin:16px 0;font-size:64px;font-weight:900;direction:ltr;text-align:start}
+.opt b{flex:none;width:90px;height:90px;border-radius:50%;background:#2a2d33;display:flex;align-items:center;justify-content:center;font-size:50px}
+.vs{display:flex;gap:24px;width:960px;margin:12px 0}.vs div{flex:1;border-radius:30px;padding:24px 20px;font-size:44px;font-weight:800;text-align:center}
+.vs .no{background:rgba(255,80,80,.12);border:3px solid rgba(255,80,80,.5);color:#ffb3b3}.vs .ok{background:rgba(47,209,122,.14);border:3px solid #2fd17a;color:#b6f5d2}
+.led{display:flex;align-items:center;width:960px;background:#050607;border:3px solid #23262b;border-radius:24px;padding:18px 30px;margin:10px 0;direction:ltr}
+.led .f{font-size:70px;width:110px}.led .n{flex:1;text-align:left;font-size:50px;font-weight:800}
+.led .v{font-family:"Courier New",monospace;font-weight:900;font-size:76px;color:var(--ac);text-shadow:0 0 18px var(--ac);letter-spacing:4px}.led small{font-size:32px;color:#999;margin-left:12px;width:120px;text-align:left}
 #tag{position:absolute;left:0;right:0;bottom:70px;text-align:center;z-index:5;font-family:Inter;font-weight:800;font-size:40px;opacity:.85;direction:ltr}
 #tag span{color:var(--ac)}
 </style></head><body>
@@ -95,6 +102,12 @@ const B={
   <div class="el" data-k="u" style="margin-top:60px;background:var(--ac);color:#111;font-family:Inter;font-weight:800;font-size:56px;padding:22px 56px;border-radius:999px;direction:ltr">minassa-mr.vercel.app</div>
   <div class="el" data-k="f" style="font-size:78px;margin-top:60px;direction:ltr;white-space:nowrap">${p.flags}</div>
   <div class="el" data-k="s" style="font-size:46px;color:#bbb;font-weight:700;margin-top:30px">${p.sub||''}</div>`,
+ quiz:p=>`<div class="big el" data-k="t" style="font-size:86px;margin-bottom:60px">${p.q}</div>`+p.opts.map((o,i)=>`<div class="opt el" data-k="o"><b>${'ABC'[i]}</b><span>${o}</span></div>`).join('')+`<div class="big el" data-k="s" style="font-size:60px;margin-top:50px;color:#2fd17a">${p.sub}</div>`,
+ pov:p=>`<div style="width:100%;text-align:left"><div class="chip el" data-k="c" style="font-size:64px">${p.label}</div>`+p.lines.map(l=>`<div class="big el" data-k="l" style="font-size:88px;margin-top:46px">${l}</div>`).join('')+`</div>`,
+ versus:p=>`<div class="vs" style="margin-bottom:30px"><div class="no el" data-k="h" style="font-size:60px;font-weight:900">❌ ${p.l}</div><div class="ok el" data-k="h" style="font-size:60px;font-weight:900">✅ ${p.r}</div></div>`+p.rows.map(r=>`<div class="vs"><div class="no el" data-k="a">${r[0]}</div><div class="ok el" data-k="b">${r[1]}</div></div>`).join(''),
+ board:p=>`<div class="big el" data-k="t" style="font-size:96px;margin-bottom:50px">${p.title}</div>`+p.rows.map(r=>`<div class="led el" data-k="r"><span class="f">${r[0]}</span><span class="n">${r[1]}</span><span class="v" data-k="v" data-v="${r[2]}">00,00</span><small>${r[3]}</small></div>`).join('')+`<div class="el" data-k="s" style="font-size:52px;font-weight:800;margin-top:44px">${p.sub}</div>`,
+ myth:p=>`<div class="chip el" data-k="c">${p.label}</div><div class="big el" data-k="m" style="font-size:96px;margin-top:70px">« ${p.claim} »</div>
+  <div class="el" data-k="s" style="margin-top:90px"><div class="stamp" style="border-color:#ff5a5a;color:#ff5a5a">${p.verdict}</div></div><div class="big el" data-k="w" style="font-size:66px;margin-top:80px;color:#2fd17a">${p.why}</div>`,
 };
 const A={
  hook:(q,u,p)=>{pop(q('e')[0],u,.1,.5);q('l').forEach((e,i)=>rise(e,u,.35+i*.45))},
@@ -116,12 +129,17 @@ const A={
  watch:(q,u,p)=>{rise(q('t')[0],u,.1);pop(q('w')[0],u,.5);const k=seg(u,.8,2.8,x=>x),s=Math.round(p.secs*k);
   q('clk')[0].textContent=`00:${String(s).padStart(2,'0')}`;q('ring')[0].setAttribute('stroke-dasharray',`${k*100} 100`);pop(q('s')[0],u,3)},
  cta:(q,u,p)=>{pop(q('t')[0],u,.1);pop(q('lg')[0],u,.6);const l=q('lg')[0];if(l)l.style.transform+=` rotate(${Math.sin(u*2)*4}deg)`;rise(q('u')[0],u,1.2);pop(q('f')[0],u,1.7);rise(q('s')[0],u,2.2)},
+ quiz:(q,u,p)=>{rise(q('t')[0],u,.1);q('o').forEach((e,i)=>{slide(e,u,.6+i*.35,-200);if(u>2.9){const ok=i===p.ok;e.style.borderColor=ok?'#2fd17a':'#2a2d33';e.style.background=ok?'rgba(47,209,122,.18)':'#15171b';e.style.opacity=ok?1:.35;e.firstChild.style.background=ok?'#2fd17a':'#2a2d33';if(ok)e.style.transform=`scale(${1+.06*bk(cl((u-2.9)/.4))-.06})`}});pop(q('s')[0],u,3.3)},
+ pov:(q,u,p,el,D)=>{pop(q('c')[0],u,.1);const n=q('l').length,per=(D-1.2)/n;q('l').forEach((e,i)=>rise(e,u,.5+i*per))},
+ versus:(q,u,p)=>{q('h').forEach((e,i)=>pop(e,u,.1+i*.2));q('a').forEach((e,i)=>slide(e,u,.7+i*.9,-160));q('b').forEach((e,i)=>slide(e,u,1.1+i*.9,160))},
+ board:(q,u,p)=>{rise(q('t')[0],u,.1);q('r').forEach((e,i)=>rise(e,u,.4+i*.18));q('v').forEach((e,i)=>{const a=.6+i*.18,v=+e.dataset.v;e.textContent=u<a+1.2?fmt(((Math.sin((u+i)*37)+1)/2)*v*1.9,2):fmt(v,2)});rise(q('s')[0],u,2.6)},
+ myth:(q,u,p)=>{pop(q('c')[0],u,.1);rise(q('m')[0],u,.5);const s=q('s')[0];s.style.opacity=seg(u,1.9,2.05);s.style.transform=`scale(${1+2*(1-seg(u,1.9,2.15,oc))}) rotate(-6deg)`;rise(q('w')[0],u,2.6)},
 };
-const DEF={hook:3,arc:3.6,rate:4.6,calc:5,chat:5.5,phone:7,stamp:3.4,code:5,list:5,watch:4.4,cta:4.6};
+const DEF={hook:3,arc:3.6,rate:4.6,calc:5,chat:5.5,phone:7,stamp:3.4,code:5,list:5,watch:4.4,cta:4.6,quiz:5.6,pov:6,versus:5.6,board:5.2,myth:4.8};
 let t0=0;const SC=S.scenes.map((p,i)=>{const D=p.d||DEF[p.t];const el=document.createElement('div');el.className='sc'+(R?' rtl':'');
  el.innerHTML=B[p.t](p);$('root').appendChild(el);const s={p,el,a:t0,D,cache:{}};t0+=D-.25;return s});
 const DURATION=t0+.25;
-const RAYS=S.scenes.map((p,i)=>['rate','code','cta'].includes(p.t)?i:-1).filter(i=>i>=0);
+const RAYS=S.scenes.map((p,i)=>['rate','code','cta','quiz','myth'].includes(p.t)?i:-1).filter(i=>i>=0);
 function render(t){
  SC.forEach(s=>{const u=t-s.a;const on=u>-.05&&u<s.D+.05;s.el.style.display=on?'flex':'none';if(!on)return;
   s.el.style.opacity=Math.min(seg(u,0,.3),1-seg(u,s.D-.3,s.D));

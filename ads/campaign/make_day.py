@@ -13,7 +13,7 @@ only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
 day = (datetime.date.fromisoformat(date) - datetime.date.fromisoformat(start)).days % 30
 OUT = os.path.join(HERE, 'out', date); os.makedirs(OUT, exist_ok=True)
 css = CSS.replace('<style>', '').replace('</style>', '')
-DEF = {'hook': 3, 'arc': 3.6, 'rate': 4.6, 'calc': 5, 'chat': 5.5, 'phone': 7, 'stamp': 3.4, 'code': 5, 'list': 5, 'watch': 4.4, 'cta': 4.6}
+DEF = {'hook': 3, 'arc': 3.6, 'rate': 4.6, 'calc': 5, 'chat': 5.5, 'phone': 7, 'stamp': 3.4, 'code': 5, 'list': 5, 'watch': 4.4, 'cta': 4.6, 'quiz': 5.6, 'pov': 6, 'versus': 5.6, 'board': 5.2, 'myth': 4.8}
 VPH = {s: iphone(f'cap/{s}.png', 0, 0, 440) for s in ('amt3', 'benef', 'pay', 'done')}
 IPH = {'amt3': iphone('cap/amt3.png', 0, 0, 400, 6), **{f's_{s}': iphone(f'cap/{s}.png', 0, 0, 230) for s in ('amt3', 'benef', 'pay', 'done')}}
 

@@ -24,8 +24,13 @@ AMTS = [[1000, 2000, 5000], [500, 3000, 10000], [1500, 2500, 7500], [2000, 4000,
 
 P = {
  'fr': dict(
-  q='Tu envoies de l’argent<br>au <span class="ac">{c}</span> ?', q2='Voici le taux du jour 👇',
-  arc_t='Depuis la <span class="ac">Mauritanie</span>…', arc_b='…jusqu’au <span class="ac">{c}</span><br>en quelques minutes',
+  quiz_q='{a} MRU envoyés<br><span class="ac">{au}</span>…<br>ils reçoivent combien ?', quiz_s='Bonne réponse ✅ et 0 frais',
+  pov=['Tu es à Nouakchott 🇲🇷', 'Ta maman <span class="ac">{au}</span><br>a besoin d’argent', 'Tu ouvres Minassa 📲', '2 minutes après :<br>reçu ✅'],
+  vs_l='Avant', vs_r='Minassa', vs=[['Aller en agence', 'Depuis ton téléphone'], ['Faire la queue', '0 attente'], ['Payer des frais', '0 frais'], ['Attendre des heures', 'Quelques minutes']],
+  myth_l='Vrai ou faux ?', m1='Envoyer de l’argent coûte cher', m1w='Avec Minassa : 0 frais 🙌🏾', m2='Il faut aller en agence', m2w='Tout se fait sur ton téléphone 📱', fake='FAUX',
+  board_t='Taux du jour 💱',
+  q='Tu envoies de l’argent<br><span class="ac">{au}</span> ?', q2='Voici le taux du jour 👇',
+  arc_t='Depuis la <span class="ac">Mauritanie</span>…', arc_b='…jusqu’<span class="ac">{au}</span><br>en quelques minutes',
   chip='Taux Minassa du jour', sub='Sans frais d’envoi 🙌🏾', calc='Fais le calcul 🧮', calc_f='Ils reçoivent exactement ça ✅',
   cta='Télécharge Minassa 👇🏾', cta_s='Mauritanie ➜ 6 pays · 0 frais',
   w_t='Combien de temps<br>pour envoyer ?', w_s='Moins d’une minute ⚡',
@@ -63,6 +68,11 @@ P = {
   dl='نزّل Minassa ➜',
  ),
  'wo': dict(
+  quiz_q='{a} MRU ci <span class="ac">{c}</span>…<br>ñaata lañuy jot ?', quiz_s='Tontu bu baax ✅ te amul frais',
+  pov=['Yaa ngi Nouakchott 🇲🇷', 'Yaay ci <span class="ac">{c}</span><br>soxla na xaalis', 'Nga ubbi Minassa 📲', '2 minit ginnaaw :<br>agsi na ✅'],
+  vs_l='Bu jëkk', vs_r='Minassa', vs=[['Dem ci agence', 'Ci sa téléphone'], ['Taxaw ci rang', 'Amul xaar'], ['Fey frais', '0 frais'], ['Xaar ay waxtu', 'Ay minit rekk']],
+  myth_l='Dëgg walla fen ?', m1='Yónnee xaalis dafa cher', m1w='Ak Minassa : 0 frais 🙌🏾', m2='Fàww nga dem ci agence', m2w='Lépp ci sa téléphone 📱', fake='FEN',
+  board_t='Taux bu tey 💱',
   q='Danga yónnee xaalis<br><span class="ac">{c}</span> ?', q2='Xoolal taux bu tey bi 👇',
   arc_t='Ci <span class="ac">Gànnaar</span>…', arc_b='…ba <span class="ac">{c}</span><br>ci ay minit',
   chip='Taux Minassa bu tey', sub='Amul frais 🙌🏾', calc='Xoolal lim bi 🧮', calc_f='Lii lañuy jot ✅',
@@ -82,6 +92,11 @@ P = {
   dl='Yebbil Minassa ➜',
  ),
  'ff': dict(
+  quiz_q='{a} MRU neldaa <span class="ac">{c}</span>…<br>ko ɓe heɓata ?', quiz_s='Jaabawol goonga ✅ alaa frais',
+  pov=['Aɗa Nouakchott 🇲🇷', 'Inna e <span class="ac">{c}</span><br>ina haani kaalis', 'A uddita Minassa 📲', 'Hojomaaje 2 caggal :<br>yettiima ✅'],
+  vs_l='Ko adii', vs_r='Minassa', vs=[['Yahde e agence', 'E telefon maa'], ['Darade e rang', 'Alaa fadde'], ['Yoɓde frais', '0 frais'], ['Fadde waktuuji', 'Hojomaaji seeɗa']],
+  myth_l='Goonga walla fenaande ?', m1='Neldugol kaalis ina tiidi', m1w='E Minassa : 0 frais 🙌🏾', m2='Ina waɗɗii yahde e agence', m2w='Fof e telefon maa 📱', fake='FENAANDE',
+  board_t='Taux hannde 💱',
   q='A neldata kaalis<br><span class="ac">{c}</span> ?', q2='Ndaar taux hannde oo 👇',
   arc_t='Gila <span class="ac">Muritani</span>…', arc_b='…haa <span class="ac">{c}</span><br>e hojomaaji seeɗa',
   chip='Taux Minassa hannde', sub='Alaa frais 🙌🏾', calc='Ndaar hiisa oo 🧮', calc_f='Ɗum woni ko ɓe heɓata ✅',
@@ -110,7 +125,9 @@ def fmt(n, dec=0):
 def ctx(lang, ci, rates):
     code, flag, cur, names = C[ci]
     r = rates[cur]
-    return dict(code=code, flag=flag, cur=cur, name=names[lang], unit=UNIT[cur][lang], rate=r, dec=2)
+    au = names[lang]
+    if lang == 'fr': au = ('en ' if code in ('CI', 'SL') else 'au ') + names[lang]
+    return dict(code=code, flag=flag, cur=cur, name=names[lang], au=au, unit=UNIT[cur][lang], rate=r, dec=2)
 
 def calc_rows(lang, x, amts):
     mru = UNIT['MRU'][lang]
@@ -126,39 +143,36 @@ def chat(T, x, amt):
     return dict(t='chat', title=T['chat_t'], msgs=[dict(me=True, text=T['me'], time='18:02 ✓✓'), dict(me=False, text=T['you'], time='18:04')],
                 notif=dict(when=T['now'], text=f'+{fmt(amt * x["rate"])} {x["unit"]} {T["recv"]}'), notifAt=.85)
 
+VNAMES = ['rate', 'quiz', 'pov', 'speed', 'versus', 'family', 'board', 'zero', 'myth', 'steps', 'referral', 'noqueue', 'why', 'spot']
 def video(lang, day, rates, off=None):
-    """returns (script_name, spec) for language `lang` on day index `day` (0..29)"""
-    T = P[lang]; f = lambda s: s.format(c=x['name'])
+    """returns (script_name, x, spec) for language `lang` on day index `day` (0..29)"""
+    T = P[lang]; f = lambda s: s.format(c=x['name'], au=x['au'])
     off = LANGS.index(lang) if off is None else off
-    k = (day + off * 3) % 10
+    name = VNAMES[(day * 3 + off * 5) % len(VNAMES)]
     x = ctx(lang, CPOOL[lang][(day * 5 + off) % 6], rates)
     amts = AMTS[(day + off) % len(AMTS)]
-    if k == 8 and lang in ('wo', 'ff'): k = 0
-    if k == 8 and lang == 'fr': k = 9  # no USA-diaspora script in the African campaign
     arc = dict(t='arc', top=f(T['arc_t']), bottom=f(T['arc_b']), **{'from': '🇲🇷', 'to': x['flag']})
     calc = dict(t='calc', title=T['calc'], rows=calc_rows(lang, x, amts), foot=T['calc_f'])
-    scripts = {
-        0: ('rate', [dict(t='hook', emoji=x['flag'], lines=[f(T['q']), T['q2']], size=100), arc, rate_scene(T, lang, x), calc, cta(T)]),
-        1: ('speed', [dict(t='hook', emoji='⏳', lines=T['h_speed']), dict(t='watch', title=T['w_t'], secs=47, sub=T['w_s']), chat(T, x, amts[1]), cta(T)]),
-        2: ('family', [dict(t='hook', emoji='💰', lines=T['h_fam']), chat(T, x, amts[2]), dict(t='stamp', lines=T['st'], stamp=T['stamp']), cta(T)]),
-        3: ('zero', [dict(t='hook', emoji='🤯', lines=T['h_zero'], size=150), rate_scene(T, lang, x), dict(t='list', title=T['why'], items=T['why_i']), cta(T)]),
-        4: ('steps', [dict(t='hook', emoji='📲', lines=T['h_simple']), dict(t='phone', title=T['steps_t'], screens=['amt3', 'benef', 'pay', 'done'], steps=T['steps']),
-                      dict(t='watch', title=T['w_t'], secs=47, sub=T['w_s']), cta(T)]),
-        5: ('referral', [dict(t='hook', emoji='🎁', lines=T['h_gift'], size=120), dict(t='code', title=T['ref_t'], me=T['ref_me'], friend=T['ref_fr'], amount='1 000 F CFA',
-                         codeLabel=T['ref_code'], code=CODE), dict(t='list', title=T['ref_t'], items=T['ref_i']), cta(T)]),
-        6: ('noqueue', [dict(t='stamp', lines=T['st'], stamp=T['stamp']), arc, calc, cta(T)]),
-        7: ('why', [dict(t='list', title=T['why'], items=T['why_i']), rate_scene(T, lang, x), chat(T, x, amts[0]), cta(T)]),
-        9: ('spot', [dict(t='hook', emoji=x['flag'], lines=[f(T['h_spot'][0])], size=120), rate_scene(T, lang, x), calc, dict(t='stamp', lines=T['st'], stamp=T['stamp']), cta(T)]),
+    a = amts[1]; ok = a * x['rate']; opts = [ok * .9, ok, ok * .95] if day % 2 else [ok * .93, ok * .97, ok]
+    S = {
+        'rate': lambda: [dict(t='hook', emoji=x['flag'], lines=[f(T['q']), T['q2']], size=100), arc, rate_scene(T, lang, x), calc, cta(T)],
+        'speed': lambda: [dict(t='hook', emoji='⏳', lines=T['h_speed']), dict(t='watch', title=T['w_t'], secs=47, sub=T['w_s']), chat(T, x, amts[1]), cta(T)],
+        'family': lambda: [dict(t='hook', emoji='💰', lines=T['h_fam']), chat(T, x, amts[2]), dict(t='stamp', lines=T['st'], stamp=T['stamp']), cta(T)],
+        'zero': lambda: [dict(t='hook', emoji='🤯', lines=T['h_zero'], size=150), rate_scene(T, lang, x), dict(t='list', title=T['why'], items=T['why_i']), cta(T)],
+        'steps': lambda: [dict(t='hook', emoji='📲', lines=T['h_simple']), dict(t='phone', title=T['steps_t'], screens=['amt3', 'benef', 'pay', 'done'], steps=T['steps']), cta(T)],
+        'referral': lambda: [dict(t='hook', emoji='🎁', lines=T['h_gift'], size=120), dict(t='code', title=T['ref_t'], me=T['ref_me'], friend=T['ref_fr'], amount='1 000 F CFA',
+                             codeLabel=T['ref_code'], code=CODE), dict(t='list', title=T['ref_t'], items=T['ref_i']), cta(T)],
+        'noqueue': lambda: [dict(t='stamp', lines=T['st'], stamp=T['stamp']), arc, calc, cta(T)],
+        'why': lambda: [dict(t='list', title=T['why'], items=T['why_i']), rate_scene(T, lang, x), cta(T)],
+        'spot': lambda: [dict(t='hook', emoji=x['flag'], lines=[f(T['h_spot'][0])], size=120), rate_scene(T, lang, x), calc, cta(T)],
+        'quiz': lambda: [dict(t='quiz', q=T['quiz_q'].format(a=fmt(a), c=x['name'], au=x['au']), opts=[f'{fmt(v)} {x["unit"]}' for v in opts], ok=opts.index(ok), sub=T['quiz_s']), cta(T)],
+        'pov': lambda: [dict(t='pov', label='POV :', lines=[f(l) for l in T['pov']]), chat(T, x, amts[0]), cta(T)],
+        'versus': lambda: [dict(t='versus', l=T['vs_l'], r=T['vs_r'], rows=T['vs']), cta(T)],
+        'board': lambda: [dict(t='board', title=T['board_t'], rows=[[c[1], c[3][lang], rates[c[2]], UNIT[c[2]][lang]] for c in C], sub='1 MRU · ' + T['sub']), cta(T)],
+        'myth': lambda: [dict(t='myth', label=T['myth_l'], claim=T['m1'], verdict=T['fake'] + ' ❌', why=T['m1w']),
+                         dict(t='myth', label=T['myth_l'], claim=T['m2'], verdict=T['fake'] + ' ❌', why=T['m2w']), cta(T)],
     }
-    if k == 8:  # diaspora USA (Hassaniya / French): USD -> MRU platform rate
-        u = rates['USD']; mru = T['us_unit']
-        name, sc = 'usa', [dict(t='arc', top=T['us_t'], bottom=T['us_b'], **{'from': '🇺🇸', 'to': '🇲🇷'}),
-                           dict(t='rate', chip=T['chip'], left='1 $', value=u, dec=1, unit=mru, sub=T['sub']),
-                           dict(t='calc', title=T['calc'], rows=[[f'{a} $', a * u, mru] for a in (100, 500, 1000)], foot=T['calc_f']),
-                           dict(t='cta', line=T['cta'], flags='🇺🇸 ➜ 🇲🇷', sub=f'1$ = {fmt(u, 1)} {mru}')]
-    else:
-        name, sc = scripts[k]
-    return name, x, dict(lang=lang, dir=DIR[lang], pal=PALS[(day + off) % len(PALS)], scenes=sc)
+    return name, x, dict(lang=lang, dir=DIR[lang], pal=PALS[(day + off) % len(PALS)], scenes=S[name]())
 
 IMG_T = ['board', 'country', 'zero', 'chat', 'refer', 'steps', 'why', 'family']
 def image(lang, day, rates, date, off=None):
@@ -182,18 +196,18 @@ def image(lang, day, rates, date, off=None):
 HASH = {'fr': '#Minassa #Mauritanie #TransfertDArgent', 'ar': '#Minassa #موريتانيا #تحويل_الأموال', 'wo': '#Minassa #Senegaal #Wolof', 'ff': '#Minassa #Pulaar #Fulfulde'}
 def caption(lang, kind, name, x):
     T = P[lang]; strip = lambda s: s.replace('<br>', ' ').replace('<span class="ac">', '').replace('</span>', '')
-    head = {'rate': strip(T['q']).format(c=x['name']) + ' ' + T['q2'], 'speed': T['h_speed'][0] + ' ' + T['w_s'], 'family': ' '.join(T['h_fam']),
+    head = {'rate': strip(T['q']).format(c=x['name'], au=x['au']) + ' ' + T['q2'], 'speed': T['h_speed'][0] + ' ' + T['w_s'], 'family': ' '.join(T['h_fam']),
             'zero': ' '.join(T['h_zero']), 'steps': T['steps_t'] + ' 📲', 'referral': T['ref_t'] + ' ' + T['h_gift'][0] + ' 🎁',
             'noqueue': ' · '.join(T['st']) + ' ✅', 'why': T['why'], 'usa': strip(T['us_t'] + ' ' + T['us_b']), 'spot': strip(T['h_spot'][0]).format(c=x['name']),
             'board': f"{T['board']} 📊", 'country': strip(T['from_mr']).format(c=x['name']), 'chat': T['chat_t'], 'refer': T['ref_t'] + ' 🎁',
-            'family': ' '.join(T['fam']), }.get(name, '')
+            'family': ' '.join(T['fam']), 'quiz': strip(T['quiz_q']).format(a=fmt(1000), c=x['name'], au=x['au']) + ' 🤔',
+            'pov': 'POV : ' + strip(' '.join(T['pov'][:2])).format(c=x['name'], au=x['au']), 'versus': f"{T['vs_l']} ❌ / {T['vs_r']} ✅", 'myth': T['myth_l'] + ' « ' + T['m1'] + ' »', }.get(name, '')
     lines = [head, '']
-    if name not in ('usa',):
+    if name not in ('usa', 'board'):
         lines.append(f"{T['one'] if lang != 'ar' else '1 أوقية ='} {fmt(x['rate'], 2)} {x['unit']} · {T['sub']}")
     lines += [f"🎁 {T['ref_code']} : {CODE}", '', T['cta'].replace('<br>', ' ') if kind == 'video' else T['dl'], '📲 minassa-mr.vercel.app', '', HASH[lang]]
     return '\n'.join(lines)
 
-# Audience = West Africans (SN, ML, CI, BF, NE, SL) living in Mauritania: no Arabic posts.
+# Audience = West Africans (SN, ML, CI, BF, NE, SL) living in Mauritania: no Arabic. Videos only (user request 2026-12-13).
 # 4th field = variant offset so the two French slots never get the same script.
-SLOTS = [('08:00', 'image', 'fr', 0), ('09:30', 'video', 'fr', 1), ('11:00', 'image', 'fr', 1), ('12:30', 'video', 'fr', 0),
-         ('14:30', 'image', 'wo', 2), ('16:30', 'video', 'wo', 2), ('19:00', 'image', 'ff', 3), ('21:00', 'video', 'ff', 3)]
+SLOTS = [('09:30', 'video', 'fr', 0), ('13:00', 'video', 'wo', 2), ('18:00', 'video', 'fr', 1), ('21:00', 'video', 'ff', 3)]
