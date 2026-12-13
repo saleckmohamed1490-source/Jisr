@@ -124,7 +124,7 @@ async function userRoute(req: Request, d: Deps, b: any): Promise<Response> {
       return json({ ok: true });
     }
     case "sites": {
-      const rows = await sql`select s.id, s.name, s.created_at, s.last_seen,
+      const rows = await sql`select s.id, s.name, s.created_at, s.last_seen, s.cameras,
         (select count(*)::int from camera_guard.alerts a where a.site_id = s.id) as alerts
         from camera_guard.sites s where s.user_id = ${uid} order by s.created_at`;
       return json({ sites: rows });
@@ -181,9 +181,76 @@ async function userRoute(req: Request, d: Deps, b: any): Promise<Response> {
       if (r[0].image_path) await storage.remove([r[0].image_path]).catch((e) => console.error("remove", e));
       return json({ ok: true });
     }
+    case "scan_start": {
+      if (!UUID.test(String(b.site_id))) return err("معرّف غير صالح");
+      const [s] = await sql`select id from camera_guard.sites where id = ${b.site_id} and user_id = ${uid}`;
+      if (!s) return err("غير موجود", 404);
+      await expire(sql, s.id);
+      const [act] = await sql`select 1 as x from camera_guard.commands where site_id = ${s.id} and kind = 'scan' and status in ('pending','running')`;
+      if (act) return err("البحث جارٍ بالفعل", 409);
+      const payload = { user: String(b.user ?? "").slice(0, 64), pass: String(b.pass ?? "").slice(0, 64) };
+      const [c] = await sql`insert into camera_guard.commands (site_id, kind, payload) values (${s.id}, 'scan', ${sql.json(payload)}) returning id`;
+      return json({ id: c.id });
+    }
+    case "scan_status": {
+      if (!UUID.test(String(b.site_id))) return err("معرّف غير صالح");
+      const [s] = await sql`select id, last_seen, cameras from camera_guard.sites where id = ${b.site_id} and user_id = ${uid}`;
+      if (!s) return err("غير موجود", 404);
+      await expire(sql, s.id);
+      const [c] = await sql`select id, status, result, created_at from camera_guard.commands where site_id = ${s.id} and kind = 'scan' order by created_at desc limit 1`;
+      const online = !!s.last_seen && Date.now() - new Date(s.last_seen).getTime() < 90_000;
+      return json({ agent_online: online, cameras: s.cameras, scan: c ?? null });
+    }
+    case "cam_add": {
+      if (!UUID.test(String(b.site_id))) return err("معرّف غير صالح");
+      const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+      const ip = String(b.ip ?? "");
+      if (!ipv4.test(ip)) return err("عنوان غير صالح");
+      const name = String(b.name ?? "").trim().slice(0, 60);
+      if (!name) return err("اكتب اسم الكاميرا");
+      const [s] = await sql`select id from camera_guard.sites where id = ${b.site_id} and user_id = ${uid}`;
+      if (!s) return err("غير موجود", 404);
+      await expire(sql, s.id);
+      const [c] = await sql`insert into camera_guard.commands (site_id, kind, payload) values (${s.id}, 'add_camera', ${sql.json({ ip, name })}) returning id`;
+      return json({ id: c.id });
+    }
+    case "cmd_status": {
+      if (!UUID.test(String(b.id))) return err("معرّف غير صالح");
+      const [c] = await sql`select c.id, c.status, c.result from camera_guard.commands c join camera_guard.sites s on s.id = c.site_id where c.id = ${b.id} and s.user_id = ${uid}`;
+      return c ? json(c) : err("غير موجود", 404);
+    }
     default:
       return err("إجراء غير معروف");
   }
+}
+
+// أوامر عالقة أكثر من 3 دقائق = الوكيل غير متصل؛ وحذف القديم جدًا.
+async function expire(sql: any, siteId: string) {
+  await sql`update camera_guard.commands set status = 'error', result = ${sql.json({ error: "الوكيل لا يستجيب" })}, updated_at = now(),
+    payload = payload - 'user' - 'pass'
+    where site_id = ${siteId} and status in ('pending','running') and created_at < now() - interval '3 minutes'`;
+  await sql`delete from camera_guard.commands where site_id = ${siteId} and created_at < now() - interval '1 day'`;
+}
+
+const cleanCams = (v: any) => Array.isArray(v) ? v.slice(0, 50).map((c) => ({
+  id: String(c?.id ?? "").slice(0, 20), name: String(c?.name ?? "").slice(0, 60),
+  enabled: !!c?.enabled, status: String(c?.status ?? "").slice(0, 30), zones: !!c?.zones,
+})) : null;
+
+// نتيجة البحث: نمرّر حقولًا محددة فقط (لا روابط ولا كلمات سر).
+function cleanResult(kind: string, r: any) {
+  if (!r || typeof r !== "object") return {};
+  if (kind === "scan") {
+    const items = Array.isArray(r.found) ? r.found.slice(0, 64) : [];
+    return {
+      found: items.map((o: any) => ({
+        ip: String(o?.ip ?? "").slice(0, 15), port: Number(o?.port) || 0,
+        status: ["ready", "login", "badlogin", "unknown"].includes(o?.status) ? o.status : "unknown",
+        name: String(o?.name ?? "").slice(0, 60), onvif: !!o?.onvif,
+      })), ...(r.error ? { error: String(r.error).slice(0, 200) } : {}),
+    };
+  }
+  return { ...(r.ok ? { ok: true } : {}), ...(r.error ? { error: String(r.error).slice(0, 200) } : {}), ...(r.name ? { name: String(r.name).slice(0, 60) } : {}) };
 }
 
 /* ---------- الوكيل المحلي في المجمّع (بمفتاح الموقع) ---------- */
@@ -197,9 +264,28 @@ async function siteRoute(req: Request, d: Deps): Promise<Response> {
 
   if (ct.includes("application/json")) {
     const b = await req.json().catch(() => null);
-    if (b?.action !== "heartbeat") return err("إجراء غير معروف");
-    await sql`update camera_guard.sites set last_seen = now() where id = ${site.id}`;
-    return json({ ok: true });
+    const cams = cleanCams(b?.cameras);
+    const touch = () => cams
+      ? sql`update camera_guard.sites set last_seen = now(), cameras = ${sql.json(cams)} where id = ${site.id}`
+      : sql`update camera_guard.sites set last_seen = now() where id = ${site.id}`;
+    if (b?.action === "heartbeat") { await touch(); return json({ ok: true }); }
+    if (b?.action === "poll") {
+      await touch();
+      const cmds = await sql`update camera_guard.commands set status = 'running', updated_at = now() where id in (
+        select id from camera_guard.commands where site_id = ${site.id} and status = 'pending' order by created_at limit 5 for update skip locked)
+        returning id, kind, payload`;
+      if (cmds.length) await sql`update camera_guard.commands set payload = payload - 'user' - 'pass' where id in ${sql(cmds.map((c: any) => c.id))}`;
+      const [a] = await sql`select count(*)::int as n from camera_guard.commands where site_id = ${site.id} and created_at > now() - interval '2 minutes'`;
+      return json({ commands: cmds, interval: a.n ? 2 : 15 });
+    }
+    if (b?.action === "report") {
+      if (!UUID.test(String(b.id)) || !["done", "error"].includes(b.status)) return err("طلب غير صالح");
+      const [c] = await sql`select kind from camera_guard.commands where id = ${b.id} and site_id = ${site.id}`;
+      if (!c) return err("غير موجود", 404);
+      await sql`update camera_guard.commands set status = ${b.status}, result = ${sql.json(cleanResult(c.kind, b.result))}, updated_at = now() where id = ${b.id}`;
+      return json({ ok: true });
+    }
+    return err("إجراء غير معروف");
   }
 
   const [r] = await sql`select count(*)::int as n from camera_guard.alerts where site_id = ${site.id} and created_at > now() - interval '1 minute'`;

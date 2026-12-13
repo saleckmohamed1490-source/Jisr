@@ -152,6 +152,52 @@ Deno.test("cg-api end to end", async (t) => {
     if (c.n !== 0 || files.size !== 0) throw new Error("orphans");
     if ((await upload(keyA, "x")).status !== 401) throw new Error("old key still works");
   });
+  await t.step("بحث عن كاميرات من الموقع عبر الوكيل", async () => {
+    const site = (await call({ action: "site_create", name: "S2" }, T(tokA))).body;
+    const sid = site.site.id, key = site.key;
+    const site_ = (k: string, b: any) => handle(new Request("http://x/", { method: "POST", headers: { "x-site-key": k, "content-type": "application/json" }, body: JSON.stringify(b) }), deps).then(async (r) => ({ status: r.status, body: await r.json() as any }));
+    if ((await call({ action: "scan_start", site_id: sid }, T(tokB))).status !== 404) throw new Error("user B can scan A's site");
+    if ((await call({ action: "scan_status", site_id: sid }, T(tokB))).status !== 404) throw new Error("user B reads A's site");
+    if ((await call({ action: "scan_start", site_id: sid }, T(tokA))).status !== 200) throw new Error("start");
+    if ((await call({ action: "scan_start", site_id: sid }, T(tokA))).status !== 409) throw new Error("dup scan allowed");
+    const st = await call({ action: "scan_status", site_id: sid }, T(tokA));
+    if (st.body.scan.status !== "pending") throw new Error("not pending");
+    const poll = await site_(key, { action: "poll", cameras: [{ id: "a1", name: "باب", enabled: true, status: "يعمل", zones: true, evil: "x" }] });
+    if (poll.body.commands.length !== 1 || poll.body.commands[0].payload.user !== "") throw new Error("poll " + JSON.stringify(poll.body));
+    if (poll.body.interval !== 2) throw new Error("interval");
+    const again = await site_(key, { action: "poll" });
+    if (again.body.commands.length !== 0) throw new Error("command delivered twice");
+    const cid = poll.body.commands[0].id;
+    const rep = await site_(key, { action: "report", id: cid, status: "done", result: { found: [{ ip: "192.168.1.9", port: 554, status: "ready", name: "Cam", onvif: true, url: "rtsp://a:SECRET@1.1.1.1/x" }] } });
+    if (rep.status !== 200) throw new Error("report");
+    const done = await call({ action: "scan_status", site_id: sid }, T(tokA));
+    if (done.body.scan.status !== "done" || done.body.scan.result.found[0].ip !== "192.168.1.9") throw new Error("result");
+    if (JSON.stringify(done.body).includes("SECRET")) throw new Error("url leaked");
+    if (!done.body.agent_online || done.body.cameras[0].name !== "باب" || "evil" in done.body.cameras[0]) throw new Error("cams/online");
+    // كلمة سر الكاميرا لا تبقى مخزنة
+    const [raw] = await sql`select payload from camera_guard.commands where id = ${cid}`;
+    if ("pass" in raw.payload) throw new Error("password kept");
+    // إضافة كاميرا + عنوان خاطئ
+    if ((await call({ action: "cam_add", site_id: sid, ip: "x.y", name: "n" }, T(tokA))).status !== 400) throw new Error("bad ip");
+    const add = await call({ action: "cam_add", site_id: sid, ip: "192.168.1.9", name: "كاميرا" }, T(tokA));
+    const p2 = await site_(key, { action: "poll" });
+    if (p2.body.commands[0].kind !== "add_camera" || p2.body.commands[0].payload.ip !== "192.168.1.9") throw new Error("add cmd");
+    await site_(key, { action: "report", id: add.body.id, status: "done", result: { ok: true, name: "كاميرا", junk: 1 } });
+    const cs = await call({ action: "cmd_status", id: add.body.id }, T(tokA));
+    if (cs.body.status !== "done" || "junk" in cs.body.result) throw new Error("cmd_status");
+    // عزل: مفتاح موقع آخر لا يبلّغ عن أمر ليس له
+    const other = (await call({ action: "site_create", name: "S3" }, T(tokA))).body;
+    await site_(other.key, { action: "poll" });
+    if ((await site_(other.key, { action: "report", id: add.body.id, status: "done", result: {} })).status !== 404) throw new Error("cross-site report");
+    // أمر عالق يُنهى
+    await sql`update camera_guard.commands set status='pending', created_at = now() - interval '5 minutes' where id = ${add.body.id}`;
+    const ex = await call({ action: "scan_status", site_id: sid }, T(tokA));
+    const [e] = await sql`select status from camera_guard.commands where id = ${add.body.id}`;
+    if (e.status !== "error") throw new Error("stale not expired " + ex.status);
+    // غريب لا يرى موقعي
+    if ((await call({ action: "scan_status", site_id: sid }, T("z".repeat(30)))).status !== 401) throw new Error("no auth");
+    await call({ action: "site_delete", id: sid }, T(tokA)); await call({ action: "site_delete", id: other.site.id }, T(tokA));
+  });
   await t.step("تسجيل الخروج يُبطل الرمز", async () => {
     if ((await call({ action: "logout" }, T(tokB))).status !== 200) throw new Error("logout");
     if ((await call({ action: "sites" }, T(tokB))).status !== 401) throw new Error("token alive");

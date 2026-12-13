@@ -305,6 +305,37 @@ def discover_status():
     return jsonify(DISC)
 
 
+# ---------- أوامر الموقع السحابي ----------
+LAST_SCAN: dict = {}
+
+
+def cloud_cameras():
+    return [{"id": c["id"], "name": c["name"], "enabled": c.get("enabled", False), "zones": bool(c.get("zones")),
+             "status": workers[c["id"]].status if c["id"] in workers else "متوقف"} for c in cameras()]
+
+
+def cloud_scan(p):
+    found = discover.scan(user=str(p.get("user", ""))[:64], pw=str(p.get("pass", ""))[:64])
+    LAST_SCAN.clear(); LAST_SCAN.update({o["ip"]: o for o in found})
+    return {"found": [{k: o.get(k) for k in ("ip", "port", "status", "name", "onvif")} for o in found]}
+
+
+def cloud_add(p):
+    o = LAST_SCAN.get(str(p.get("ip", "")))
+    name = str(p.get("name", "")).strip()[:60]
+    if not o or not o.get("url"): return {"error": "أعد البحث أولًا"}
+    if not name: return {"error": "اكتب اسم الكاميرا"}
+    with lock:
+        cams = cameras()
+        if any(c["source"] == o["url"] for c in cams): return {"error": "الكاميرا مضافة مسبقًا"}
+        cams.append({"id": secrets.token_hex(4), "name": name, "source": o["url"], "enabled": False, "zones": None})
+        jsave("cameras.json", cams)
+    return {"ok": True, "name": name}
+
+
+cloud.HANDLERS.update(scan=cloud_scan, add_camera=cloud_add)
+
+
 # ---------- الإعدادات والصفارة ----------
 @app.get("/api/settings")
 def get_settings():
@@ -436,7 +467,7 @@ def boot():
 
 
 if __name__ == "__main__":
-    cloud.start_heartbeat(settings)
+    cloud.start_agent(settings, cloud_cameras)
     if not os.environ.get("CG_PASSWORD"):
         print(f"\n🔑 كلمة مرور الدخول لهذه الجلسة: {PASSWORD}\n   (ثبّتها عبر CG_PASSWORD=...)\n")
     boot()

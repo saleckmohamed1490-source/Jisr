@@ -180,4 +180,26 @@ else:
 assert _c.get("/api/discover").status_code == 200
 print("discover OK")
 
+
+# ---- cloud commands (scan/add) ----
+import json as _j
+_d.scan = lambda hosts=None, user="", pw="", progress=None, **k: [{"ip": "192.168.1.9", "port": 554, "status": "ready", "url": "rtsp://u:SECRET@192.168.1.9:554/s", "onvif": True, "name": "Cam"}]
+_reports = []; _cmds = [[{"id": "c1", "kind": "scan", "payload": {"user": "u", "pass": "p"}}], [{"id": "c2", "kind": "add_camera", "payload": {"ip": "192.168.1.9", "name": "الباب"}}], [{"id": "c3", "kind": "add_camera", "payload": {"ip": "192.168.1.9", "name": "x"}}], [{"id": "c4", "kind": "bogus", "payload": {}}]]
+def _fake_post(s, body, timeout=15):
+    if body["action"] == "poll": assert isinstance(body["cameras"], list); return {"commands": _cmds.pop(0), "interval": 2}
+    _reports.append(body); return {"ok": True}
+_cloud.post_json = _fake_post
+_s2 = {"cloud_url": "https://x", "cloud_key": "cgk_" + "a"*30}
+for _ in range(4):
+    assert _cloud.poll_once(_s2, m.cloud_cameras) == 2
+    _t.sleep(.5)
+_r = {x["id"]: x for x in _reports}
+assert _r["c1"]["status"] == "done" and _r["c1"]["result"]["found"][0]["ip"] == "192.168.1.9" and "url" not in _r["c1"]["result"]["found"][0], _r
+assert "SECRET" not in _j.dumps(_r["c1"])
+assert _r["c2"]["status"] == "done" and _r["c2"]["result"]["ok"], _r["c2"]
+assert "مضافة" in _r["c3"]["result"]["error"], _r["c3"]
+assert _r["c4"]["status"] == "error"
+assert any(c["name"] == "الباب" and "SECRET" in c["source"] for c in m.cameras())
+print("cloud commands OK")
+
 sys.exit(0 if all(res) else 1)

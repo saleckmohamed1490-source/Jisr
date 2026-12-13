@@ -13,8 +13,9 @@ $("snd").onclick=async()=>{sound=true;if("Notification"in window)Notification.re
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>o.stop(),600)}catch{}}
 async function sites(){const {sites}=await api({action:"sites"});
  const on=s=>s.last_seen&&Date.now()-new Date(s.last_seen)<180000;
- $("sites").innerHTML=sites.map(s=>`<div class="site"><b>${esc(s.name)}</b><span class="badge ${on(s)?"on":""}">${on(s)?"متصل":s.last_seen?"غير متصل • "+new Date(s.last_seen).toLocaleString("ar"):"لم يتصل بعد"}</span><span class="mut">${s.alerts} إنذار</span><div class="acts"><button class="d sm" data-del="${esc(s.id)}">حذف الموقع</button></div></div>`).join("")||'<div class="empty">لا توجد مواقع بعد. أضف موقعك الأول من الأسفل.</div>';
+ $("sites").innerHTML=sites.map(s=>`<div class="site"><b>${esc(s.name)}</b><span class="badge ${on(s)?"on":""}">${on(s)?"متصل":s.last_seen?"غير متصل • "+new Date(s.last_seen).toLocaleString("ar"):"لم يتصل بعد"}</span><span class="mut">${s.alerts} إنذار</span><div class="acts"><button class="sm" data-cam="${esc(s.id)}" data-n="${esc(s.name)}">📷 الكاميرات والبحث</button><button class="d sm" data-del="${esc(s.id)}">حذف الموقع</button></div></div>`).join("")||'<div class="empty">لا توجد مواقع بعد. أضف موقعك الأول من الأسفل.</div>';
  const cur=$("flt").value;$("flt").innerHTML='<option value="">كل المواقع</option>'+sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");$("flt").value=cur;
+ document.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>openCams(b.dataset.cam,b.dataset.n));
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("حذف الموقع وكل إنذاراته؟")){await api({action:"site_delete",id:b.dataset.del});sites_();alerts()}})}
 const sites_=()=>sites().catch(()=>{});
 $("sc").onclick=async()=>{try{const j=await api({action:"site_create",name:$("sn").value});$("sn").value="";
@@ -44,3 +45,34 @@ function closeM(){$("modal").classList.add("hide")}
 $("mx").onclick=closeM;$("modal").onclick=e=>{if(e.target===$("modal"))closeM()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
 function start(){show(true);sites_();alerts();clearInterval(timer);timer=setInterval(alerts,5000)}
 T?start():show(false);
+
+/* ===== الكاميرات والبحث عن الكاميرات (عبر الوكيل المحلي) ===== */
+let CS={id:"",timer:null};
+function closeCams(){clearInterval(CS.timer);$("cm").classList.add("hide")}
+$("cx").onclick=closeCams;$("cm").onclick=e=>{if(e.target===$("cm"))closeCams()};
+async function openCams(id,name){CS={id,name,timer:null,found:[]};$("cm").classList.remove("hide");
+ $("cb").innerHTML=`<h2 style="margin:0">📷 كاميرات «${esc(name)}»</h2><div id="cstat" class="mut"></div><div id="clist"></div>
+ <div class="keybox" style="margin:0"><b>🔍 البحث عن الكاميرات</b><div class="mut">يبحث الوكيل في شبكة المجمّع عن الكاميرات. إن كانت تطلب دخولًا فاكتب بياناتها (تُستخدم لهذه العملية فقط ولا تُحفظ).</div>
+ <div class="add"><input id="su" placeholder="اسم مستخدم الكاميرا (اختياري)" dir="ltr"><input id="sp" type="password" placeholder="كلمة السر (اختياري)" dir="ltr"></div>
+ <div class="add"><button id="sgo">ابحث الآن</button></div><div id="sres" style="margin-top:12px"></div></div>`;
+ $("sgo").onclick=startScan;await refreshCams(true);CS.timer=setInterval(()=>refreshCams(false),3000)}
+async function refreshCams(first){let j;try{j=await api({action:"scan_status",site_id:CS.id})}catch{return}
+ $("cstat").innerHTML=j.agent_online?'<span class="badge on">الوكيل متصل</span>':'<span class="badge">الوكيل غير متصل — شغّل برنامج حاسوب المجمّع وتأكد من وضع المفتاح في إعداداته</span>';
+ $("clist").innerHTML=(j.cameras||[]).length?`<div class="sites">`+j.cameras.map(c=>`<div class="site"><b>${esc(c.name)}</b><span class="badge ${c.enabled?"on":""}">${esc(c.status||"")}</span>${c.zones?"":'<span class="mut">⚠️ حدّد مناطقها من برنامج الحاسوب</span>'}</div>`).join("")+"</div>":'<div class="empty">لا توجد كاميرات مضافة بعد.</div>';
+ const s=j.scan;if(!s)return;const busy=s.status==="pending"||s.status==="running";$("sgo").disabled=busy;
+ if(busy){$("sres").innerHTML=`<div class="mut">${s.status==="pending"?"بانتظار الوكيل… (قد يستغرق حتى 15 ثانية)":"جارٍ البحث في الشبكة… (حتى 40 ثانية)"}</div>`;return}
+ if(s.status==="error"||s.result?.error){$("sres").innerHTML=`<div class="err">${esc(s.result?.error||"فشل البحث")}</div>`;return}
+ CS.found=s.result?.found||[];
+ $("sres").innerHTML=CS.found.length?CS.found.map((c,i)=>`<div class="add" style="align-items:center"><span dir="ltr" style="min-width:150px">${esc(c.ip)}${c.port?":"+c.port:""}</span><span class="mut" style="flex:1">${esc(c.name||"")}${c.onvif?" · ONVIF":""}</span>${
+  c.status==="ready"?`<button class="sm" data-fa="${i}">إضافة</button>`:c.status==="login"?'<span class="mut">تحتاج بيانات دخول ← اكتبها وأعد البحث</span>':c.status==="badlogin"?'<span class="mut">بيانات الدخول غير صحيحة</span>':'<span class="mut">لم أعثر على مسار البث — أضفها من برنامج الحاسوب</span>'}</div>`).join(""):'<div class="mut">لم أجد كاميرات. تأكد أن حاسوب المجمّع على نفس شبكة الكاميرات.</div>';
+ document.querySelectorAll("[data-fa]").forEach(b=>b.onclick=()=>addFound(+b.dataset.fa,b))}
+async function startScan(){$("sgo").disabled=true;$("sres").innerHTML='<div class="mut">جارٍ الإرسال…</div>';
+ try{await api({action:"scan_start",site_id:CS.id,user:$("su").value,pass:$("sp").value});$("sp").value=""}catch(e){$("sres").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("sgo").disabled=false;return}
+ refreshCams()}
+async function addFound(i,btn){const c=CS.found[i];const name=prompt("اسم الكاميرا:","كاميرا "+c.ip.split(".").pop());if(!name)return;btn.disabled=true;
+ try{const {id}=await api({action:"cam_add",site_id:CS.id,ip:c.ip,name});
+  for(let k=0;k<30;k++){await new Promise(r=>setTimeout(r,2000));const s=await api({action:"cmd_status",id});
+   if(s.status==="done"){toast(s.result?.ok?"تمت إضافة الكاميرا":(s.result?.error||"تعذّرت الإضافة"));break}
+   if(s.status==="error"){toast(s.result?.error||"تعذّرت الإضافة");break}}}catch(e){toast(e.message)}
+ btn.disabled=false;refreshCams()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCams()});
