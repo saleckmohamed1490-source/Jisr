@@ -5,7 +5,7 @@ async function api(b){const r=await fetch(window.CG_API,{method:"POST",headers:{
 function show(a){$("auth").classList.toggle("hide",a);$("app").classList.toggle("hide",!a)}
 function logout(local){if(!local&&T)api({action:"logout"}).catch(()=>{});T="";localStorage.removeItem("cgt");clearInterval(timer);seen=null;show(false)}
 $("out").onclick=()=>logout();
-$("sw").onclick=()=>{mode=mode==="login"?"signup":"login";const l=mode==="login";$("sub").textContent=l?"سجّل الدخول لمتابعة إنذارات مجمّعك":"أنشئ حسابك برمز الدعوة";$("go").textContent=l?"دخول":"إنشاء الحساب";$("sw").textContent=l?"إنشاء حساب":"تسجيل الدخول";$("swt").textContent=l?"ليس لديك حساب؟":"لديك حساب؟";$("invr").classList.toggle("hide",l);$("ae").textContent=""};
+$("sw").onclick=()=>{mode=mode==="login"?"signup":"login";const l=mode==="login";$("ttl").textContent=l?"مرحبًا بعودتك":"إنشاء حساب جديد";$("sub").textContent=l?"سجّل الدخول لمتابعة إنذارات مجمّعك":"أنشئ حسابك برمز الدعوة";$("go").textContent=l?"دخول":"إنشاء الحساب";$("sw").textContent=l?"إنشاء حساب":"تسجيل الدخول";$("swt").textContent=l?"ليس لديك حساب؟":"لديك حساب؟";$("invr").classList.toggle("hide",l);$("ae").textContent=""};
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.remove("hide");setTimeout(()=>e.classList.add("hide"),2500)};
 ["em","pw","inv"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()}));
 $("go").onclick=async()=>{$("ae").textContent="";$("go").disabled=true;try{const j=await api({action:mode,email:$("em").value,password:$("pw").value,invite:$("inv").value});T=j.token;localStorage.cgt=T;$("pw").value="";start()}catch(e){$("ae").textContent=e.message}$("go").disabled=false};
