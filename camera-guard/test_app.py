@@ -156,4 +156,28 @@ assert b"heartbeat" in _got[1][2]
 _cloud.on_alert("x", "c", str(_jp), {"cloud_url": "", "cloud_key": ""}); assert len(_got) == 2
 print("cloud OK")
 
+
+# ---- discover endpoint ----
+import discover as _d, time as _t
+_d.scan = lambda hosts=None, user="", pw="", progress=None, **k: [{"ip": "192.168.1.9", "port": 554, "status": "ready", "url": "rtsp://192.168.1.9:554/stream1", "onvif": True, "name": "Cam"}]
+_c = m.app.test_client()
+_c.post("/api/login", json={"password": m.PASSWORD}, headers={"X-Requested-With": "cg"})
+assert _c.post("/api/discover", json={"ip": "8.8.8.8"}, headers={"X-Requested-With": "cg"}).status_code == 400
+if _d.local_net():
+    assert _c.post("/api/discover", json={}, headers={"X-Requested-With": "cg"}).status_code == 200
+    for _ in range(50):
+        s = _c.get("/api/discover").get_json()
+        if not s["running"]: break
+        _t.sleep(.1)
+    assert s["found"][0]["url"].endswith("/stream1")
+else:
+    assert _c.post("/api/discover", json={"ip": "192.168.1.9"}, headers={"X-Requested-With": "cg"}).status_code == 200
+    for _ in range(50):
+        s = _c.get("/api/discover").get_json()
+        if not s["running"]: break
+        _t.sleep(.1)
+    assert s["found"][0]["url"].endswith("/stream1")
+assert _c.get("/api/discover").status_code == 200
+print("discover OK")
+
 sys.exit(0 if all(res) else 1)

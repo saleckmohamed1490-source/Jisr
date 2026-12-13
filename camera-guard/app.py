@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_from_directory, session
 
-import alarm, cloud, notify, tv, worker
+import alarm, cloud, discover, notify, tv, worker
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("CG_DATA", BASE / "data")); DATA.mkdir(parents=True, exist_ok=True)
@@ -266,6 +266,43 @@ def tv_unpair(did):
 @app.post("/api/tvdevices/test")
 def tv_test():
     tv.push_event("اختبار", None, test=True); return jsonify(ok=True)
+
+
+# ---------- البحث عن الكاميرات ----------
+DISC = {"running": False, "found": [], "done": 0, "total": 0, "error": ""}
+
+
+@app.post("/api/discover")
+def discover_start():
+    j = request.get_json(silent=True) or {}
+    user, pw, ip = str(j.get("user", ""))[:64], str(j.get("pass", ""))[:64], str(j.get("ip", "")).strip()
+    hosts = None
+    if ip:
+        if not discover.is_private(ip): return jsonify(error="عنوان غير مسموح (شبكة محلية فقط)"), 400
+        hosts = [ip]
+    elif not discover.local_net():
+        return jsonify(error="تعذّر تحديد الشبكة المحلية لهذا الجهاز"), 400
+    with lock:
+        if DISC["running"]: return jsonify(error="البحث جارٍ"), 409
+        DISC.update(running=True, found=[], done=0, total=0, error="")
+
+    def prog(found, done, total):
+        DISC.update(done=done, total=total)
+
+    def run():
+        try:
+            DISC["found"] = discover.scan(hosts=hosts, user=user, pw=pw, progress=prog)
+        except Exception as e:
+            DISC["error"] = "تعذّر البحث"; print("discover:", e)
+        finally:
+            DISC["running"] = False
+    threading.Thread(target=run, daemon=True).start()
+    return jsonify(ok=True)
+
+
+@app.get("/api/discover")
+def discover_status():
+    return jsonify(DISC)
 
 
 # ---------- الإعدادات والصفارة ----------

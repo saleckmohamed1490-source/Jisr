@@ -37,6 +37,10 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
 <section id="cams"><div class="card"><b>إضافة كاميرا</b>
  <div class="row"><input id="cn" placeholder="اسم الكاميرا (مثلًا: الباب الرئيسي)"><input id="cs" placeholder="rtsp://مستخدم:سر@IP:554/..." style="flex:1;min-width:240px" dir="ltr"><button class="g" onclick="addCam()">إضافة</button></div>
  <div class="mut" dir="ltr" style="margin-top:8px;text-align:left">Hikvision: rtsp://user:pass@IP:554/Streaming/Channels/101 &nbsp;|&nbsp; Dahua: rtsp://user:pass@IP:554/cam/realmonitor?channel=1&amp;subtype=0 &nbsp;|&nbsp; Webcam: 0</div></div>
+ <div class="card"><b>🔍 البحث عن الكاميرات في الشبكة</b>
+ <div class="mut">يبحث تلقائيًا عن كاميرات مجمّعك. إن طلبت الكاميرا دخولًا فاكتب اسم المستخدم وكلمة السر (التي وضعتها أنت) ثم أعد البحث.</div>
+ <div class="row"><input id="du" placeholder="اسم مستخدم الكاميرا (اختياري)" dir="ltr"><input id="dp" type="password" placeholder="كلمة السر (اختياري)" dir="ltr"><button class="g" id="dbtn" onclick="discoverCams()">ابحث الآن</button></div>
+ <div id="dres"></div></div>
  <div class="grid" id="camlist"></div></section>
 
 <section id="alerts" hidden><div class="card" id="astats"></div><div class="grid" id="alist"></div></section>
@@ -96,6 +100,16 @@ async function loadCams(){const c=await api('/api/cameras');
   :`<button class="g" onclick="act('${x.id}','start')">تشغيل المراقبة</button>`}
  <button class="a" onclick="zones('${x.id}','${esc(x.name)}')">${x.has_zones?'تعديل المناطق':'تحديد المناطق ⚠️'}</button>
  <button class="x" onclick="delCam('${x.id}')">حذف</button></div></div>`).join(''):'<div class="mut">لا توجد كاميرات بعد. أضف أول كاميرا من الأعلى.</div>'}
+async function discoverCams(ip){const b=$('dbtn');b.disabled=true;$('dres').innerHTML='<div class="mut">جارٍ البحث… قد يستغرق نصف دقيقة</div>';
+ try{await api('/api/discover','POST',{user:$('du').value,pass:$('dp').value,ip:ip||''})}catch(e){b.disabled=false;$('dres').innerHTML='';return}
+ const it=setInterval(async()=>{const s=await api('/api/discover');
+  if(s.running){$('dres').innerHTML=`<div class="mut">جارٍ البحث… ${s.done}/${s.total||'؟'}</div>`;return}
+  clearInterval(it);b.disabled=false;
+  if(s.error){$('dres').innerHTML=`<div class="mut">${esc(s.error)}</div>`;return}
+  $('dres').innerHTML=s.found.length?s.found.map((c,i)=>`<div class="row" style="margin-top:8px"><span dir="ltr">${esc(c.ip)}${c.port?':'+c.port:''}</span><span class="mut">${esc(c.name||'')}${c.onvif?' · ONVIF':''}</span>
+   ${c.status=='ready'?`<button class="g" onclick="addFound(${i})">إضافة</button>`:c.status=='login'?'<span class="mut">تحتاج اسم مستخدم وكلمة سر ← اكتبها وأعد البحث</span>':c.status=='badlogin'?'<span class="mut">اسم المستخدم أو كلمة السر غير صحيحة</span>':'<span class="mut">وُجدت لكن لم أعثر على مسار البث، أضفها يدويًا</span>'}</div>`).join(''):'<div class="mut" style="margin-top:8px">لم أجد كاميرات. تأكد أن الحاسوب على نفس شبكة الكاميرات، أو أضفها يدويًا.</div>';
+  window._found=s.found},1000)}
+async function addFound(i){const c=window._found[i];await api('/api/cameras','POST',{name:'كاميرا '+c.ip.split('.').pop(),source:c.url});toast('تمت الإضافة، حدّد مناطقها ثم شغّلها');loadCams()}
 async function addCam(){await api('/api/cameras','POST',{name:$('cn').value,source:$('cs').value});$('cn').value=$('cs').value='';toast('تمت الإضافة، حدّد مناطقها ثم شغّلها');loadCams()}
 async function act(id,a){await api(`/api/cameras/${id}/${a}`,'POST');loadCams()}
 async function delCam(id){if(confirm('حذف الكاميرا؟')){await api('/api/cameras/'+id,'DELETE');loadCams()}}
