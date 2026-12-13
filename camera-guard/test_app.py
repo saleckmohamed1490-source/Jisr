@@ -138,4 +138,22 @@ tvm.unpaired[did]["tries"] = 5
 res.append(ok("قفل بعد محاولات كثيرة", c.post("/api/tvdevices/pair", json={"id": did, "code": "x"}, headers=H).status_code == 403))
 res.append(ok("صفحة التلفاز", TVC.get("/tv").status_code == 200 and "شاشة المراقبة".encode() in TVC.get("/tv").data))
 c.post(f"/api/cameras/{cid2}/stop", headers=H)
+
+# ---- cloud upload ----
+import cloud as _cloud, http.server, threading as _th
+_got = []
+class _H(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        n = int(self.headers["Content-Length"]); b = self.rfile.read(n)
+        _got.append((self.headers["x-site-key"], self.headers["Content-Type"], b)); self.send_response(200); self.end_headers(); self.wfile.write(b"{}")
+    def log_message(self,*a): pass
+_srv = http.server.HTTPServer(("127.0.0.1", 0), _H); _th.Thread(target=_srv.serve_forever, daemon=True).start()
+_s = {"cloud_url": f"http://127.0.0.1:{_srv.server_port}/", "cloud_key": "cgk_" + "a"*30}
+import pathlib; _jp = pathlib.Path(tempfile.gettempdir()) / "t_cloud.jpg"; _jp.write_bytes(b"\xff\xd8\xff\xe0JPEGDATA")
+_cloud.on_alert("x", "باب", str(_jp), _s); _cloud.heartbeat(_s)
+assert _got[0][0] == _s["cloud_key"] and b"JPEGDATA" in _got[0][2] and "multipart" in _got[0][1], "cloud upload"
+assert b"heartbeat" in _got[1][2]
+_cloud.on_alert("x", "c", str(_jp), {"cloud_url": "", "cloud_key": ""}); assert len(_got) == 2
+print("cloud OK")
+
 sys.exit(0 if all(res) else 1)

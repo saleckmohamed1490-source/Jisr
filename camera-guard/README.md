@@ -66,3 +66,10 @@
 ## الاختبارات
     python test_logic.py     # منطق الكشف
     python test_app.py       # التطبيق كاملًا بنموذج مزيَّف
+
+## الموقع السحابي (Vercel + Supabase)
+
+- `cloud/` — مخطط قاعدة البيانات (schema `camera_guard` معزول) + دالة `cg-api` (Supabase Edge Function). اختبار محلي: `cloud/test/run.sh`.
+- `web/` — موقع ثابت (RTL). انشره على Vercel: Root Directory = `camera-guard/web`، Framework = Other.
+- في Supabase → Edge Functions → Secrets أضف `CG_INVITE_CODE` (رمز الدعوة؛ بدونه التسجيل مغلق).
+- في الموقع: سجّل، أنشئ موقعًا، انسخ المفتاح `cgk_…` (يظهر مرة واحدة)، ثم ضعه مع رابط الدالة في **الإعدادات** بالوكيل المحلي. تصل الإنذارات بصورها إلى الموقع، ويبقى الكشف والصفارة محليين (لا يعملان على Vercel/Supabase).

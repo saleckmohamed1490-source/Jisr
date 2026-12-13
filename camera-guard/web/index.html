@@ -1,0 +1,27 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>حارس الكاميرا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#0f1217;color:#e8ecf1}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#171c24;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}main{max-width:900px;margin:0 auto;padding:16px}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #333b48;background:#1d232d;color:inherit}
+button{cursor:pointer;background:#2b6cff;border:0}button.s{background:#2a313d}button.d{background:#c0392b}
+.card{background:#171c24;border-radius:12px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>input{flex:1;min-width:160px}
+.alert{display:flex;gap:12px;flex-wrap:wrap}.alert img{width:240px;max-width:100%;border-radius:8px}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:#2a313d}.real{background:#c0392b}.false{background:#2e7d32}
+code{display:block;background:#000;padding:10px;border-radius:8px;direction:ltr;word-break:break-all;user-select:all}
+.err{color:#ff7b7b}.muted{color:#8b95a5;font-size:13px}.hide{display:none}
+</style></head><body>
+<header><h1>🛡️ حارس الكاميرا</h1><span id="who"></span><button class="s hide" id="snd">🔔 تفعيل التنبيه</button><button class="s hide" id="out">خروج</button></header>
+<main>
+<section id="auth" class="card hide"><h3 id="at">تسجيل الدخول</h3>
+<div class="row"><input id="em" type="email" placeholder="البريد" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"></div>
+<div class="row hide" id="invr"><input id="inv" placeholder="رمز الدعوة" dir="ltr"></div>
+<div class="row"><button id="go">دخول</button><button class="s" id="sw">حساب جديد</button></div><div class="err" id="ae"></div></section>
+<section id="app" class="hide">
+<div class="card"><b>المواقع (المجمّعات)</b><div id="sites"></div>
+<div class="row"><input id="sn" placeholder="اسم الموقع الجديد"><button id="sc">إضافة</button></div><div id="sk"></div></div>
+<div class="card"><div class="row"><select id="flt"></select><span class="muted" id="st"></span></div></div>
+<div id="list"></div></section></main>
+<script src="config.js"></script><script src="app.js"></script></body></html>

@@ -59,6 +59,8 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
  <div class="row"><button id="instbtn" class="x" hidden onclick="installApp()">⬇️ تثبيت التطبيق</button><button onclick="enablePush()">🔔 تفعيل الإشعارات على هذا الجهاز</button><button class="x" onclick="testPush()">اختبار الإشعارات</button></div>
  <label>Telegram: توكن البوت <input id="s_tgt" dir="ltr" style="width:100%" placeholder="123456:ABC..." autocomplete="off"></label>
  <label>Telegram: معرّف المحادثة (أرقام) <input id="s_tgc" dir="ltr" placeholder="123456789"></label>
+ <label>رابط السحابة <input id="s_cu" dir="ltr" placeholder="https://…supabase.co/functions/v1/cg-api"></label>
+ <label>مفتاح الموقع <input id="s_ck" dir="ltr" placeholder="cgk_…"></label>
  <label><input type="checkbox" id="s_tgp"> إرسال صورة الإنذار مع الرسالة <span class="mut">(الصورة تمرّ عبر خوادم Telegram؛ عطّلها إن كانت الخصوصية مهمة)</span></label>
  <div class="row"><button class="g" onclick="saveSet()">حفظ</button><button class="a" onclick="testSiren()">🔊 اختبار الصفارة</button></div>
  <p class="mut">زيادة «مدة الأخذ» وعدد مرات الأخذ تقلل الإنذارات الخاطئة. ضع لافتة «المكان تحت المراقبة» والتزم بأنظمة الخصوصية.</p>
@@ -146,8 +148,8 @@ async function unpairTv(id){if(confirm('إلغاء ربط الشاشة؟')){awai
 async function testTv(){await api('/api/tvdevices/test','POST');toast('أُرسل اختبار إلى الشاشات المرتبطة')}
 setInterval(()=>{if(!$('tv').hidden)scanTv().catch(()=>{})},2500);
 /* الإعدادات */
-async function loadSet(){const s=await api('/api/settings');$('s_brand').value=s.brand;$('s_tgt').value=s.telegram_token;$('s_tgc').value=s.telegram_chat;$('s_tgp').checked=s.telegram_photo;$('s_auto').checked=s.auto_siren;$('s_url').value=s.siren_url;$('s_pick').value=s.pick_seconds;$('s_pay').value=s.pay_seconds;$('s_min').value=s.min_pickups}
-async function saveSet(){await api('/api/settings','POST',{auto_siren:$('s_auto').checked,siren_url:$('s_url').value,pick_seconds:+$('s_pick').value,pay_seconds:+$('s_pay').value,min_pickups:+$('s_min').value,brand:$('s_brand').value,telegram_token:$('s_tgt').value,telegram_chat:$('s_tgc').value,telegram_photo:$('s_tgp').checked});toast('تم الحفظ');applyBrand()}
+async function loadSet(){const s=await api('/api/settings');$('s_brand').value=s.brand;$('s_tgt').value=s.telegram_token;$('s_tgc').value=s.telegram_chat;$('s_tgp').checked=s.telegram_photo;$('s_cu').value=s.cloud_url;$('s_ck').value=s.cloud_key;$('s_auto').checked=s.auto_siren;$('s_url').value=s.siren_url;$('s_pick').value=s.pick_seconds;$('s_pay').value=s.pay_seconds;$('s_min').value=s.min_pickups}
+async function saveSet(){await api('/api/settings','POST',{auto_siren:$('s_auto').checked,siren_url:$('s_url').value,pick_seconds:+$('s_pick').value,pay_seconds:+$('s_pay').value,min_pickups:+$('s_min').value,brand:$('s_brand').value,telegram_token:$('s_tgt').value,telegram_chat:$('s_tgc').value,telegram_photo:$('s_tgp').checked,cloud_url:$('s_cu').value,cloud_key:$('s_ck').value});toast('تم الحفظ');applyBrand()}
 async function applyBrand(){const s=await api('/api/settings');$('brand').textContent=s.brand;document.title=s.brand}
 /* التطبيق والإشعارات */
 let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instbtn').hidden=false});

@@ -5,14 +5,14 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_from_directory, session
 
-import alarm, notify, tv, worker
+import alarm, cloud, notify, tv, worker
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("CG_DATA", BASE / "data")); DATA.mkdir(parents=True, exist_ok=True)
 alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
 notify.init(DATA); tv.init(DATA)
 def tv_hook(aid, cam, jpg, s): tv.push_event(cam, aid)
-alarm.HOOKS += [notify.on_alert, tv_hook]
+alarm.HOOKS += [notify.on_alert, tv_hook, cloud.on_alert]
 PASSWORD = os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 
@@ -23,7 +23,8 @@ app.secret_key = sk.read_text()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict", MAX_CONTENT_LENGTH=1 << 20)
 
 DEFAULTS = {"auto_siren": True, "siren_url": "", "pick_seconds": 0.8, "pay_seconds": 3.0, "min_pickups": 1,
-            "brand": "حارس الكاميرا", "telegram_token": "", "telegram_chat": "", "telegram_photo": True}
+            "brand": "حارس الكاميرا", "telegram_token": "", "telegram_chat": "", "telegram_photo": True,
+            "cloud_url": "", "cloud_key": ""}
 MASK = "••••••"
 lock = threading.RLock()
 workers: dict = {}
@@ -272,6 +273,7 @@ def tv_test():
 def get_settings():
     s = settings()
     if s["telegram_token"]: s["telegram_token"] = MASK
+    if s["cloud_key"]: s["cloud_key"] = MASK
     return jsonify(s)
 
 
@@ -294,6 +296,13 @@ def set_settings():
         chat = str(j.get("telegram_chat", s["telegram_chat"])).strip()
         if chat and not re.fullmatch(r"-?\d{3,}", chat): raise ValueError("معرّف محادثة Telegram غير صحيح (أرقام فقط)")
         s["telegram_chat"], s["telegram_photo"] = chat, bool(j.get("telegram_photo", s["telegram_photo"]))
+        cu = str(j.get("cloud_url", s["cloud_url"])).strip()
+        if cu and not re.fullmatch(r"https://\S+", cu): raise ValueError("رابط السحابة يجب أن يبدأ بـ https://")
+        s["cloud_url"] = cu
+        ck = str(j.get("cloud_key", MASK if s["cloud_key"] else "")).strip()
+        if ck != MASK:
+            if ck and not re.fullmatch(r"cgk_[\w-]{20,}", ck): raise ValueError("مفتاح السحابة غير صحيح")
+            s["cloud_key"] = ck
     except (ValueError, TypeError) as e:
         return jsonify(error=str(e) or "قيم غير صحيحة"), 400
     with lock:
@@ -390,6 +399,7 @@ def boot():
 
 
 if __name__ == "__main__":
+    cloud.start_heartbeat(settings)
     if not os.environ.get("CG_PASSWORD"):
         print(f"\n🔑 كلمة مرور الدخول لهذه الجلسة: {PASSWORD}\n   (ثبّتها عبر CG_PASSWORD=...)\n")
     boot()
