@@ -96,12 +96,60 @@ public class MainActivity extends Activity {
             showWeb(u);
         });
         box.addView(go);
+        Button link = new Button(this);
+        link.setText("🔗 ربط الهاتف بالموقع (للبحث عن الكاميرات)");
+        link.setOnClickListener(v -> showCloudSetup());
+        box.addView(link);
         if (canCancel && !prefs.getString(KEY_URL, "").isEmpty()) {
             Button cancel = new Button(this);
             cancel.setText("رجوع");
             cancel.setOnClickListener(v -> showWeb(prefs.getString(KEY_URL, "")));
             box.addView(cancel);
         }
+        root.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+    }
+
+    /** ربط الهاتف بالموقع: يلصق المستخدم رابط السحابة ومفتاح الموقع، فينفّذ الهاتف أوامر البحث عن الكاميرات. */
+    private void showCloudSetup() {
+        root.removeAllViews();
+        web = null;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(dp(28), dp(28), dp(28), dp(28));
+        box.addView(label("🔗", 48, Color.WHITE));
+        box.addView(label("ربط الهاتف بالموقع", 24, Color.WHITE));
+        TextView hint = label("الصق مفتاح الموقع (cgk_…) من الموقع. يجب أن يكون الهاتف على واي فاي المجمّع ليجد الكاميرات.", 14, Color.parseColor("#94a3b8"));
+        hint.setPadding(0, dp(10), 0, dp(14));
+        box.addView(hint);
+        final EditText u = new EditText(this), k = new EditText(this);
+        for (EditText e : new EditText[]{u, k}) {
+            e.setTextColor(Color.WHITE); e.setHintTextColor(Color.GRAY); e.setSingleLine(true);
+            e.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        }
+        u.setHint("رابط السحابة");
+        u.setText(prefs.getString("cloud_url", "https://vhebmnoiqwqilpnqutmm.supabase.co/functions/v1/cg-api"));
+        k.setHint("cgk_…");
+        k.setText(prefs.getString("cloud_key", ""));
+        box.addView(u, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(k, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Button go = new Button(this);
+        go.setText("ربط وتشغيل");
+        go.setOnClickListener(v -> {
+            String uu = u.getText().toString().trim(), kk = k.getText().toString().trim();
+            if (!uu.startsWith("https://")) { u.setError("يجب أن يبدأ بـ https://"); return; }
+            if (!kk.matches("cgk_[\\w-]{20,}")) { k.setError("المفتاح غير صحيح"); return; }
+            prefs.edit().putString("cloud_url", uu).putString("cloud_key", kk).apply();
+            requestNotificationPermission();
+            startForegroundService(new Intent(this, CloudService.class));
+            new AlertDialog.Builder(this).setMessage("تم الربط. افتح الموقع ← «📷 الكاميرات والبحث». أبقِ التطبيق مثبّتًا والهاتف على واي فاي المجمّع.")
+                    .setPositiveButton("حسنًا", null).show();
+        });
+        box.addView(go);
+        Button back = new Button(this);
+        back.setText("رجوع");
+        back.setOnClickListener(v -> showSetup(true));
+        box.addView(back);
         root.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
     }
 
@@ -156,11 +204,12 @@ public class MainActivity extends Activity {
     }
 
     private void showMenu() {
-        final String[] items = {"تغيير عنوان الخادم", "السماح بالعمل في الخلفية (البطارية)", "إيقاف الإشعارات", "تشغيل الإشعارات"};
+        final String[] items = {"ربط الهاتف بالموقع", "تغيير عنوان الخادم", "السماح بالعمل في الخلفية (البطارية)", "إيقاف الإشعارات", "تشغيل الإشعارات"};
         new AlertDialog.Builder(this).setItems(items, (d, which) -> {
-            if (which == 0) showSetup(true);
-            else if (which == 1) startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-            else if (which == 2) stopService(new Intent(this, AlertService.class));
+            if (which == 0) showCloudSetup();
+            else if (which == 1) showSetup(true);
+            else if (which == 2) startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            else if (which == 3) stopService(new Intent(this, AlertService.class));
             else startAlerts();
         }).show();
     }
