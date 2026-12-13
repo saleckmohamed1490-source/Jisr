@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1400px;font-family:"DejaVu Sans",sans-serif;background:#0f172a;color:#e2e8f0;padding:40px}
+h1{margin:0;font-size:40px}.sub{color:#94a3b8;margin:6px 0 26px;font-size:20px}
+h2{font-size:26px;margin:26px 0 14px;color:#38bdf8}
+.flow{display:flex;gap:14px;align-items:stretch}
+.step{flex:1;background:#1e293b;border-radius:14px;padding:18px;text-align:center;border-top:5px solid #3b82f6}
+.step .ic{font-size:46px}.step b{display:block;font-size:20px;margin:8px 0}.step span{color:#94a3b8;font-size:15px;line-height:1.6}
+.step.red{border-color:#ef4444}.step.grn{border-color:#22c55e}
+.arrow{align-self:center;font-size:32px;color:#64748b}
+table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:14px;overflow:hidden;font-size:19px}
+th,td{padding:12px 16px;text-align:start;border-bottom:1px solid #334155}th{background:#020617;color:#94a3b8}
+td.p{white-space:nowrap;font-weight:bold;color:#fbbf24}
+.total{display:flex;gap:14px;margin-top:14px}.box{flex:1;background:#1e293b;border-radius:14px;padding:18px;text-align:center}
+.box b{display:block;font-size:30px;color:#22c55e;margin-top:6px}.note{color:#94a3b8;font-size:15px;margin-top:16px;line-height:1.7}
+</style></head><body>
+<h1>🛡️ حارس المجمّع</h1><div class="sub">نظام يكشف خروج البضائع غير المدفوعة ويُنذر الأمن فورًا</div>
+<h2>كيف يعمل؟</h2>
+<div class="flow">
+<div class="step"><div class="ic">🏷️</div><b>1. وسم على كل منتج</b><span>وسم RFID/EAS يُسجَّل في النظام<br>الحالة: غير مدفوع</span></div><div class="arrow">◀</div>
+<div class="step grn"><div class="ic">💳</div><b>2. الدفع عند الكاشير</b><span>الكاشير يمسح الوسم<br>الحالة: مدفوع + رقم إيصال</span></div><div class="arrow">◀</div>
+<div class="step"><div class="ic">🚪</div><b>3. بوابة الخروج</b><span>القارئ يرسل كل وسم يمرّ<br>إلى النظام للتحقق</span></div><div class="arrow">◀</div>
+<div class="step red"><div class="ic">🚨</div><b>4. إنذار فوري</b><span>غير مدفوع؟ صفارة + إشعار<br>على لوحة الأمن مع المنتج والبوابة</span></div><div class="arrow">◀</div>
+<div class="step"><div class="ic">👮</div><b>5. تدخل الحارس</b><span>استرداد البضاعة<br>أو تسجيل إنذار خاطئ</span></div>
+</div>
+<h2>كم يكلف؟ (مجمّع متوسط: 3 بوابات، 20 متجرًا، 50 ألف منتج)</h2>
+<table><tr><th>البند</th><th>التفاصيل</th><th>التكلفة التقديرية</th></tr>
+<tr><td>برنامج النظام</td><td>مفتوح المصدر وجاهز، بلا رسوم ترخيص</td><td class="p">$0</td></tr>
+<tr><td>بوابات الخروج</td><td>3 بوابات بقارئ RFID وهوائيات (2,000–4,000$ للبوابة)</td><td class="p">$6,000 – $12,000</td></tr>
+<tr><td>قارئات الكاشير</td><td>40 قارئ مكتبي (200–400$ للجهاز)</td><td class="p">$8,000 – $16,000</td></tr>
+<tr><td>التركيب والربط</td><td>تركيب البوابات وربط الكاشيرات بالنظام</td><td class="p">$2,000 – $5,000</td></tr>
+<tr><td>الوسوم (متجدد)</td><td>50,000 وسم (0.08–0.15$ للوسم)</td><td class="p">$4,000 – $7,500</td></tr>
+<tr><td>الاستضافة</td><td>خادم سحابي صغير شهريًا</td><td class="p">$20 – $50 / شهر</td></tr>
+<tr><td>كاميرات (اختياري)</td><td>6 كاميرات عند البوابات</td><td class="p">$600 – $1,800</td></tr></table>
+<div class="total"><div class="box">التكلفة الأولية<b>≈ $20,000 – $40,000</b></div><div class="box">التشغيل الشهري<b>≈ $20 – $50</b></div><div class="box">تجديد الوسوم<b>حسب حجم البضاعة</b></div></div>
+<div class="note">⚠️ الأرقام تقديرية بالدولار وتختلف حسب المورّد والبلد والكمية؛ اطلب عروض أسعار من موردين محليين قبل القرار. أسعار الوسوم تنخفض كثيرًا مع الكميات الكبيرة، والحجم الأصغر (متجر واحد وبوابة واحدة) يكلف أقل بكثير.</div>
+</body></html>

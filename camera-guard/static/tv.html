@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>شاشة المراقبة</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#e5e7eb;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;cursor:none}
+#top{height:5vh;min-height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 2vw;background:#050a14;font-size:max(2.2vh,14px)}
+#grid{height:95vh;display:grid;gap:4px;padding:4px}
+.cam{position:relative;background:#111;border-radius:6px;overflow:hidden}.cam img{width:100%;height:100%;object-fit:contain;display:block}
+.cam span{position:absolute;top:6px;inset-inline-start:8px;background:#000a;padding:2px 10px;border-radius:6px;font-size:max(2vh,13px)}
+#pair{position:fixed;inset:0;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vw}
+#pair[hidden]{display:none}
+#code{font-size:14vh;letter-spacing:1.5vh;font-weight:bold;color:#38bdf8;direction:ltr;margin:3vh 0}
+#pair h1{font-size:5vh;margin:0}#pair p{font-size:3vh;color:#94a3b8;margin:1vh 0;max-width:80vw}
+#alert{position:fixed;inset:0;background:#7f1d1dee;display:none;flex-direction:column;align-items:center;justify-content:center;animation:b .8s infinite}
+@keyframes b{50%{background:#450a0aee}}#alert h1{font-size:9vh;margin:0}#alert p{font-size:4vh;margin:1vh}
+#alert img{max-height:55vh;max-width:90vw;border-radius:10px;margin-top:2vh}
+#snd{position:fixed;bottom:1vh;inset-inline:0;text-align:center;font-size:max(2vh,13px);background:#f59e0b;color:#111;display:none;padding:4px}
+.msg{color:#94a3b8;text-align:center;margin-top:20vh;font-size:4vh}
+</style></head><body>
+<div id="top"><b id="brand">🛡️ شاشة المراقبة</b><span id="clock"></span></div>
+<div id="grid"><div class="msg">جارٍ التحميل…</div></div>
+<div id="pair" hidden><h1>🔗 ربط هذه الشاشة</h1><p id="pname"></p><div id="code">------</div>
+ <p>افتح تطبيق المراقبة ← <b>الشاشات</b> ← <b>اكتشاف الشاشة</b> ← اضغط «ربط» وأدخل هذا الرمز</p><p id="pmsg"></p></div>
+<div id="alert"><h1>🚨 إنذار</h1><p id="acam"></p><img id="aimg" hidden></div>
+<div id="snd">🔇 اضغط OK على الريموت لتفعيل صوت الإنذار</div>
+<script>
+const $=i=>document.getElementById(i);
+const q=new URLSearchParams(location.search);
+let id=localStorage.getItem('tv_id');if(!id){id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('tv_id',id)}
+if(q.get('name'))localStorage.setItem('tv_name',q.get('name'));
+const name=localStorage.getItem('tv_name')||('شاشة '+id.slice(-4));
+let token=localStorage.getItem('tv_token')||'',seq=null,camKey='',hideT=null,actx=null,beepT=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* الصوت */
+function audio(){try{actx=actx||new AudioContext();actx.resume();$('snd').style.display=actx.state=='running'?'none':'block'}catch(e){}}
+['click','keydown','touchstart'].forEach(e=>addEventListener(e,audio));setInterval(audio,3000);
+function beep(){if(!actx||actx.state!='running')return;const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=900;g.gain.value=.4;o.connect(g);g.connect(actx.destination);o.start();
+ o.frequency.setValueAtTime(1300,actx.currentTime+.2);setTimeout(()=>o.stop(),400)}
+function showAlert(e){$('acam').textContent=e.test?'اختبار الشاشة ✅':'الكاميرا: '+e.camera;const i=$('aimg');
+ if(e.aid){i.src=`/api/tv/alert/${e.aid}.jpg?tv=${encodeURIComponent(token)}`;i.hidden=false}else i.hidden=true;
+ $('alert').style.display='flex';clearInterval(beepT);beep();beepT=setInterval(beep,700);clearTimeout(hideT);
+ hideT=setTimeout(()=>{$('alert').style.display='none';clearInterval(beepT)},e.test?5000:20000)}
+/* الربط */
+async function hello(){
+ try{const r=await fetch('/api/tv/hello',{method:'POST',headers:{'Content-Type':'application/json','X-TV-Token':token},body:JSON.stringify({id,name})});
+  const j=await r.json();
+  if(j.paired){if(j.token){token=j.token;localStorage.setItem('tv_token',token)}$('pair').hidden=true;return true}
+  $('pair').hidden=false;$('pname').textContent=name;$('code').textContent=j.code||'------';$('pmsg').textContent=j.busy?'الخادم مشغول، أعد المحاولة':'';
+ }catch(e){$('pair').hidden=false;$('pmsg').textContent='تعذّر الاتصال بالخادم…'}return false}
+/* العرض */
+async function tick(){
+ if(!token||$('pair').hidden===false){if(!await hello()){return}}
+ try{const r=await fetch(`/api/tv/state?since=${seq??0}`,{headers:{'X-TV-Token':token}});
+  if(r.status==401){token='';localStorage.removeItem('tv_token');seq=null;camKey='';return hello()}
+  const s=await r.json();$('brand').textContent='🛡️ '+s.brand;document.title=s.brand;
+  const key=s.cameras.map(c=>c.id).join(',');
+  if(key!=camKey){camKey=key;const n=s.cameras.length,cols=Math.ceil(Math.sqrt(n||1)),rows=Math.ceil((n||1)/cols);
+   const g=$('grid');g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
+   g.innerHTML=n?s.cameras.map(c=>`<div class="cam"><img src="/api/tv/stream/${esc(c.id)}?tv=${encodeURIComponent(token)}"><span>${esc(c.name)}</span></div>`).join(''):'<div class="msg">لا توجد كاميرات قيد التشغيل</div>'}
+  if(seq===null)seq=s.seq;else{for(const e of s.events)showAlert(e);seq=s.seq}
+ }catch(e){}}
+setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString('ar'),1000);
+hello().then(()=>{tick();setInterval(tick,2000)});
+audio();
+</script></body></html>
