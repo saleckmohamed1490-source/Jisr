@@ -1,24 +1,26 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1530">
-<title>حارس الكاميرا — لوحة التحكم</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head><body>
-<section id="auth" class="hero hide"><div class="brand"><div class="logo"><img class="lg" src="logo.svg" alt="">حارس الكاميرا</div>
-<h1>حماية ذكية لمجمّعك،<br>بإنذار فوري عند الباب</h1><p>ذكاء اصطناعي يراقب كل كاميرا، ويكتشف من أخذ غرضًا ولم يدفع، فتصلك الصورة لحظة الخروج.</p>
-<ul><li><b>👁</b>وكيل ذكاء اصطناعي لكل كاميرا</li><li><b>📢</b>صفارة عند الباب تعمل تلقائيًا</li><li><b>📱</b>إشعارات فورية وصور لكل إنذار</li></ul></div>
-<div class="formside"><div class="box">
-<h3 id="ttl">مرحبًا بعودتك</h3><p id="sub">سجّل الدخول لمتابعة إنذارات مجمّعك</p>
-<div class="field"><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email"></div>
-<div class="field"><label>كلمة المرور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"></div>
-<div class="field hide" id="invr"><label>رمز الدعوة</label><input id="inv" dir="ltr"></div>
-<button class="go" id="go">دخول</button><div class="err" id="ae"></div>
-<div class="sw"><span id="swt">ليس لديك حساب؟</span> <a id="sw">إنشاء حساب</a></div></div></div></section>
-<section id="app" class="hide">
-<div class="top"><div class="logo"><img class="lg" src="logo.svg" alt="">حارس الكاميرا</div><span class="live"><span class="dot"></span>مباشر</span>
-<button class="s sm" id="snd">🔔 تفعيل التنبيه</button><button class="s sm" id="out">خروج</button></div>
-<main>
-<div class="stats"><div class="stat"><b id="n_t">0</b><span>إجمالي الإنذارات</span></div><div class="stat r"><b id="n_r">0</b><span>حقيقية</span></div><div class="stat g"><b id="n_f">0</b><span>إنذارات خاطئة</span></div></div>
-<h2>المواقع</h2><div id="sites" class="sites"></div>
-<div class="add"><input id="sn" placeholder="اسم موقع جديد (مثال: مجمّع الفرع الرئيسي)"><button id="sc">+ إضافة موقع</button></div><div id="sk"></div>
-<h2>الإنذارات <span class="sp"></span><select id="flt" class="sel"></select></h2>
-<div id="list" class="grid"></div></main></section>
-<div id="toast" class="toast hide"></div>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070d1f">
+<title>حارس الكاميرا — حماية ذكية للمجمعات التجارية</title>
+<meta name="description" content="ذكاء اصطناعي يراقب كاميرات مجمّعك، وصفارة عند الباب، وإشعار بصورة فورية.">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css"></head>
+<body class="dark land">
+<nav><a class="logo" href="/"><img class="lg" src="logo.svg" alt="">حارس الكاميرا</a><span class="sp"></span><a href="#how">كيف يعمل</a><a href="#feat">المزايا</a><a class="cta s" href="/app">تسجيل الدخول</a></nav>
+<header class="hero2"><div class="in"><span class="pill">ذكاء اصطناعي • بدون أجهزة تتبّع</span>
+<h1>لا يخرج أحد بغرضٍ<br>لم يدفع ثمنه</h1>
+<p>وكيل ذكاء اصطناعي على كل كاميرا يرصد من أخذ غرضًا وتجاوز الكاشير، فتُطلق صفارة الباب وتصلك صورة اللحظة فورًا.</p>
+<div class="btns"><a class="cta" href="/app">ابدأ الآن</a><a class="cta s" href="#how">شاهد كيف يعمل</a></div>
+<div class="trust"><span>✓ يعمل بكاميراتك الحالية</span><span>✓ الفيديو يبقى داخل مجمّعك</span><span>✓ إنذار بصورة خلال لحظات</span></div></div></header>
+<section id="how" class="sec"><h2>كيف يعمل</h2><div class="steps">
+<div class="st"><b>١</b><h3>الكاميرا ترى</h3><p>وكيل ذكاء اصطناعي لكل كاميرا يتتبّع الأشخاص وحركة اليد عند الرفوف.</p></div>
+<div class="st"><b>٢</b><h3>القواعد تحكم</h3><p>التقاط غرض، ثم عدم المرور بمنطقة الدفع، ثم عبور خط الباب للخارج.</p></div>
+<div class="st"><b>٣</b><h3>الإنذار يُطلَق</h3><p>صفارة عند الباب، وصورة اللحظة تصل إلى هاتفك ولوحتك.</p></div></div></section>
+<section id="feat" class="sec"><h2>كل ما تحتاجه</h2><div class="feats">
+<div class="ft"><i>👁</i><h3>وكيل لكل كاميرا</h3><p>تغطية الرفوف والكاشير والباب بكاميرات مجمّعك الحالية.</p></div>
+<div class="ft"><i>📢</i><h3>صفارة عند الباب</h3><p>تعمل آليًا لحظة تجاوز الخط، ويمكن اختبارها في أي وقت.</p></div>
+<div class="ft"><i>📱</i><h3>إشعارات وصور</h3><p>إشعار على الهاتف وتلغرام، وصورة واضحة لكل إنذار.</p></div>
+<div class="ft"><i>📺</i><h3>شاشة التلفاز</h3><p>اعرض الإنذارات على شاشة في الإدارة بربط واحد.</p></div>
+<div class="ft"><i>🗂</i><h3>سجل وإحصاءات</h3><p>صنّف الإنذار حقيقيًا أو خاطئًا وتابع آخر 7 أيام.</p></div>
+<div class="ft"><i>🔒</i><h3>خصوصية</h3><p>الكشف يتم محليًا، ولا يُرفع إلا صورة الإنذار.</p></div></div></section>
+<section class="sec final"><h2>جاهز لحماية مجمّعك؟</h2><a class="cta" href="/app">ابدأ الآن</a></section>
+<footer>© حارس الكاميرا</footer></body></html>
