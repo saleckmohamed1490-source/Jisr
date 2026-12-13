@@ -84,3 +84,30 @@ h2{font-size:17px;font-weight:800;color:var(--ink)}h2:before{content:"";width:4p
 .empty{background:#fffdf9;border-color:#d9cfb8}
 .tag.new{background:#fbf1d9;color:#8a6420}
 .toast{background:#0a1530;border:1px solid #e3c48555}
+
+/* ===== prestige layer ===== */
+.lg{width:38px;height:38px;border-radius:11px;box-shadow:0 6px 18px #b8924a55,0 0 0 1px #e3c48566}
+.brand .lg{width:46px;height:46px}
+.brand{animation:glow 14s ease-in-out infinite alternate;background-size:160% 160%}
+@keyframes glow{from{background-position:0 0}to{background-position:100% 100%}}
+.brand h1{font-size:40px;background:linear-gradient(180deg,#fff 40%,#e9d29c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{color:#c9d3ec;opacity:1}.brand li{padding:12px 14px;border:1px solid #ffffff14;border-radius:14px;background:#ffffff08;backdrop-filter:blur(6px)}
+.box{position:relative;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.box:before{content:"";position:absolute;inset:-1px;border-radius:21px;padding:1px;background:linear-gradient(160deg,#e3c485,transparent 40%,transparent 60%,#e3c48555);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.box h3{font-size:28px}
+.top{background:linear-gradient(180deg,#0a1530,#0c1b40);box-shadow:0 10px 30px #0a153033}
+.top .logo{font-size:19px;font-weight:800;letter-spacing:.2px}
+.stat{padding:22px;animation:up .5s both}.stat:nth-child(2){animation-delay:.07s}.stat:nth-child(3){animation-delay:.14s}
+.stat b{font-size:38px;background:linear-gradient(180deg,#0a1530,#27407f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat.r b{background:linear-gradient(180deg,#b91c2b,#e0525c);-webkit-background-clip:text;background-clip:text}
+.stat.g b{background:linear-gradient(180deg,#0e7d41,#34c07a);-webkit-background-clip:text;background-clip:text}
+.stat span{font-weight:500;letter-spacing:.3px}
+.site,.al{border-radius:18px}.site:hover,.al:hover{border-color:#d8bf86}
+.al .im{border-bottom:1px solid var(--line)}.al img{transition:transform .5s}.al:hover img{transform:scale(1.04)}
+.al .hd b{font-size:16px}
+.add input{background:#fff}.add button,#sc{white-space:nowrap}
+.tag{letter-spacing:.2px}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% -120px,#b8924a14,transparent)}
+::selection{background:#e3c48577}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
