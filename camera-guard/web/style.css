@@ -161,3 +161,5 @@ body.dark .field label{color:#c3cde6}
 .top .ib:hover{background:#e3c4851f;transform:none}.top .ib.on{background:#e3c485;color:#2a1d05}
 body.dark .top button.ib{background:transparent;box-shadow:none;border:1px solid #e3c48555;color:#f2d9a0;transform:none}
 body.dark .top button.ib:hover{background:#e3c4851f}body.dark .top button.ib.on{background:#e3c485;color:#2a1d05}
+.lg,.top .lg,.brand .lg{border-radius:10px;box-shadow:none;background:none}
+.wm{font-size:18px;letter-spacing:.5px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff}
