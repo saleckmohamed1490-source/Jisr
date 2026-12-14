@@ -9,7 +9,7 @@ $("sw").onclick=()=>{mode=mode==="login"?"signup":"login";const l=mode==="login"
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.remove("hide");setTimeout(()=>e.classList.add("hide"),2500)};
 ["em","pw","inv"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()}));
 $("go").onclick=async()=>{$("ae").textContent="";$("go").disabled=true;try{const j=await api({action:mode,email:$("em").value,password:$("pw").value,invite:$("inv").value});T=j.token;localStorage.cgt=T;$("pw").value="";start()}catch(e){$("ae").textContent=e.message}$("go").disabled=false};
-$("snd").onclick=async()=>{sound=true;if("Notification"in window)Notification.requestPermission();beep();$("snd").textContent="🔔 مفعّل";toast("تم تفعيل التنبيه الصوتي")};
+$("snd").onclick=async()=>{sound=true;if("Notification"in window)Notification.requestPermission();beep();$("snd").querySelector("span").textContent="الصوت مفعّل";$("snd").classList.add("on");toast("تم تفعيل التنبيه الصوتي")};
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>o.stop(),600)}catch{}}
 async function sites(){const {sites}=await api({action:"sites"});
  const on=s=>s.last_seen&&Date.now()-new Date(s.last_seen)<180000;
