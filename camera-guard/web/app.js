@@ -19,7 +19,7 @@ async function sites(){const {sites}=await api({action:"sites"});
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("حذف الموقع وكل إنذاراته؟")){await api({action:"site_delete",id:b.dataset.del});sites_();alerts()}})}
 const sites_=()=>sites().catch(()=>{});
 $("sc").onclick=async()=>{try{const j=await api({action:"site_create",name:$("sn").value});$("sn").value="";
- $("sk").innerHTML=`<div class="keybox"><b>مفتاح الموقع</b> <span class="mut">— انسخه الآن، لن يظهر مرة أخرى. ضعه في إعدادات الوكيل المحلي.</span><code>${esc(j.key)}</code><div class="mut">رابط السحابة:</div><code>${esc(window.CG_API)}</code></div>`;sites_()}catch(e){alert(e.message)}};
+ $("sk").innerHTML=`<div class="keybox"><b>مفتاح الموقع</b> <span class="mut">— انسخه الآن، لن يظهر مرة أخرى. ضعه في إعدادات الوكيل المحلي.</span><div class="cprow"><code>${esc(j.key)}</code><button class="cp" data-c="${esc(j.key)}">نسخ</button></div><div class="mut">رابط السحابة:</div><div class="cprow"><code>${esc(window.CG_API)}</code><button class="cp" data-c="${esc(window.CG_API)}">نسخ</button></div></div>`;document.querySelectorAll("#sk .cp").forEach(b=>b.onclick=()=>copyTxt(b));sites_()}catch(e){alert(e.message)}};
 $("flt").onchange=()=>alerts();
 async function alerts(){try{const j=await api({action:"alerts",limit:200,site_id:$("flt").value||undefined});
  $("n_t").textContent=j.stats.total;$("n_r").textContent=j.stats.real;$("n_f").textContent=j.stats.false;
@@ -76,3 +76,5 @@ async function addFound(i,btn){const c=CS.found[i];const name=prompt("اسم ا�
    if(s.status==="error"){toast(s.result?.error||"تعذّرت الإضافة");break}}}catch(e){toast(e.message)}
  btn.disabled=false;refreshCams()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCams()});
+
+async function copyTxt(b){const t=b.dataset.c;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}b.textContent="تم النسخ ✓";setTimeout(()=>b.textContent="نسخ",1800)}

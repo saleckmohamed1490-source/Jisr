@@ -163,3 +163,5 @@ body.dark .top button.ib{background:transparent;box-shadow:none;border:1px solid
 body.dark .top button.ib:hover{background:#e3c4851f}body.dark .top button.ib.on{background:#e3c485;color:#2a1d05}
 .lg,.top .lg,.brand .lg{border-radius:10px;box-shadow:none;background:none}
 .wm{font-size:18px;letter-spacing:.5px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff}
+.cprow{display:flex;gap:8px;align-items:stretch;margin:8px 0}.cprow code{flex:1;margin:0!important;min-width:0}
+.cprow .cp{padding:0 14px;border-radius:8px;white-space:nowrap;font-size:13px}
