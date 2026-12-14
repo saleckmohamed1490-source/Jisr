@@ -94,5 +94,437 @@
 "c/2026-12-13/7_video_ff.mp4": {
 "sha": "edfb3cdf310a5fa666f30cbe2a6fcd3738fe5574",
 "size": 3401897
+},
+"c/2026-12-14/0_video_fr.mp4": {
+"sha": "c8f5834b0ddc91b6e3cb65d40e98c790ae1e89bf",
+"size": 3216334
+},
+"c/2026-12-14/1_video_wo.mp4": {
+"sha": "4ca2fa2edba784b76ffc27eddd48e77179ffad87",
+"size": 3290575
+},
+"c/2026-12-14/2_video_fr.mp4": {
+"sha": "58d8bb32ff48824cf191ce4f7c1aaa02063479c8",
+"size": 4718695
+},
+"c/2026-12-14/3_video_ff.mp4": {
+"sha": "6da3e689d4599de69a469f895a25bb0b7dac4790",
+"size": 4205217
+},
+"c/2026-12-15/0_video_fr.mp4": {
+"sha": "4b1a4fcde6b2f8c4b5593a070eaa496e4bfb2112",
+"size": 3769291
+},
+"c/2026-12-15/1_video_wo.mp4": {
+"sha": "f04df36f8f42cf70bfeb03e7097b4f8cbbd3e2ba",
+"size": 4721244
+},
+"c/2026-12-15/2_video_fr.mp4": {
+"sha": "b12dfc9ee9b3eb8bd36609c00ca974f5f81d22a5",
+"size": 3389452
+},
+"c/2026-12-15/3_video_ff.mp4": {
+"sha": "20bf8be936e63806cb052ede5daf8aa5e755856b",
+"size": 4198097
+},
+"c/2026-12-16/0_video_fr.mp4": {
+"sha": "46bb0465de31e73ccadf0b8d5198daa2cd8a22bd",
+"size": 3617046
+},
+"c/2026-12-16/1_video_wo.mp4": {
+"sha": "6ea381f98ceb3280ec1cff4cfca65e6afd25d579",
+"size": 3188373
+},
+"c/2026-12-16/2_video_fr.mp4": {
+"sha": "996eda247a9c4355b755f46586cd7af9d990b4b6",
+"size": 2266167
+},
+"c/2026-12-16/3_video_ff.mp4": {
+"sha": "4f9e5d742db19b025ca057c8ab9017f9c2857603",
+"size": 3058443
+},
+"c/2026-12-17/0_video_fr.mp4": {
+"sha": "d3bdefdf9b4da7ca819b8f3c06f830d80c176323",
+"size": 2326192
+},
+"c/2026-12-17/1_video_wo.mp4": {
+"sha": "bb4a3338907961c543f822c8c01b795590af5ab3",
+"size": 4748009
+},
+"c/2026-12-17/2_video_fr.mp4": {
+"sha": "7293642f41da01c6980f076e51b5c914b3a41d06",
+"size": 3214308
+},
+"c/2026-12-17/3_video_ff.mp4": {
+"sha": "da996a56092ee08fbdd14bb303079cc2c70b4022",
+"size": 3148176
+},
+"c/2026-12-18/0_video_fr.mp4": {
+"sha": "2755c7c0a900047050eb0731861b8d9b67823581",
+"size": 4204172
+},
+"c/2026-12-18/1_video_wo.mp4": {
+"sha": "44470d3d49944014ca2679e57d96883e90fbb48c",
+"size": 3264084
+},
+"c/2026-12-18/2_video_fr.mp4": {
+"sha": "46537f8ba594d3ecffd643d7f4b6bb450f8d79d5",
+"size": 3830000
+},
+"c/2026-12-18/3_video_ff.mp4": {
+"sha": "cb40e9fc31e3f4d6778fcba393601e1b0a791cd8",
+"size": 5155065
+},
+"c/2026-12-19/0_video_fr.mp4": {
+"sha": "39fd2db172011c97309a4010776f9db91cfcfae7",
+"size": 4285134
+},
+"c/2026-12-19/1_video_wo.mp4": {
+"sha": "34bb6bd7910514d6389b8942beb7a2d536607c6e",
+"size": 2391708
+},
+"c/2026-12-19/2_video_fr.mp4": {
+"sha": "27e436f808e4f2539aa86cc72217a814381f4f89",
+"size": 3440406
+},
+"c/2026-12-19/3_video_ff.mp4": {
+"sha": "e2e51d285efef448544265479320644bbb6030a9",
+"size": 3199608
+},
+"c/2026-12-20/0_video_fr.mp4": {
+"sha": "e33942710bc01c250322e410f202e5cee051e9ce",
+"size": 4153584
+},
+"c/2026-12-20/1_video_wo.mp4": {
+"sha": "cf51a3297bf8293766bd3cb0bfd17ed72c48ad6c",
+"size": 3136124
+},
+"c/2026-12-20/2_video_fr.mp4": {
+"sha": "f62d4c0ff4752b3e6d1e5aa19a4055092206e5ea",
+"size": 2452093
+},
+"c/2026-12-20/3_video_ff.mp4": {
+"sha": "701e7a10717788752d4f6d7d343efae2beb7dc1b",
+"size": 4735037
+},
+"c/2026-12-21/0_video_fr.mp4": {
+"sha": "d3d5b4a04d81c2152614438317b00a8507b82d22",
+"size": 3183351
+},
+"c/2026-12-21/1_video_wo.mp4": {
+"sha": "c1c941465fec828aee1ce9999cb271ac0b6223a5",
+"size": 3785376
+},
+"c/2026-12-21/2_video_fr.mp4": {
+"sha": "00a0e6bbbd6a7aa41666bf96b26adad50fc0cb7b",
+"size": 4184694
+},
+"c/2026-12-21/3_video_ff.mp4": {
+"sha": "cbcaf2866383dee9174efbbec34d96a9475a0880",
+"size": 3306089
+},
+"c/2026-12-22/0_video_fr.mp4": {
+"sha": "6cd4238f14ca08b183f12dfd19d595486efa4832",
+"size": 3156025
+},
+"c/2026-12-22/1_video_wo.mp4": {
+"sha": "6a44643741f45ad917c24a3722625ef92a223bce",
+"size": 3476040
+},
+"c/2026-12-22/2_video_fr.mp4": {
+"sha": "2d81c6832b9cf0ab5157b96b05eaacd4b418b0df",
+"size": 4259742
+},
+"c/2026-12-22/3_video_ff.mp4": {
+"sha": "278b920ce19b255c1e1aa590bc11238740f48576",
+"size": 2254721
+},
+"c/2026-12-23/0_video_fr.mp4": {
+"sha": "e910f15fe4f4b11601be7f10323734ae5eb40733",
+"size": 4895616
+},
+"c/2026-12-23/1_video_wo.mp4": {
+"sha": "538c0139957cf6880ebd0ccf25f71677559ab603",
+"size": 2320823
+},
+"c/2026-12-23/2_video_fr.mp4": {
+"sha": "3a1b119f61ea8cb1f316a6888ed40c05bf37ca9e",
+"size": 4241290
+},
+"c/2026-12-23/3_video_ff.mp4": {
+"sha": "a55b7e1fada6790897297be44352034808f879c8",
+"size": 3249542
+},
+"c/2026-12-24/0_video_fr.mp4": {
+"sha": "3df8c51dcb5c18ee0fa18a0ee152cc19cc29249b",
+"size": 3283676
+},
+"c/2026-12-24/1_video_wo.mp4": {
+"sha": "f27890ddfd017119cea44a27ff6f9db9a7be936a",
+"size": 4425051
+},
+"c/2026-12-24/2_video_fr.mp4": {
+"sha": "e44b6c899ccc5dd186ba384e8fa3e8e1d4bb8603",
+"size": 3036286
+},
+"c/2026-12-24/3_video_ff.mp4": {
+"sha": "01cc3fc6a09722719269d80be5d868a98a16aaa7",
+"size": 3711315
+},
+"c/2026-12-25/0_video_fr.mp4": {
+"sha": "3d878b56e443f3d1fb9d246982f3f3c046f26f81",
+"size": 4717807
+},
+"c/2026-12-25/1_video_wo.mp4": {
+"sha": "bf08c10f52af1dc1afd8fb3d65712c4c63eb47c8",
+"size": 4197799
+},
+"c/2026-12-25/2_video_fr.mp4": {
+"sha": "28b1b5938f6afa1524b7665720bfe6379d523047",
+"size": 3311986
+},
+"c/2026-12-25/3_video_ff.mp4": {
+"sha": "7e2d275db86368a2a76446b61be9f199828afd5b",
+"size": 3468242
+},
+"c/2026-12-26/0_video_fr.mp4": {
+"sha": "63eee24b08d6eb4f04736e809b0fcf787fddf42a",
+"size": 3388898
+},
+"c/2026-12-26/1_video_wo.mp4": {
+"sha": "23d2e62327086d6f610c28170dfce9c2b79e0205",
+"size": 4195345
+},
+"c/2026-12-26/2_video_fr.mp4": {
+"sha": "d9fa969517e4d3bfe79f7fab2c150b711ee8d9de",
+"size": 4741028
+},
+"c/2026-12-26/3_video_ff.mp4": {
+"sha": "812d4a4a5e270c98dcd3193ebf0f46e74f97bb73",
+"size": 2351867
+},
+"c/2026-12-27/0_video_fr.mp4": {
+"sha": "ab51e80ec751ac999ff8b48d4d3ef4bde67e3984",
+"size": 2266006
+},
+"c/2026-12-27/1_video_wo.mp4": {
+"sha": "7699c929ec9cffea3e8b890123c11ca7f81e4649",
+"size": 3042055
+},
+"c/2026-12-27/2_video_fr.mp4": {
+"sha": "a8807cd32c0bac4a05d06275129acf9cb5b644d0",
+"size": 3281273
+},
+"c/2026-12-27/3_video_ff.mp4": {
+"sha": "b916f4a72f30972ed725cabc31b94e5cbce7e0d0",
+"size": 4190910
+},
+"c/2026-12-28/0_video_fr.mp4": {
+"sha": "2a5d534dbcf8453a70e960e96d9e955e587e357f",
+"size": 3214238
+},
+"c/2026-12-28/1_video_wo.mp4": {
+"sha": "dab7cf00b9d0acd672812073b236ee564fa979a0",
+"size": 3155128
+},
+"c/2026-12-28/2_video_fr.mp4": {
+"sha": "b64f99ae90cee065e90989f9ce702ff84faed933",
+"size": 4813913
+},
+"c/2026-12-28/3_video_ff.mp4": {
+"sha": "4a40f3687c0767ff2b43216551604711aef40228",
+"size": 4458518
+},
+"c/2026-12-29/0_video_fr.mp4": {
+"sha": "74fa8785d26d612c9a12b24e72abba99ec557eac",
+"size": 3830835
+},
+"c/2026-12-29/1_video_wo.mp4": {
+"sha": "281bb19c6dfa84826579186273cb88bcd8128798",
+"size": 5106822
+},
+"c/2026-12-29/2_video_fr.mp4": {
+"sha": "7a6b3c7db9b3d092bc0e2fc30dd6571119e24068",
+"size": 3265658
+},
+"c/2026-12-29/3_video_ff.mp4": {
+"sha": "aa63bf233641e2f8798772538ff91f5b54cbe79e",
+"size": 4125027
+},
+"c/2026-12-30/0_video_fr.mp4": {
+"sha": "4da982ff8d682201686ce3172ac95149081b6cfa",
+"size": 3430761
+},
+"c/2026-12-30/1_video_wo.mp4": {
+"sha": "4e274bda9fddbec3297673082a4a9cc325034a18",
+"size": 3162245
+},
+"c/2026-12-30/2_video_fr.mp4": {
+"sha": "e2691c20388dcdeba255e41ebea2b930f80082ef",
+"size": 2404780
+},
+"c/2026-12-30/3_video_ff.mp4": {
+"sha": "725e222df18cfa22b2f6c21c7974110247872630",
+"size": 3042343
+},
+"c/2026-12-31/0_video_fr.mp4": {
+"sha": "81397aa5623a1d664760269b27157c1ecf6beeb7",
+"size": 2452271
+},
+"c/2026-12-31/1_video_wo.mp4": {
+"sha": "2462a28317055fcad2eabb4876bd4c3b8a37eec1",
+"size": 4725073
+},
+"c/2026-12-31/2_video_fr.mp4": {
+"sha": "4ceee73afadb8605c8fe5edd1913eba3115be679",
+"size": 3175937
+},
+"c/2026-12-31/3_video_ff.mp4": {
+"sha": "9e3d7a112bdeafa9773f15f1ac49021b2fba3f5e",
+"size": 3181895
+},
+"c/2027-01-01/0_video_fr.mp4": {
+"sha": "03e8985b250957f2ca7b4e8876f1f1248195a0db",
+"size": 4184305
+},
+"c/2027-01-01/1_video_wo.mp4": {
+"sha": "134b349f52e87944338f25aa8051bf6bcb83b046",
+"size": 3304506
+},
+"c/2027-01-01/2_video_fr.mp4": {
+"sha": "c516874ec3d913ddf106e46f442cdf1d2ac8e276",
+"size": 3818826
+},
+"c/2027-01-01/3_video_ff.mp4": {
+"sha": "6c251d50f8556a402ae18cb967dcc94cb3857212",
+"size": 4831329
+},
+"c/2027-01-02/0_video_fr.mp4": {
+"sha": "73206258acdbd2c08cad3bcef32b5a044be13036",
+"size": 4260725
+},
+"c/2027-01-02/1_video_wo.mp4": {
+"sha": "b401cc7c5b75dbf908847fd19a6a9b16106aa7ad",
+"size": 2260427
+},
+"c/2027-01-02/2_video_fr.mp4": {
+"sha": "00c1e7a4342c0e84d3bb247e439d0999c5f9fa5b",
+"size": 3510839
+},
+"c/2027-01-02/3_video_ff.mp4": {
+"sha": "b5682935d8ed7028efeaf05af8bea45fcbdf8213",
+"size": 3348812
+},
+"c/2027-01-03/0_video_fr.mp4": {
+"sha": "7d94a1271b1211390796576749753e6f24c8b129",
+"size": 4241979
+},
+"c/2027-01-03/1_video_wo.mp4": {
+"sha": "0a87afbcfb39b0c4adf7747bff283388c350975a",
+"size": 3291961
+},
+"c/2027-01-03/2_video_fr.mp4": {
+"sha": "23be74cee6ad43f2729957cd7143e0b0f03a40db",
+"size": 2344025
+},
+"c/2027-01-03/3_video_ff.mp4": {
+"sha": "3193b683b7e956cb86371ccd46a39df1240d44ec",
+"size": 4656690
+},
+"c/2027-01-04/0_video_fr.mp4": {
+"sha": "21eafaee3cae2ec06d52c53140724a63c433ea10",
+"size": 3036504
+},
+"c/2027-01-04/1_video_wo.mp4": {
+"sha": "4adb17d9029d9f2722b2fbbc1a2f23a8689342ab",
+"size": 3686730
+},
+"c/2027-01-04/2_video_fr.mp4": {
+"sha": "ee0445bf09b2867133b52eb8969e18cd5ab7d20d",
+"size": 4445040
+},
+"c/2027-01-04/3_video_ff.mp4": {
+"sha": "2245603f14ecf2bfeb177fb1203f83da0109610e",
+"size": 3272518
+},
+"c/2027-01-05/0_video_fr.mp4": {
+"sha": "ae36dbeb0793c8c6e85ca070197be04762fc0aef",
+"size": 3312369
+},
+"c/2027-01-05/1_video_wo.mp4": {
+"sha": "21dc1ec1abb532dcfbe9c980a3a75c015d4ac22c",
+"size": 3458773
+},
+"c/2027-01-05/2_video_fr.mp4": {
+"sha": "8d41731864bad24ff358a50bdc392dbbfe0a5d51",
+"size": 4193931
+},
+"c/2027-01-05/3_video_ff.mp4": {
+"sha": "df0fa2ff9c60c0f43c9df623068099f475d98f53",
+"size": 2289485
+},
+"c/2027-01-06/0_video_fr.mp4": {
+"sha": "abe003323adcb12352a028535f8b3de0628a544a",
+"size": 4741106
+},
+"c/2027-01-06/1_video_wo.mp4": {
+"sha": "6dce9e348eab1212c842113b9ab7bdf95f36ec6e",
+"size": 2347043
+},
+"c/2027-01-06/2_video_fr.mp4": {
+"sha": "519dc8223b4be488a0ccc9346e849b48407653fd",
+"size": 4174278
+},
+"c/2027-01-06/3_video_ff.mp4": {
+"sha": "51a9a4cb89d4bed50ec1526e5d4db0a9f87d76b1",
+"size": 3156211
+},
+"c/2027-01-07/0_video_fr.mp4": {
+"sha": "ad89638cbeec6babb0f300ed18efb7e02421c71e",
+"size": 3280634
+},
+"c/2027-01-07/1_video_wo.mp4": {
+"sha": "60a675a3607e08a139941ed6fbf06430019bf9c2",
+"size": 4175521
+},
+"c/2027-01-07/2_video_fr.mp4": {
+"sha": "2c674bfc7c0ac72be8e9b2de8d3004ccd8de306f",
+"size": 3056831
+},
+"c/2027-01-07/3_video_ff.mp4": {
+"sha": "0f941572308d461e2533cbcce56a7f4f9f6ed842",
+"size": 3967699
+},
+"c/2027-01-08/0_video_fr.mp4": {
+"sha": "d9e6738f64aa48d80102af200ab1fef3b2039a09",
+"size": 4814130
+},
+"c/2027-01-08/1_video_wo.mp4": {
+"sha": "78e6ad4ed1c80a669d9deed5a4706806ad3320bc",
+"size": 4435830
+},
+"c/2027-01-08/2_video_fr.mp4": {
+"sha": "d370af1ed3110f013d32a6b9eec240714842136a",
+"size": 3165589
+},
+"c/2027-01-08/3_video_ff.mp4": {
+"sha": "7e0025f6ec8b6b29d26b97eddddac9ecd910dfa5",
+"size": 3364736
+},
+"c/2027-01-09/0_video_fr.mp4": {
+"sha": "580128ff1279411129a8bae0d7ec557142fd3327",
+"size": 3265057
+},
+"c/2027-01-09/1_video_wo.mp4": {
+"sha": "22f7da03a7e3298ea16b85e7c7728cb49cdc64e3",
+"size": 4130923
+},
+"c/2027-01-09/2_video_fr.mp4": {
+"sha": "c008a25a331a46b5d70e7a4a1964cf4e3fa936b3",
+"size": 5111265
+},
+"c/2027-01-09/3_video_ff.mp4": {
+"sha": "cd12056a2bfbbe8e064a3a24bc738787cc4a2102",
+"size": 2331764
 }
 }
