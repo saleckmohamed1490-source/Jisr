@@ -188,7 +188,10 @@ async function userRoute(req: Request, d: Deps, b: any): Promise<Response> {
       await expire(sql, s.id);
       const [act] = await sql`select 1 as x from camera_guard.commands where site_id = ${s.id} and kind = 'scan' and status in ('pending','running')`;
       if (act) return err("البحث جارٍ بالفعل", 409);
-      const payload = { user: String(b.user ?? "").slice(0, 64), pass: String(b.pass ?? "").slice(0, 64) };
+      const ip = String(b.ip ?? "").trim();
+      if (ip && !/^\d{1,3}(\.\d{1,3}){2,3}$/.test(ip)) return err("عنوان غير صالح");
+      const payload: Record<string, string> = { user: String(b.user ?? "").slice(0, 64), pass: String(b.pass ?? "").slice(0, 64) };
+      if (ip) payload.ip = ip;
       const [c] = await sql`insert into camera_guard.commands (site_id, kind, payload) values (${s.id}, 'scan', ${sql.json(payload)}) returning id`;
       return json({ id: c.id });
     }

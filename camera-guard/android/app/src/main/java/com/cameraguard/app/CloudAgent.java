@@ -16,7 +16,7 @@ import java.util.*;
 public class CloudAgent {
     /** تخزين الكاميرات المضافة (JSON: [{id,name,source}]). */
     public interface Store { String load(); void save(String json); }
-    public interface Scan { List<RtspScanner.Found> run(String user, String pass); }
+    public interface Scan { List<RtspScanner.Found> run(String user, String pass, List<String> hosts); }
     public interface Log { void i(String s); }
 
     private final String url, key;
@@ -96,7 +96,16 @@ public class CloudAgent {
 
     JSONObject doScan(JSONObject p) throws Exception {
         state = "يبحث عن الكاميرات…";
-        List<RtspScanner.Found> found = scan.run(p.optString("user", ""), p.optString("pass", ""));
+        List<String> hosts = null;
+        String ip = p.optString("ip", "").trim();
+        if (!ip.isEmpty()) {
+            hosts = new java.util.ArrayList<>();
+            if (ip.matches("\\d{1,3}(\\.\\d{1,3}){3}")) hosts.add(ip);
+            else if (ip.matches("\\d{1,3}(\\.\\d{1,3}){2}")) for (int i = 1; i < 255; i++) hosts.add(ip + "." + i);
+            else return new JSONObject().put("error", "عنوان غير صالح");
+            if (hosts.isEmpty() || !RtspScanner.isPrivate(hosts.get(0))) return new JSONObject().put("error", "مسموح بعناوين الشبكة الداخلية فقط");
+        }
+        List<RtspScanner.Found> found = scan.run(p.optString("user", ""), p.optString("pass", ""), hosts);
         synchronized (last) { last.clear(); for (RtspScanner.Found f : found) last.put(f.ip, f); }
         JSONArray arr = new JSONArray();
         for (RtspScanner.Found f : found)       // لا روابط ولا كلمات سر تخرج من الهاتف

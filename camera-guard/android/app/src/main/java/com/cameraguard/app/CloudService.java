@@ -35,7 +35,7 @@ public class CloudService extends Service {
         agent = new CloudAgent(url, key, new CloudAgent.Store() {
             public String load() { return sp.getString("cams", "[]"); }
             public void save(String j) { sp.edit().putString("cams", j).apply(); }
-        }, (u, p) -> RtspScanner.scan(null, RtspScanner.PORTS, u, p, 2500, null), s -> android.util.Log.i("cg", s));
+        }, (u, p, h) -> RtspScanner.scan(h, RtspScanner.PORTS, u, p, 2500, null), s -> android.util.Log.i("cg", s));
         thread = new Thread(agent::loop, "cg-cloud");
         thread.setDaemon(true); thread.start();
         return START_STICKY;

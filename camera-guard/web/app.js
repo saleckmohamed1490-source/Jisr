@@ -54,6 +54,7 @@ async function openCams(id,name){CS={id,name,timer:null,found:[]};$("cm").classL
  $("cb").innerHTML=`<h2 style="margin:0">📷 كاميرات «${esc(name)}»</h2><div id="cstat" class="mut"></div><div id="clist"></div>
  <div class="keybox" style="margin:0"><b>🔍 البحث عن الكاميرات</b><div class="mut">يبحث الوكيل في شبكة المجمّع عن الكاميرات. إن كانت تطلب دخولًا فاكتب بياناتها (تُستخدم لهذه العملية فقط ولا تُحفظ).</div>
  <div class="add"><input id="su" placeholder="اسم مستخدم الكاميرا (اختياري)" dir="ltr"><input id="sp" type="password" placeholder="كلمة السر (اختياري)" dir="ltr"></div>
+ <div class="add"><input id="sip" placeholder="عنوان الكاميرا إن عرفته، مثل 192.168.1.64 (اختياري)" dir="ltr" inputmode="decimal"></div>
  <div class="add"><button id="sgo">ابحث الآن</button></div><div id="sres" style="margin-top:12px"></div></div>`;
  $("sgo").onclick=startScan;await refreshCams(true);CS.timer=setInterval(()=>refreshCams(false),3000)}
 async function refreshCams(first){let j;try{j=await api({action:"scan_status",site_id:CS.id})}catch{return}
@@ -67,7 +68,7 @@ async function refreshCams(first){let j;try{j=await api({action:"scan_status",si
   c.status==="ready"?`<button class="sm" data-fa="${i}">إضافة</button>`:c.status==="login"?'<span class="mut">تحتاج بيانات دخول ← اكتبها وأعد البحث</span>':c.status==="badlogin"?'<span class="mut">بيانات الدخول غير صحيحة</span>':'<span class="mut">لم أعثر على مسار البث — أضفها من برنامج الحاسوب</span>'}</div>`).join(""):'<div class="mut">لم أجد كاميرات. تأكد أن حاسوب المجمّع على نفس شبكة الكاميرات.</div>';
  document.querySelectorAll("[data-fa]").forEach(b=>b.onclick=()=>addFound(+b.dataset.fa,b))}
 async function startScan(){$("sgo").disabled=true;$("sres").innerHTML='<div class="mut">جارٍ الإرسال…</div>';
- try{await api({action:"scan_start",site_id:CS.id,user:$("su").value,pass:$("sp").value});$("sp").value=""}catch(e){$("sres").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("sgo").disabled=false;return}
+ try{await api({action:"scan_start",site_id:CS.id,ip:$("sip").value,user:$("su").value,pass:$("sp").value});$("sp").value=""}catch(e){$("sres").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("sgo").disabled=false;return}
  refreshCams()}
 async function addFound(i,btn){const c=CS.found[i];const name=prompt("اسم الكاميرا:","كاميرا "+c.ip.split(".").pop());if(!name)return;btn.disabled=true;
  try{const {id}=await api({action:"cam_add",site_id:CS.id,ip:c.ip,name});
