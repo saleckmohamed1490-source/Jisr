@@ -118,7 +118,7 @@ public class AlertService extends Service {
     private Notification watchNotification(String text) {
         return new Notification.Builder(this, CH_WATCH)
                 .setSmallIcon(android.R.drawable.ic_menu_view)
-                .setContentTitle("حارس الكاميرا")
+                .setContentTitle("Vigil")
                 .setContentText(text)
                 .setOngoing(true)
                 .setContentIntent(openApp(false))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""تطبيق حارس الكاميرا: إدارة الكاميرات والمناطق والإنذارات من المتصفح."""
+"""تطبيق Vigil: إدارة الكاميرات والمناطق والإنذارات من المتصفح."""
 import hmac, json, os, re, secrets, threading, time
 from pathlib import Path
 
@@ -23,7 +23,7 @@ app.secret_key = sk.read_text()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict", MAX_CONTENT_LENGTH=1 << 20)
 
 DEFAULTS = {"auto_siren": True, "siren_url": "", "pick_seconds": 0.8, "pay_seconds": 3.0, "min_pickups": 1,
-            "brand": "حارس الكاميرا", "telegram_token": "", "telegram_chat": "", "telegram_photo": True,
+            "brand": "Vigil", "telegram_token": "", "telegram_chat": "", "telegram_photo": True,
             "cloud_url": "", "cloud_key": ""}
 MASK = "••••••"
 lock = threading.RLock()

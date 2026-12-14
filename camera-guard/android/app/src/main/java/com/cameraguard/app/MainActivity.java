@@ -27,7 +27,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** غلاف تطبيق أندرويد لواجهة حارس الكاميرا + خدمة إشعارات الإنذار. */
+/** غلاف تطبيق أندرويد لواجهة Vigil + خدمة إشعارات الإنذار. */
 public class MainActivity extends Activity {
     static final String PREFS = "cg", KEY_URL = "url";
     private SharedPreferences prefs;
@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         box.setGravity(Gravity.CENTER);
         box.setPadding(dp(28), dp(28), dp(28), dp(28));
         box.addView(label("🛡️", 56, Color.WHITE));
-        box.addView(label("حارس الكاميرا", 26, Color.WHITE));
+        box.addView(label("Vigil", 26, Color.WHITE));
         TextView hint = label("اكتب عنوان خادم المراقبة (حاسوب المجمّع)", 15, Color.parseColor("#94a3b8"));
         hint.setPadding(0, dp(10), 0, dp(14));
         box.addView(hint);

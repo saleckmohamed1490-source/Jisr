@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-echo === تركيب حارس الكاميرا ===
+echo === تركيب Vigil ===
 where python >nul 2>nul || (echo ثبّت Python 3.10+ من python.org وفعّل Add to PATH ثم أعد التشغيل & pause & exit /b 1)
 if not exist venv python -m venv venv
 call venv\Scripts\activate.bat
@@ -14,6 +14,6 @@ if not exist data\password.txt (
 )
 echo.
 set /p AUTO=تشغيل التطبيق تلقائيا عند فتح الحاسوب؟ (y/n): 
-if /i "%AUTO%"=="y" schtasks /create /tn "CameraGuard" /tr "\"%~dp0start.bat\"" /sc onstart /ru SYSTEM /rl HIGHEST /f
+if /i "%AUTO%"=="y" schtasks /create /tn "Vigil" /tr "\"%~dp0start.bat\"" /sc onstart /ru SYSTEM /rl HIGHEST /f
 echo تم. شغّل start.bat ثم افتح http://localhost:8080
 pause

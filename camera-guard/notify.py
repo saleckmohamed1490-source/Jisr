@@ -99,7 +99,7 @@ def send_telegram(settings, text, jpg_path=None):
 
 # ---------- نقطة الدخول عند الإنذار ----------
 def on_alert(aid, cam_name, jpg_path, settings):
-    brand = settings.get("brand") or "حارس الكاميرا"
+    brand = settings.get("brand") or "Vigil"
     body = f"{cam_name}: شخص عبر الباب بمشتريات غير مدفوعة"
     send_push({"title": f"🚨 {brand}", "body": body, "url": "/#alerts", "tag": aid})
     send_telegram(settings, f"🚨 {brand}\n{body}", jpg_path)
