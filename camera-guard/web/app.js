@@ -52,10 +52,12 @@ function closeCams(){clearInterval(CS.timer);$("cm").classList.add("hide")}
 $("cx").onclick=closeCams;$("cm").onclick=e=>{if(e.target===$("cm"))closeCams()};
 async function openCams(id,name){CS={id,name,timer:null,found:[]};$("cm").classList.remove("hide");
  $("cb").innerHTML=`<h2 style="margin:0">📷 كاميرات «${esc(name)}»</h2><div id="cstat" class="mut"></div><div id="clist"></div>
+ <div class="keybox" style="margin:0"><b>📱 تطبيق الهاتف (Vigil.apk)</b><div class="mut">لربط هاتف بالموقع أو تشغيل الحارس الذاتي بدون حاسوب.</div><div class="cprow"><code>${esc(window.CG_APK)}</code><button class="cp" data-c="${esc(window.CG_APK)}">نسخ</button></div><a href="${esc(window.CG_APK)}" class="sm" style="display:inline-block;margin-top:8px" target="_blank" rel="noopener">⬇ تنزيل مباشر</a></div>
  <div class="keybox" style="margin:0"><b>🔍 البحث عن الكاميرات</b><div class="mut">يبحث الوكيل في شبكة المجمّع عن الكاميرات. إن كانت تطلب دخولًا فاكتب بياناتها (تُستخدم لهذه العملية فقط ولا تُحفظ).</div>
  <div class="add"><input id="su" placeholder="اسم مستخدم الكاميرا (اختياري)" dir="ltr"><input id="sp" type="password" placeholder="كلمة السر (اختياري)" dir="ltr"></div>
  <div class="add"><input id="sip" placeholder="عنوان الكاميرا إن عرفته، مثل 192.168.1.64 (اختياري)" dir="ltr" inputmode="decimal"></div>
  <div class="add"><button id="sgo">ابحث الآن</button></div><div id="sres" style="margin-top:12px"></div></div>`;
+ document.querySelectorAll("#cb .cp").forEach(b=>b.onclick=()=>copyTxt(b));
  $("sgo").onclick=startScan;await refreshCams(true);CS.timer=setInterval(()=>refreshCams(false),3000)}
 async function refreshCams(first){let j;try{j=await api({action:"scan_status",site_id:CS.id})}catch{return}
  $("cstat").innerHTML=j.agent_online?'<span class="badge on">الوكيل متصل</span>':'<span class="badge">الوكيل غير متصل — شغّل برنامج حاسوب المجمّع وتأكد من وضع المفتاح في إعداداته</span>';
