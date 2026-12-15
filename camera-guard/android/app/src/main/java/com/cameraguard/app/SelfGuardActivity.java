@@ -198,11 +198,12 @@ public class SelfGuardActivity extends ComponentActivity implements SensorEventL
     private void startGuarding() {
         List<GuardEngine.Pt> shelf = rectToPoly(overlay.shelfRect());
         List<GuardEngine.Pt> checkout = overlay.checkoutRect() == null ? null : rectToPoly(overlay.checkoutRect());
-        float[] door = overlay.doorLine();
+        android.graphics.RectF door = overlay.doorRect();
         float[] outp = overlay.outsidePoint();
+        // الباب يُرسم كمربع واقف؛ خط العبور هو خطه الرأسي الأوسط (من أعلى المربع إلى أسفله).
         GuardEngine.Config cfg = new GuardEngine.Config(
                 shelf, checkout,
-                new GuardEngine.Pt(door[0], door[1]), new GuardEngine.Pt(door[2], door[3]),
+                new GuardEngine.Pt(door.centerX(), door.top), new GuardEngine.Pt(door.centerX(), door.bottom),
                 new GuardEngine.Pt(outp[0], outp[1]));
         engine = new GuardEngine(cfg);
         lastFrameNanos = 0;
