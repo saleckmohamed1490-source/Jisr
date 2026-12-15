@@ -19,6 +19,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.ComponentActivity;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.camera.core.CameraSelector;
@@ -48,7 +49,7 @@ import java.util.concurrent.Executors;
  * الحارس الذاتي: كاميرا الهاتف + كشف الجسم على الهاتف نفسه (بلا حاسوب وبلا إنترنت)،
  * يرسم المستخدم مناطق الرف والدفع والباب، ثم يُصدر إنذارًا صوتيًا محليًا عند سرقة محتملة.
  */
-public class SelfGuardActivity extends android.app.Activity {
+public class SelfGuardActivity extends ComponentActivity {
 
     private PreviewView previewView;
     private ZoneOverlayView overlay;
