@@ -55,7 +55,7 @@ public class SelfGuardActivity extends ComponentActivity {
     private ZoneOverlayView overlay;
     private LinearLayout setupBar, alarmBar;
     private TextView statusText;
-    private Button startBtn;
+    private Button startBtn, nextBtn, skipBtn;
 
     private final ExecutorService analysisExecutor = Executors.newSingleThreadExecutor();
     private PoseDetector poseDetector;
@@ -89,6 +89,7 @@ public class SelfGuardActivity extends ComponentActivity {
 
         vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         overlay.setListener(this::onZoneModeChanged);
+        onZoneModeChanged(overlay.getMode());
 
         if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.CAMERA}, 10);
@@ -107,7 +108,7 @@ public class SelfGuardActivity extends ComponentActivity {
         statusText.setTextColor(Color.WHITE);
         statusText.setTextSize(15);
         statusText.setGravity(Gravity.CENTER);
-        statusText.setText("ارسم منطقة الرف، ثم الدفع، ثم خط الباب");
+        statusText.setText("اسحب أطراف الشبكة لتحديد منطقة الرف");
         bar.addView(statusText);
 
         LinearLayout row = new LinearLayout(this);
@@ -121,6 +122,14 @@ public class SelfGuardActivity extends ComponentActivity {
         reset.setText("إعادة ضبط");
         reset.setOnClickListener(v -> overlay.reset());
         row.addView(reset);
+        skipBtn = new Button(this);
+        skipBtn.setText("تخطي");
+        skipBtn.setOnClickListener(v -> overlay.skipCheckout());
+        row.addView(skipBtn);
+        nextBtn = new Button(this);
+        nextBtn.setText("التالي");
+        nextBtn.setOnClickListener(v -> overlay.confirmStep());
+        row.addView(nextBtn);
         startBtn = new Button(this);
         startBtn.setText("ابدأ الحراسة");
         startBtn.setEnabled(false);
@@ -151,11 +160,14 @@ public class SelfGuardActivity extends ComponentActivity {
     private void onZoneModeChanged(ZoneOverlayView.Mode m) {
         runOnUiThread(() -> {
             startBtn.setEnabled(overlay.isComplete());
+            skipBtn.setVisibility(m == ZoneOverlayView.Mode.CHECKOUT ? View.VISIBLE : View.GONE);
+            nextBtn.setVisibility(m == ZoneOverlayView.Mode.OUTSIDE || m == ZoneOverlayView.Mode.DONE ? View.GONE : View.VISIBLE);
             switch (m) {
-                case SHELF: statusText.setText("ارسم منطقة الرف"); break;
-                case CHECKOUT: statusText.setText("ارسم منطقة الدفع (أو اضغط «ابدأ» بلا دفع)"); break;
-                case DOOR: statusText.setText("ارسم خط الباب، ثم اضغط نقطة خارجه"); break;
-                case DONE: statusText.setText("تم تحديد المناطق ✓"); break;
+                case SHELF: statusText.setText("اسحب أطراف الشبكة لتحديد منطقة الرف"); break;
+                case CHECKOUT: statusText.setText("اسحب أطراف الشبكة لتحديد منطقة الدفع، أو اضغط «تخطي»"); break;
+                case DOOR: statusText.setText("اسحب طرفي الخط لتحديده على الباب"); break;
+                case OUTSIDE: statusText.setText("اضغط نقطة واحدة خارج الباب"); break;
+                case DONE: statusText.setText("تم تحديد المناطق ✓ — ثبّت الهاتف ولا تحركه"); break;
             }
         });
     }

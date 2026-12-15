@@ -9,31 +9,31 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * طبقة شفافة فوق معاينة الكاميرا: يرسم عليها المستخدم بإصبعه
- * ثلاث مناطق بالترتيب: الرف (أصفر)، الدفع (أزرق)، ثم خط الباب (أحمر).
+ * طبقة شفافة فوق معاينة الكاميرا: شبكة جاهزة (مربع الرف، مربع الدفع، خط الباب)
+ * بأطراف يسحبها المستخدم بإصبعه ليضبط حجمها ومكانها، بدل رسمها من الصفر.
  * كل القياسات نسبية (0..1) بحجم العرض، لتُستخدم مباشرة في GuardEngine.
  */
 public class ZoneOverlayView extends View {
-    public enum Mode { SHELF, CHECKOUT, DOOR, DONE }
+    public enum Mode { SHELF, CHECKOUT, DOOR, OUTSIDE, DONE }
 
     public interface Listener { void onModeChanged(Mode m); }
 
     private Mode mode = Mode.SHELF;
     private Listener listener;
-    private float startX, startY, curX, curY;
-    private boolean dragging = false;
 
     private RectF shelf, checkout;
     private float[] doorLine;     // x1,y1,x2,y2
     private float[] outsidePoint; // x,y
+    private boolean skipCheckout = false;
+
+    private int dragHandle = -1; // 0..3 لمربع (الزوايا)، 0/1 لخط الباب
+    private static final float HANDLE_R = 0.035f; // نصف قطر نقطة اللمس (نسبي لأصغر بُعد)
 
     private final Paint shelfPaint = paint(0x66FFD400);
     private final Paint checkoutPaint = paint(0x663D7BFF);
     private final Paint doorPaint = paint(0xFFFF3B30);
+    private final Paint handlePaint = paint(0xFFFFFFFF);
     private final Paint textPaint = new Paint();
 
     public ZoneOverlayView(Context c, AttributeSet a) {
@@ -43,6 +43,13 @@ public class ZoneOverlayView extends View {
         textPaint.setTextSize(36);
         textPaint.setAntiAlias(true);
         setClickable(true);
+        initDefaults();
+    }
+
+    private void initDefaults() {
+        shelf = new RectF(0.12f, 0.35f, 0.88f, 0.60f);
+        checkout = new RectF(0.12f, 0.68f, 0.88f, 0.88f);
+        doorLine = new float[]{0.15f, 0.15f, 0.85f, 0.15f};
     }
 
     private static Paint paint(int color) {
@@ -56,15 +63,35 @@ public class ZoneOverlayView extends View {
     public Mode getMode() { return mode; }
 
     public void reset() {
-        mode = Mode.SHELF; shelf = null; checkout = null; doorLine = null; outsidePoint = null;
+        mode = Mode.SHELF; skipCheckout = false; outsidePoint = null; dragHandle = -1;
+        initDefaults();
         invalidate();
         if (listener != null) listener.onModeChanged(mode);
     }
 
     public void undo() {
-        if (mode == Mode.DONE) { mode = Mode.DOOR; doorLine = null; outsidePoint = null; }
-        else if (mode == Mode.DOOR) { mode = Mode.CHECKOUT; checkout = null; }
-        else if (mode == Mode.CHECKOUT) { mode = Mode.SHELF; shelf = null; }
+        if (mode == Mode.DONE || mode == Mode.OUTSIDE) { mode = Mode.DOOR; outsidePoint = null; }
+        else if (mode == Mode.DOOR) mode = skipCheckout ? Mode.SHELF : Mode.CHECKOUT;
+        else if (mode == Mode.CHECKOUT) mode = Mode.SHELF;
+        invalidate();
+        if (listener != null) listener.onModeChanged(mode);
+    }
+
+    /** ينتقل للخطوة التالية بعد ضبط الشكل الحالي بالسحب. */
+    public void confirmStep() {
+        if (mode == Mode.SHELF) mode = Mode.CHECKOUT;
+        else if (mode == Mode.CHECKOUT) mode = Mode.DOOR;
+        else if (mode == Mode.DOOR) mode = Mode.OUTSIDE;
+        invalidate();
+        if (listener != null) listener.onModeChanged(mode);
+    }
+
+    /** يتخطى تحديد منطقة الدفع (اختيارية). */
+    public void skipCheckout() {
+        if (mode != Mode.CHECKOUT) return;
+        checkout = null;
+        skipCheckout = true;
+        mode = Mode.DOOR;
         invalidate();
         if (listener != null) listener.onModeChanged(mode);
     }
@@ -77,8 +104,7 @@ public class ZoneOverlayView extends View {
         float ny = ev.getY() / Math.max(1, getHeight());
         switch (ev.getAction()) {
             case MotionEvent.ACTION_DOWN:
-                if (mode == Mode.DOOR && doorLine != null) {
-                    // اللمسة الثالثة (بعد سحب الخط) تحدد نقطة "الخارج"
+                if (mode == Mode.OUTSIDE) {
                     outsidePoint = new float[]{nx, ny};
                     mode = Mode.DONE;
                     invalidate();
@@ -86,34 +112,61 @@ public class ZoneOverlayView extends View {
                     return true;
                 }
                 if (mode == Mode.DONE) return true;
-                startX = curX = nx; startY = curY = ny; dragging = true; invalidate();
+                dragHandle = nearestHandle(nx, ny);
                 return true;
             case MotionEvent.ACTION_MOVE:
-                if (dragging) { curX = nx; curY = ny; invalidate(); }
+                if (dragHandle >= 0) { moveHandle(dragHandle, nx, ny); invalidate(); }
                 return true;
             case MotionEvent.ACTION_UP:
-                if (!dragging) return true;
-                dragging = false;
-                finishShape(startX, startY, curX, curY);
+                dragHandle = -1;
                 return true;
         }
         return super.onTouchEvent(ev);
     }
 
-    private void finishShape(float x1, float y1, float x2, float y2) {
-        if (mode == Mode.SHELF) {
-            shelf = new RectF(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
-            mode = Mode.CHECKOUT;
-        } else if (mode == Mode.CHECKOUT) {
-            checkout = new RectF(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
-            mode = Mode.DOOR;
-        } else if (mode == Mode.DOOR) {
-            doorLine = new float[]{x1, y1, x2, y2};
-            // ننتظر لمسة واحدة أخرى لتحديد جهة "الخارج"؛ نترك الوضع كما هو حتى تصل تلك اللمسة
+    private int nearestHandle(float nx, float ny) {
+        if (mode == Mode.DOOR) {
+            float d0 = dist(nx, ny, doorLine[0], doorLine[1]);
+            float d1 = dist(nx, ny, doorLine[2], doorLine[3]);
+            float best = Math.min(d0, d1);
+            if (best > HANDLE_R * 2.5f) return -1;
+            return d0 <= d1 ? 0 : 1;
         }
-        invalidate();
-        if (listener != null) listener.onModeChanged(mode);
+        RectF r = mode == Mode.SHELF ? shelf : checkout;
+        if (r == null) return -1;
+        float[][] corners = {{r.left, r.top}, {r.right, r.top}, {r.right, r.bottom}, {r.left, r.bottom}};
+        int best = -1;
+        float bestD = HANDLE_R * 2.5f;
+        for (int i = 0; i < 4; i++) {
+            float d = dist(nx, ny, corners[i][0], corners[i][1]);
+            if (d < bestD) { bestD = d; best = i; }
+        }
+        return best;
     }
+
+    private float dist(float x1, float y1, float x2, float y2) {
+        float dx = x1 - x2, dy = y1 - y2;
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    private void moveHandle(int h, float nx, float ny) {
+        nx = clamp01(nx); ny = clamp01(ny);
+        if (mode == Mode.DOOR) {
+            if (h == 0) { doorLine[0] = nx; doorLine[1] = ny; }
+            else { doorLine[2] = nx; doorLine[3] = ny; }
+            return;
+        }
+        RectF r = mode == Mode.SHELF ? shelf : checkout;
+        if (r == null) return;
+        switch (h) {
+            case 0: r.left = nx; r.top = ny; break;
+            case 1: r.right = nx; r.top = ny; break;
+            case 2: r.right = nx; r.bottom = ny; break;
+            case 3: r.left = nx; r.bottom = ny; break;
+        }
+    }
+
+    private float clamp01(float v) { return Math.max(0f, Math.min(1f, v)); }
 
     public RectF shelfRect() { return shelf; }
     public RectF checkoutRect() { return checkout; }
@@ -124,28 +177,34 @@ public class ZoneOverlayView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         int w = getWidth(), h = getHeight();
-        if (shelf != null) canvas.drawRect(toPx(shelf, w, h), shelfPaint);
-        if (checkout != null) canvas.drawRect(toPx(checkout, w, h), checkoutPaint);
-        if (doorLine != null) canvas.drawLine(doorLine[0] * w, doorLine[1] * h, doorLine[2] * w, doorLine[3] * h, doorPaint);
-        if (outsidePoint != null) canvas.drawCircle(outsidePoint[0] * w, outsidePoint[1] * h, 14, doorPaint);
-        if (dragging) {
-            RectF r = new RectF(Math.min(startX, curX) * w, Math.min(startY, curY) * h, Math.max(startX, curX) * w, Math.max(startY, curY) * h);
-            Paint p = mode == Mode.SHELF ? shelfPaint : checkoutPaint;
-            canvas.drawRect(r, p);
+        if (shelf != null) drawRectWithHandles(canvas, shelf, w, h, shelfPaint, mode == Mode.SHELF);
+        if (checkout != null) drawRectWithHandles(canvas, checkout, w, h, checkoutPaint, mode == Mode.CHECKOUT);
+        if (doorLine != null) {
+            canvas.drawLine(doorLine[0] * w, doorLine[1] * h, doorLine[2] * w, doorLine[3] * h, doorPaint);
+            if (mode == Mode.DOOR) {
+                canvas.drawCircle(doorLine[0] * w, doorLine[1] * h, 18, handlePaint);
+                canvas.drawCircle(doorLine[2] * w, doorLine[3] * h, 18, handlePaint);
+            }
         }
+        if (outsidePoint != null) canvas.drawCircle(outsidePoint[0] * w, outsidePoint[1] * h, 14, doorPaint);
         canvas.drawText(hint(), 20, 48, textPaint);
+    }
+
+    private void drawRectWithHandles(Canvas canvas, RectF n, int w, int h, Paint fill, boolean active) {
+        RectF px = new RectF(n.left * w, n.top * h, n.right * w, n.bottom * h);
+        canvas.drawRect(px, fill);
+        if (!active) return;
+        float[][] corners = {{px.left, px.top}, {px.right, px.top}, {px.right, px.bottom}, {px.left, px.bottom}};
+        for (float[] c : corners) canvas.drawCircle(c[0], c[1], 18, handlePaint);
     }
 
     private String hint() {
         switch (mode) {
-            case SHELF: return "اسحب إصبعك لتحديد منطقة الرف";
-            case CHECKOUT: return "اسحب إصبعك لتحديد منطقة الدفع (الكاشير)";
-            case DOOR: return doorLine == null ? "اسحب خطًا عند الباب" : "اضغط نقطة خارج الباب";
-            default: return "تم ✓";
+            case SHELF: return "اسحب زوايا المربع الأصفر فوق الرف، ثم اضغط «التالي»";
+            case CHECKOUT: return "اسحب زوايا المربع الأزرق فوق منطقة الدفع، أو اضغط «تخطي»";
+            case DOOR: return "اسحب طرفي الخط الأحمر على الباب، ثم اضغط «التالي»";
+            case OUTSIDE: return "اضغط نقطة واحدة خارج الباب";
+            default: return "تم ✓ — لا تحرك الهاتف بعد الآن";
         }
-    }
-
-    private RectF toPx(RectF n, int w, int h) {
-        return new RectF(n.left * w, n.top * h, n.right * w, n.bottom * h);
     }
 }
