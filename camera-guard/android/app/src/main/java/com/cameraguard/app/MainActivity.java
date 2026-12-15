@@ -204,12 +204,13 @@ public class MainActivity extends Activity {
     }
 
     private void showMenu() {
-        final String[] items = {"ربط الهاتف بالموقع", "تغيير عنوان الخادم", "السماح بالعمل في الخلفية (البطارية)", "إيقاف الإشعارات", "تشغيل الإشعارات"};
+        final String[] items = {"ربط الهاتف بالموقع", "🚨 الحارس الذاتي (بدون حاسوب)", "تغيير عنوان الخادم", "السماح بالعمل في الخلفية (البطارية)", "إيقاف الإشعارات", "تشغيل الإشعارات"};
         new AlertDialog.Builder(this).setItems(items, (d, which) -> {
             if (which == 0) showCloudSetup();
-            else if (which == 1) showSetup(true);
-            else if (which == 2) startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-            else if (which == 3) stopService(new Intent(this, AlertService.class));
+            else if (which == 1) startActivity(new Intent(this, SelfGuardActivity.class));
+            else if (which == 2) showSetup(true);
+            else if (which == 3) startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            else if (which == 4) stopService(new Intent(this, AlertService.class));
             else startAlerts();
         }).show();
     }

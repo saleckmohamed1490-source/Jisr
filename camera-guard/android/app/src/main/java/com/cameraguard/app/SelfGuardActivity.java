@@ -1,0 +1,291 @@
+package com.cameraguard.app;
+
+import android.annotation.SuppressLint;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Size;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.camera.core.CameraSelector;
+import androidx.camera.core.ImageAnalysis;
+import androidx.camera.core.ImageProxy;
+import androidx.camera.core.Preview;
+import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.camera.view.PreviewView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.pose.Pose;
+import com.google.mlkit.vision.pose.PoseDetection;
+import com.google.mlkit.vision.pose.PoseDetector;
+import com.google.mlkit.vision.pose.PoseLandmark;
+import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * الحارس الذاتي: كاميرا الهاتف + كشف الجسم على الهاتف نفسه (بلا حاسوب وبلا إنترنت)،
+ * يرسم المستخدم مناطق الرف والدفع والباب، ثم يُصدر إنذارًا صوتيًا محليًا عند سرقة محتملة.
+ */
+public class SelfGuardActivity extends android.app.Activity {
+
+    private PreviewView previewView;
+    private ZoneOverlayView overlay;
+    private LinearLayout setupBar, alarmBar;
+    private TextView statusText;
+    private Button startBtn;
+
+    private final ExecutorService analysisExecutor = Executors.newSingleThreadExecutor();
+    private PoseDetector poseDetector;
+    private GuardEngine engine;
+    private long lastFrameNanos = 0;
+    private volatile boolean guarding = false;
+
+    private MediaPlayer siren;
+    private Vibrator vibrator;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+
+        previewView = new PreviewView(this);
+        root.addView(previewView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        overlay = new ZoneOverlayView(this, null);
+        root.addView(overlay, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        setupBar = buildSetupBar();
+        root.addView(setupBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+
+        alarmBar = buildAlarmBar();
+        alarmBar.setVisibility(View.GONE);
+        root.addView(alarmBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        setContentView(root);
+
+        vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        overlay.setListener(this::onZoneModeChanged);
+
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.CAMERA}, 10);
+        } else {
+            startCamera();
+        }
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private LinearLayout buildSetupBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setPadding(dp(16), dp(10), dp(16), dp(20));
+        statusText = new TextView(this);
+        statusText.setTextColor(Color.WHITE);
+        statusText.setTextSize(15);
+        statusText.setGravity(Gravity.CENTER);
+        statusText.setText("ارسم منطقة الرف، ثم الدفع، ثم خط الباب");
+        bar.addView(statusText);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        Button undo = new Button(this);
+        undo.setText("تراجع");
+        undo.setOnClickListener(v -> overlay.undo());
+        row.addView(undo);
+        Button reset = new Button(this);
+        reset.setText("إعادة ضبط");
+        reset.setOnClickListener(v -> overlay.reset());
+        row.addView(reset);
+        startBtn = new Button(this);
+        startBtn.setText("ابدأ الحراسة");
+        startBtn.setEnabled(false);
+        startBtn.setOnClickListener(v -> startGuarding());
+        row.addView(startBtn);
+        bar.addView(row);
+        return bar;
+    }
+
+    private LinearLayout buildAlarmBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setGravity(Gravity.CENTER);
+        bar.setBackgroundColor(Color.parseColor("#CCB00020"));
+        TextView t = new TextView(this);
+        t.setText("⚠️ تنبيه: سرقة محتملة");
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(26);
+        t.setGravity(Gravity.CENTER);
+        bar.addView(t);
+        Button stop = new Button(this);
+        stop.setText("إيقاف الإنذار ومتابعة الحراسة");
+        stop.setOnClickListener(v -> clearAlarm());
+        bar.addView(stop);
+        return bar;
+    }
+
+    private void onZoneModeChanged(ZoneOverlayView.Mode m) {
+        runOnUiThread(() -> {
+            startBtn.setEnabled(overlay.isComplete());
+            switch (m) {
+                case SHELF: statusText.setText("ارسم منطقة الرف"); break;
+                case CHECKOUT: statusText.setText("ارسم منطقة الدفع (أو اضغط «ابدأ» بلا دفع)"); break;
+                case DOOR: statusText.setText("ارسم خط الباب، ثم اضغط نقطة خارجه"); break;
+                case DONE: statusText.setText("تم تحديد المناطق ✓"); break;
+            }
+        });
+    }
+
+    private void startGuarding() {
+        List<GuardEngine.Pt> shelf = rectToPoly(overlay.shelfRect());
+        List<GuardEngine.Pt> checkout = overlay.checkoutRect() == null ? null : rectToPoly(overlay.checkoutRect());
+        float[] door = overlay.doorLine();
+        float[] outp = overlay.outsidePoint();
+        GuardEngine.Config cfg = new GuardEngine.Config(
+                shelf, checkout,
+                new GuardEngine.Pt(door[0], door[1]), new GuardEngine.Pt(door[2], door[3]),
+                new GuardEngine.Pt(outp[0], outp[1]));
+        engine = new GuardEngine(cfg);
+        lastFrameNanos = 0;
+        guarding = true;
+        setupBar.setVisibility(View.GONE);
+        statusText.setText("الحراسة تعمل");
+    }
+
+    private List<GuardEngine.Pt> rectToPoly(android.graphics.RectF r) {
+        List<GuardEngine.Pt> p = new ArrayList<>();
+        p.add(new GuardEngine.Pt(r.left, r.top));
+        p.add(new GuardEngine.Pt(r.right, r.top));
+        p.add(new GuardEngine.Pt(r.right, r.bottom));
+        p.add(new GuardEngine.Pt(r.left, r.bottom));
+        return p;
+    }
+
+    @SuppressLint("UnsafeOptInUsageError")
+    private void startCamera() {
+        PoseDetectorOptions options = new PoseDetectorOptions.Builder()
+                .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
+                .build();
+        poseDetector = PoseDetection.getClient(options);
+
+        ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
+        future.addListener(() -> {
+            try {
+                ProcessCameraProvider provider = future.get();
+                Preview preview = new Preview.Builder().build();
+                preview.setSurfaceProvider(previewView.getSurfaceProvider());
+
+                ImageAnalysis analysis = new ImageAnalysis.Builder()
+                        .setTargetResolution(new Size(480, 640))
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build();
+                analysis.setAnalyzer(analysisExecutor, this::analyzeFrame);
+
+                CameraSelector selector = CameraSelector.DEFAULT_BACK_CAMERA;
+                provider.unbindAll();
+                provider.bindToLifecycle(this, selector, preview, analysis);
+            } catch (ExecutionException | InterruptedException ignored) { }
+        }, ContextCompat.getMainExecutor(this));
+    }
+
+    @SuppressWarnings("UnsafeOptInUsageError")
+    private void analyzeFrame(@NonNull ImageProxy image) {
+        if (image.getImage() == null) { image.close(); return; }
+        InputImage input = InputImage.fromMediaImage(image.getImage(), image.getImageInfo().getRotationDegrees());
+        // ملاحظة مهمة: مواضع نقاط الجسم التي يُرجعها ML Kit مُعطاة بالنسبة لإطار
+        // الصورة الأصلي (قبل تدويره)، فنُطبّعها على أبعاد الصورة الأصلية لا المعروضة.
+        int w = input.getWidth(), h = input.getHeight();
+        poseDetector.process(input)
+                .addOnSuccessListener(pose -> onPose(pose, w, h))
+                .addOnCompleteListener(t -> image.close());
+    }
+
+    private void onPose(Pose pose, int w, int h) {
+        if (!guarding || engine == null) return;
+        PoseLandmark la = pose.getPoseLandmark(PoseLandmark.LEFT_ANKLE);
+        PoseLandmark ra = pose.getPoseLandmark(PoseLandmark.RIGHT_ANKLE);
+        PoseLandmark lw = pose.getPoseLandmark(PoseLandmark.LEFT_WRIST);
+        PoseLandmark rw = pose.getPoseLandmark(PoseLandmark.RIGHT_WRIST);
+        if (la == null && ra == null) return;
+
+        float fx, fy;
+        if (la != null && ra != null) { fx = (la.getPosition().x + ra.getPosition().x) / 2f; fy = (la.getPosition().y + ra.getPosition().y) / 2f; }
+        else if (la != null) { fx = la.getPosition().x; fy = la.getPosition().y; }
+        else { fx = ra.getPosition().x; fy = ra.getPosition().y; }
+
+        List<GuardEngine.Pt> wrists = new ArrayList<>();
+        if (lw != null) wrists.add(new GuardEngine.Pt(lw.getPosition().x / w, lw.getPosition().y / h));
+        if (rw != null) wrists.add(new GuardEngine.Pt(rw.getPosition().x / w, rw.getPosition().y / h));
+
+        long now = System.nanoTime();
+        double dt = lastFrameNanos == 0 ? 0.1 : Math.min(0.5, (now - lastFrameNanos) / 1_000_000_000.0);
+        lastFrameNanos = now;
+
+        boolean alarm = engine.update(new GuardEngine.Pt(fx / w, fy / h), wrists, dt);
+        if (alarm) runOnUiThread(this::raiseAlarm);
+    }
+
+    private void raiseAlarm() {
+        alarmBar.setVisibility(View.VISIBLE);
+        if (vibrator != null) {
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(VibrationEffect.createWaveform(new long[]{0, 500, 200, 500, 200, 500}, 0));
+            } else {
+                vibrator.vibrate(new long[]{0, 500, 200, 500}, 0);
+            }
+        }
+        try {
+            siren = new MediaPlayer();
+            siren.setAudioStreamType(AudioManager.STREAM_ALARM);
+            siren.setDataSource(this, RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM));
+            siren.setLooping(true);
+            siren.prepare();
+            siren.start();
+        } catch (Exception ignored) { }
+    }
+
+    private void clearAlarm() {
+        alarmBar.setVisibility(View.GONE);
+        if (vibrator != null) vibrator.cancel();
+        if (siren != null) { siren.stop(); siren.release(); siren = null; }
+        if (engine != null) engine.reset();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, @NonNull String[] perms, @NonNull int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == 10 && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startCamera();
+        else finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        clearAlarm();
+        analysisExecutor.shutdown();
+        if (poseDetector != null) poseDetector.close();
+    }
+}
