@@ -30,6 +30,10 @@ public class ZoneOverlayView extends View {
     private int dragHandle = -1; // 0..3 لمربع (الزوايا)، 0/1 لخط الباب
     private static final float HANDLE_R = 0.035f; // نصف قطر نقطة اللمس (نسبي لأصغر بُعد)
 
+    private float anchorDx = 0, anchorDy = 0; // إزاحة تعويض ميل الهاتف أثناء الحراسة فقط
+
+    public void setAnchorOffset(float dx, float dy) { anchorDx = dx; anchorDy = dy; postInvalidate(); }
+
     private final Paint shelfPaint = paint(0x66FFD400);
     private final Paint checkoutPaint = paint(0x663D7BFF);
     private final Paint doorPaint = paint(0xFFFF3B30);
@@ -178,23 +182,27 @@ public class ZoneOverlayView extends View {
         super.onDraw(canvas);
         int w = getWidth(), h = getHeight();
         boolean review = mode == Mode.DONE;
+        // تعويض ميل الهاتف لا يُطبَّق إلا أثناء الحراسة الفعلية (DONE)، لا أثناء ضبط المناطق.
+        float dx = review ? anchorDx : 0f, dy = review ? anchorDy : 0f;
         // يظهر شكل واحد فقط في كل خطوة (المرحلة الحالية)، وتظهر كل الأشكال معًا للمراجعة بعد الانتهاء فقط.
-        if (review || mode == Mode.SHELF) drawRectWithHandles(canvas, shelf, w, h, shelfPaint, mode == Mode.SHELF);
-        if ((review || mode == Mode.CHECKOUT) && checkout != null) drawRectWithHandles(canvas, checkout, w, h, checkoutPaint, mode == Mode.CHECKOUT);
+        if (review || mode == Mode.SHELF) drawRectWithHandles(canvas, shelf, w, h, dx, dy, shelfPaint, mode == Mode.SHELF);
+        if ((review || mode == Mode.CHECKOUT) && checkout != null) drawRectWithHandles(canvas, checkout, w, h, dx, dy, checkoutPaint, mode == Mode.CHECKOUT);
         if (review || mode == Mode.DOOR || mode == Mode.OUTSIDE) {
-            canvas.drawLine(doorLine[0] * w, doorLine[1] * h, doorLine[2] * w, doorLine[3] * h, doorPaint);
-            canvas.drawText("🚪 الباب", (doorLine[0] + doorLine[2]) / 2 * w, (doorLine[1] + doorLine[3]) / 2 * h - 24, textPaint);
+            float x1 = (doorLine[0] + dx) * w, y1 = (doorLine[1] + dy) * h;
+            float x2 = (doorLine[2] + dx) * w, y2 = (doorLine[3] + dy) * h;
+            canvas.drawLine(x1, y1, x2, y2, doorPaint);
+            canvas.drawText("🚪 الباب", (x1 + x2) / 2, (y1 + y2) / 2 - 24, textPaint);
             if (mode == Mode.DOOR) {
-                canvas.drawCircle(doorLine[0] * w, doorLine[1] * h, 18, handlePaint);
-                canvas.drawCircle(doorLine[2] * w, doorLine[3] * h, 18, handlePaint);
+                canvas.drawCircle(x1, y1, 18, handlePaint);
+                canvas.drawCircle(x2, y2, 18, handlePaint);
             }
         }
-        if (outsidePoint != null) canvas.drawCircle(outsidePoint[0] * w, outsidePoint[1] * h, 14, doorPaint);
+        if (outsidePoint != null) canvas.drawCircle((outsidePoint[0] + dx) * w, (outsidePoint[1] + dy) * h, 14, doorPaint);
         canvas.drawText(hint(), 20, 48, textPaint);
     }
 
-    private void drawRectWithHandles(Canvas canvas, RectF n, int w, int h, Paint fill, boolean active) {
-        RectF px = new RectF(n.left * w, n.top * h, n.right * w, n.bottom * h);
+    private void drawRectWithHandles(Canvas canvas, RectF n, int w, int h, float dx, float dy, Paint fill, boolean active) {
+        RectF px = new RectF((n.left + dx) * w, (n.top + dy) * h, (n.right + dx) * w, (n.bottom + dy) * h);
         canvas.drawRect(px, fill);
         if (!active) return;
         float[][] corners = {{px.left, px.top}, {px.right, px.top}, {px.right, px.bottom}, {px.left, px.bottom}};

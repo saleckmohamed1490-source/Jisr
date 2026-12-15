@@ -3,6 +3,10 @@ package com.cameraguard.app;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.os.Build;
@@ -50,7 +54,7 @@ import java.util.concurrent.Executors;
  * الحارس الذاتي: كاميرا الهاتف + كشف الجسم على الهاتف نفسه (بلا حاسوب وبلا إنترنت)،
  * يرسم المستخدم مناطق الرف والدفع والباب، ثم يُصدر إنذارًا صوتيًا محليًا عند سرقة محتملة.
  */
-public class SelfGuardActivity extends ComponentActivity {
+public class SelfGuardActivity extends ComponentActivity implements SensorEventListener {
 
     private PreviewView previewView;
     private ZoneOverlayView overlay;
@@ -69,6 +73,19 @@ public class SelfGuardActivity extends ComponentActivity {
     private boolean sirenHigh = false;
     private final Runnable sirenStep = this::stepSiren;
     private Vibrator vibrator;
+
+    // تعويض ميل الهاتف: يقيس دوران الهاتف منذ ضبط المناطق بحساسات الجيروسكوب،
+    // ويزيح الأشكال/نقاط الكشف تلقائيًا بنفس المقدار حتى تبقى فوق مكانها الحقيقي.
+    // هذا يعالج فقط اهتزاز/ميل الهاتف وهو في مكانه؛ أما نقله لمكان آخر فيتطلب إعادة ضبط المناطق.
+    private SensorManager sensorManager;
+    private Sensor rotationSensor;
+    private final float[] rotMatrix = new float[9];
+    private final float[] orientation = new float[3];
+    private boolean baselineSet = false;
+    private float baseAzimuth, basePitch;
+    private static final float HFOV_RAD = (float) Math.toRadians(65);
+    private static final float VFOV_RAD = (float) Math.toRadians(50);
+    private volatile float shiftX = 0f, shiftY = 0f;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -92,6 +109,8 @@ public class SelfGuardActivity extends ComponentActivity {
         setContentView(root);
 
         vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         overlay.setListener(this::onZoneModeChanged);
         onZoneModeChanged(overlay.getMode());
 
@@ -171,7 +190,7 @@ public class SelfGuardActivity extends ComponentActivity {
                 case CHECKOUT: statusText.setText("اسحب أطراف الشبكة لتحديد منطقة الدفع، أو اضغط «تخطي»"); break;
                 case DOOR: statusText.setText("اسحب طرفي الخط لتحديده على الباب"); break;
                 case OUTSIDE: statusText.setText("اضغط نقطة واحدة خارج الباب"); break;
-                case DONE: statusText.setText("تم تحديد المناطق ✓ — ثبّت الهاتف ولا تحركه"); break;
+                case DONE: statusText.setText("تم تحديد المناطق ✓ — الأشكال تتبع ميل الهاتف تلقائيًا"); break;
             }
         });
     }
@@ -188,9 +207,33 @@ public class SelfGuardActivity extends ComponentActivity {
         engine = new GuardEngine(cfg);
         lastFrameNanos = 0;
         guarding = true;
+        baselineSet = false;
+        shiftX = 0f; shiftY = 0f;
+        if (rotationSensor != null) sensorManager.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI);
         setupBar.setVisibility(View.GONE);
         statusText.setText("الحراسة تعمل");
     }
+
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+        SensorManager.getRotationMatrixFromVector(rotMatrix, event.values);
+        SensorManager.getOrientation(rotMatrix, orientation);
+        float azimuth = orientation[0], pitch = orientation[1];
+        if (!baselineSet) { baseAzimuth = azimuth; basePitch = pitch; baselineSet = true; return; }
+        float dAz = azimuth - baseAzimuth;
+        if (dAz > Math.PI) dAz -= (float) (2 * Math.PI);
+        if (dAz < -Math.PI) dAz += (float) (2 * Math.PI);
+        float dPitch = pitch - basePitch;
+        float sx = clamp(-dAz / HFOV_RAD, -0.4f, 0.4f);
+        float sy = clamp(-dPitch / VFOV_RAD, -0.4f, 0.4f);
+        shiftX = sx; shiftY = sy;
+        overlay.setAnchorOffset(sx, sy);
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) { }
+
+    private static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(hi, v)); }
 
     private List<GuardEngine.Pt> rectToPoly(android.graphics.RectF r) {
         List<GuardEngine.Pt> p = new ArrayList<>();
@@ -253,15 +296,16 @@ public class SelfGuardActivity extends ComponentActivity {
         else if (la != null) { fx = la.getPosition().x; fy = la.getPosition().y; }
         else { fx = ra.getPosition().x; fy = ra.getPosition().y; }
 
+        float sx = shiftX, sy = shiftY;
         List<GuardEngine.Pt> wrists = new ArrayList<>();
-        if (lw != null) wrists.add(new GuardEngine.Pt(lw.getPosition().x / w, lw.getPosition().y / h));
-        if (rw != null) wrists.add(new GuardEngine.Pt(rw.getPosition().x / w, rw.getPosition().y / h));
+        if (lw != null) wrists.add(new GuardEngine.Pt(lw.getPosition().x / w - sx, lw.getPosition().y / h - sy));
+        if (rw != null) wrists.add(new GuardEngine.Pt(rw.getPosition().x / w - sx, rw.getPosition().y / h - sy));
 
         long now = System.nanoTime();
         double dt = lastFrameNanos == 0 ? 0.1 : Math.min(0.5, (now - lastFrameNanos) / 1_000_000_000.0);
         lastFrameNanos = now;
 
-        boolean alarm = engine.update(new GuardEngine.Pt(fx / w, fy / h), wrists, dt);
+        boolean alarm = engine.update(new GuardEngine.Pt(fx / w - sx, fy / h - sy), wrists, dt);
         if (alarm) runOnUiThread(this::raiseAlarm);
     }
 
@@ -309,6 +353,7 @@ public class SelfGuardActivity extends ComponentActivity {
     protected void onDestroy() {
         super.onDestroy();
         clearAlarm();
+        if (sensorManager != null) sensorManager.unregisterListener(this);
         analysisExecutor.shutdown();
         if (poseDetector != null) poseDetector.close();
     }
