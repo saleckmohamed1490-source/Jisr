@@ -49,7 +49,7 @@ public class ZoneOverlayView extends View {
     private void initDefaults() {
         shelf = new RectF(0.12f, 0.35f, 0.88f, 0.60f);
         checkout = new RectF(0.12f, 0.68f, 0.88f, 0.88f);
-        doorLine = new float[]{0.15f, 0.15f, 0.85f, 0.15f};
+        doorLine = new float[]{0.15f, 0.92f, 0.85f, 0.92f};
     }
 
     private static Paint paint(int color) {
@@ -177,10 +177,13 @@ public class ZoneOverlayView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         int w = getWidth(), h = getHeight();
-        if (shelf != null) drawRectWithHandles(canvas, shelf, w, h, shelfPaint, mode == Mode.SHELF);
-        if (checkout != null) drawRectWithHandles(canvas, checkout, w, h, checkoutPaint, mode == Mode.CHECKOUT);
-        if (doorLine != null) {
+        boolean review = mode == Mode.DONE;
+        // يظهر شكل واحد فقط في كل خطوة (المرحلة الحالية)، وتظهر كل الأشكال معًا للمراجعة بعد الانتهاء فقط.
+        if (review || mode == Mode.SHELF) drawRectWithHandles(canvas, shelf, w, h, shelfPaint, mode == Mode.SHELF);
+        if ((review || mode == Mode.CHECKOUT) && checkout != null) drawRectWithHandles(canvas, checkout, w, h, checkoutPaint, mode == Mode.CHECKOUT);
+        if (review || mode == Mode.DOOR || mode == Mode.OUTSIDE) {
             canvas.drawLine(doorLine[0] * w, doorLine[1] * h, doorLine[2] * w, doorLine[3] * h, doorPaint);
+            canvas.drawText("🚪 الباب", (doorLine[0] + doorLine[2]) / 2 * w, (doorLine[1] + doorLine[3]) / 2 * h - 24, textPaint);
             if (mode == Mode.DOOR) {
                 canvas.drawCircle(doorLine[0] * w, doorLine[1] * h, 18, handlePaint);
                 canvas.drawCircle(doorLine[2] * w, doorLine[3] * h, 18, handlePaint);
