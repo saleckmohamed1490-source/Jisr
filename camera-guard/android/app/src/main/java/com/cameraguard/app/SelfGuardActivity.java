@@ -4,10 +4,11 @@ import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioManager;
-import android.media.MediaPlayer;
-import android.media.RingtoneManager;
+import android.media.ToneGenerator;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.util.Size;
@@ -63,7 +64,10 @@ public class SelfGuardActivity extends ComponentActivity {
     private long lastFrameNanos = 0;
     private volatile boolean guarding = false;
 
-    private MediaPlayer siren;
+    private ToneGenerator siren;
+    private final Handler sirenHandler = new Handler(Looper.getMainLooper());
+    private boolean sirenHigh = false;
+    private final Runnable sirenStep = this::stepSiren;
     private Vibrator vibrator;
 
     @Override
@@ -271,19 +275,26 @@ public class SelfGuardActivity extends ComponentActivity {
             }
         }
         try {
-            siren = new MediaPlayer();
-            siren.setAudioStreamType(AudioManager.STREAM_ALARM);
-            siren.setDataSource(this, RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM));
-            siren.setLooping(true);
-            siren.prepare();
-            siren.start();
-        } catch (Exception ignored) { }
+            siren = new ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME);
+        } catch (Exception ignored) { siren = null; }
+        sirenHigh = false;
+        sirenHandler.removeCallbacks(sirenStep);
+        sirenHandler.post(sirenStep);
+    }
+
+    /** إنذار صفارة متناوبة بين نغمتين (حاد/منخفض) بدل صوت المكالمة، حتى لا يُشتبه بأنه اتصال وارد. */
+    private void stepSiren() {
+        if (siren == null) return;
+        siren.startTone(sirenHigh ? ToneGenerator.TONE_CDMA_HIGH_L : ToneGenerator.TONE_CDMA_LOW_L, 350);
+        sirenHigh = !sirenHigh;
+        sirenHandler.postDelayed(sirenStep, 350);
     }
 
     private void clearAlarm() {
         alarmBar.setVisibility(View.GONE);
         if (vibrator != null) vibrator.cancel();
-        if (siren != null) { siren.stop(); siren.release(); siren = null; }
+        sirenHandler.removeCallbacks(sirenStep);
+        if (siren != null) { siren.release(); siren = null; }
         if (engine != null) engine.reset();
     }
 
