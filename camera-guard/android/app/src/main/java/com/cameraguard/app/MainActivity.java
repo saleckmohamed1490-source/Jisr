@@ -100,6 +100,10 @@ public class MainActivity extends Activity {
         link.setText("🔗 ربط الهاتف بالموقع (للبحث عن الكاميرات)");
         link.setOnClickListener(v -> showCloudSetup());
         box.addView(link);
+        Button guard = new Button(this);
+        guard.setText("🚨 الحارس الذاتي (بدون حاسوب)");
+        guard.setOnClickListener(v -> startActivity(new Intent(this, SelfGuardActivity.class)));
+        box.addView(guard);
         if (canCancel && !prefs.getString(KEY_URL, "").isEmpty()) {
             Button cancel = new Button(this);
             cancel.setText("رجوع");
