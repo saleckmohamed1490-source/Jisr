@@ -23,7 +23,7 @@ public class GuardEngine {
         public List<Pt> checkout;     // مضلع منطقة الدفع (اختياري: قد يكون فارغًا)
         public Pt exitA, exitB;       // خط الباب
         public Pt outsidePoint;       // نقطة تقع خارج الباب، لتحديد اتجاه الخروج
-        public double pickSeconds = 0.8;
+        public double pickSeconds = 0.3; // لمسة سريعة تكفي لتُحتسب أخذًا؛ ليس المطلوب إبقاء اليد ثوانٍ طويلة
         public double paySeconds = 3.0;
         public int minPickups = 1;
 
