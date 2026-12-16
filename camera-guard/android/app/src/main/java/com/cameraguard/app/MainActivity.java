@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         String url = prefs.getString(KEY_URL, "");
         if (url.isEmpty()) showSetup(false); else showWeb(url);
+        UpdateChecker.check(this);
     }
 
     static String normalize(String s) {

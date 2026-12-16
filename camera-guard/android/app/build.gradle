@@ -7,8 +7,27 @@ android {
         applicationId 'com.cameraguard.app'
         minSdk 26
         targetSdk 34
-        versionCode 1
+        // يُمرَّر من GitHub Actions (رقم تشغيل متزايد) حتى يقدر التطبيق يكتشف وجود نسخة أحدث على الخادم.
+        versionCode (project.hasProperty('buildVersionCode') ? (project.property('buildVersionCode') as Integer) : 1)
         versionName '1.0'
+    }
+    // مفتاح توقيع ثابت (وليس المفتاح العشوائي الذي يُنشئه كل تشغيل CI جديد) حتى تُثبَّت كل نسخة
+    // جديدة فوق القديمة مباشرة بلا حاجة لحذف التطبيق أولًا.
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+    buildFeatures {
+        buildConfig true
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

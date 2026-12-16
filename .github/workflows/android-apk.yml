@@ -23,7 +23,7 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         working-directory: camera-guard/android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug -PbuildVersionCode=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: camera-guard-apk
@@ -34,4 +34,4 @@ jobs:
         run: |
           cp camera-guard/android/app/build/outputs/apk/debug/app-debug.apk Vigil.apk
           gh release delete apk-latest --cleanup-tag --yes || true
-          gh release create apk-latest Vigil.apk --title "Vigil (Android)" --notes "Direct APK download" --latest
+          gh release create apk-latest Vigil.apk --title "Vigil (Android)" --notes "versionCode:${{ github.run_number }}" --latest
