@@ -284,23 +284,32 @@ public class SelfGuardActivity extends ComponentActivity implements SensorEventL
                 .addOnCompleteListener(t -> image.close());
     }
 
+    // تحت هذه النسبة، نعتبر أن ML Kit غير واثق من موضع النقطة (مثلًا الكاميرا قريبة جدًا
+    // من الجسم أو الصورة ضبابية) فنتجاهلها بدل استخدام موضع عشوائي يسبب تنبيهات كاذبة.
+    private static final float MIN_LIKELIHOOD = 0.6f;
+
+    private boolean sure(PoseLandmark lm) {
+        return lm != null && lm.getInFrameLikelihood() >= MIN_LIKELIHOOD;
+    }
+
     private void onPose(Pose pose, int w, int h) {
         if (!guarding || engine == null) return;
         PoseLandmark la = pose.getPoseLandmark(PoseLandmark.LEFT_ANKLE);
         PoseLandmark ra = pose.getPoseLandmark(PoseLandmark.RIGHT_ANKLE);
         PoseLandmark lw = pose.getPoseLandmark(PoseLandmark.LEFT_WRIST);
         PoseLandmark rw = pose.getPoseLandmark(PoseLandmark.RIGHT_WRIST);
-        if (la == null && ra == null) return;
+        boolean laOk = sure(la), raOk = sure(ra);
+        if (!laOk && !raOk) return;
 
         float fx, fy;
-        if (la != null && ra != null) { fx = (la.getPosition().x + ra.getPosition().x) / 2f; fy = (la.getPosition().y + ra.getPosition().y) / 2f; }
-        else if (la != null) { fx = la.getPosition().x; fy = la.getPosition().y; }
+        if (laOk && raOk) { fx = (la.getPosition().x + ra.getPosition().x) / 2f; fy = (la.getPosition().y + ra.getPosition().y) / 2f; }
+        else if (laOk) { fx = la.getPosition().x; fy = la.getPosition().y; }
         else { fx = ra.getPosition().x; fy = ra.getPosition().y; }
 
         float sx = shiftX, sy = shiftY;
         List<GuardEngine.Pt> wrists = new ArrayList<>();
-        if (lw != null) wrists.add(new GuardEngine.Pt(lw.getPosition().x / w - sx, lw.getPosition().y / h - sy));
-        if (rw != null) wrists.add(new GuardEngine.Pt(rw.getPosition().x / w - sx, rw.getPosition().y / h - sy));
+        if (sure(lw)) wrists.add(new GuardEngine.Pt(lw.getPosition().x / w - sx, lw.getPosition().y / h - sy));
+        if (sure(rw)) wrists.add(new GuardEngine.Pt(rw.getPosition().x / w - sx, rw.getPosition().y / h - sy));
 
         long now = System.nanoTime();
         double dt = lastFrameNanos == 0 ? 0.1 : Math.min(0.5, (now - lastFrameNanos) / 1_000_000_000.0);
