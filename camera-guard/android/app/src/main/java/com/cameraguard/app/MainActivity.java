@@ -105,6 +105,10 @@ public class MainActivity extends Activity {
         guard.setText("🚨 الحارس الذاتي (بدون حاسوب)");
         guard.setOnClickListener(v -> startActivity(new Intent(this, SelfGuardActivity.class)));
         box.addView(guard);
+        Button arGuard = new Button(this);
+        arGuard.setText("📍 الحارس الذاتي AR (المناطق تثبت بمكانها الحقيقي)");
+        arGuard.setOnClickListener(v -> startActivity(new Intent(this, ArGuardActivity.class)));
+        box.addView(arGuard);
         if (canCancel && !prefs.getString(KEY_URL, "").isEmpty()) {
             Button cancel = new Button(this);
             cancel.setText("رجوع");
@@ -209,13 +213,14 @@ public class MainActivity extends Activity {
     }
 
     private void showMenu() {
-        final String[] items = {"ربط الهاتف بالموقع", "🚨 الحارس الذاتي (بدون حاسوب)", "تغيير عنوان الخادم", "السماح بالعمل في الخلفية (البطارية)", "إيقاف الإشعارات", "تشغيل الإشعارات"};
+        final String[] items = {"ربط الهاتف بالموقع", "🚨 الحارس الذاتي (بدون حاسوب)", "📍 الحارس الذاتي AR (تثبيت حقيقي)", "تغيير عنوان الخادم", "السماح بالعمل في الخلفية (البطارية)", "إيقاف الإشعارات", "تشغيل الإشعارات"};
         new AlertDialog.Builder(this).setItems(items, (d, which) -> {
             if (which == 0) showCloudSetup();
             else if (which == 1) startActivity(new Intent(this, SelfGuardActivity.class));
-            else if (which == 2) showSetup(true);
-            else if (which == 3) startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-            else if (which == 4) stopService(new Intent(this, AlertService.class));
+            else if (which == 2) startActivity(new Intent(this, ArGuardActivity.class));
+            else if (which == 3) showSetup(true);
+            else if (which == 4) startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            else if (which == 5) stopService(new Intent(this, AlertService.class));
             else startAlerts();
         }).show();
     }

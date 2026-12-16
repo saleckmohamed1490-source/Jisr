@@ -35,6 +35,15 @@
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <activity
+            android:name=".ArGuardActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <!-- "optional": يعمل التطبيق حتى على هاتف لا يدعم ARCore (تظهر رسالة بدل التعطل). -->
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+
         <service
             android:name=".AlertService"
             android:exported="false"
