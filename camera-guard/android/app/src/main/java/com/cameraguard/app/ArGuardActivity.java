@@ -320,29 +320,25 @@ public class ArGuardActivity extends ComponentActivity implements GLSurfaceView.
                 session.configure(config);
                 cacheSensorOrientation();
             } catch (UnavailableArcoreNotInstalledException | UnavailableUserDeclinedInstallationException e) {
-                errorMessage = "يحتاج هذا الوضع تثبيت «خدمات Google Play للواقع المعزز» أولًا";
+                errorMessage = "يحتاج هذا الوضع خدمة AR من جوجل وهي غير متاحة هنا";
             } catch (UnavailableApkTooOldException e) {
-                errorMessage = "حدّث «خدمات Google Play للواقع المعزز» من المتجر";
+                errorMessage = "تحتاج خدمة AR على هذا الهاتف تحديثًا غير متاح";
             } catch (UnavailableSdkTooOldException e) {
-                errorMessage = "حدّث تطبيق Vigil لأحدث نسخة";
+                errorMessage = "حدّث تطبيق Vigil لأحدث نسخة أولًا";
             } catch (UnavailableDeviceNotCompatibleException e) {
-                errorMessage = "هذا الهاتف لا يدعم وضع AR — استخدم «الحارس الذاتي» العادي بدلًا منه";
+                errorMessage = "هذا الهاتف لا يدعم تقنية AR من جوجل";
             } catch (Exception e) {
                 errorMessage = "تعذّر تشغيل وضع AR على هذا الهاتف";
             }
             if (errorMessage != null) {
-                Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
-                session = null;
-                finish();
+                fallbackToGyroMode(errorMessage);
                 return;
             }
         }
         try {
             session.resume();
         } catch (CameraNotAvailableException e) {
-            Toast.makeText(this, "تعذّر فتح الكاميرا", Toast.LENGTH_LONG).show();
-            session = null;
-            finish();
+            fallbackToGyroMode("تعذّر فتح الكاميرا لوضع AR");
             return;
         }
         glView.onResume();
@@ -365,6 +361,17 @@ public class ArGuardActivity extends ComponentActivity implements GLSurfaceView.
         clearAlarm();
         if (session != null) session.close();
         if (poseDetector != null) poseDetector.close();
+    }
+
+    /**
+     * بديل تلقائي: إذا لم يدعم الهاتف وضع AR (جهاز غير مدعوم، خدمة جوجل غير متاحة، إلخ)
+     * ننتقل مباشرة للحارس الذاتي العادي (تعويض الميل بالجيروسكوب) بدل ترك المستخدم بلا شيء.
+     */
+    private void fallbackToGyroMode(String reason) {
+        Toast.makeText(this, reason + " — نستخدم الوضع العادي بدلًا منه", Toast.LENGTH_LONG).show();
+        session = null;
+        startActivity(new android.content.Intent(this, SelfGuardActivity.class));
+        finish();
     }
 
     private void cacheSensorOrientation() {
