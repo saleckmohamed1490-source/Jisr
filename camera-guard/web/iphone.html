@@ -1,0 +1,389 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070d1f">
+<title>Vigil — حارس الآيفون</title>
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+:root{--bg:#070d1f;--card:#0e1730;--line:#1c2a4d;--tx:#eef2fb;--mut:#8f9cbc;--gold:#e3c485;--gold2:#b8924a;--red:#ef4452}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;color:var(--tx)}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14px;font-family:inherit}
+.gold{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1d1403;box-shadow:0 8px 22px #b8924a44}
+.ghost{background:#13204199;border:1px solid #2a3b66;color:var(--tx)}
+.ghost:disabled{opacity:.4}
+#intro{position:fixed;inset:0;background:radial-gradient(900px 500px at 80% -10%,#1b3a8a40,transparent),radial-gradient(700px 500px at 0% 100%,#b8924a1f,transparent),var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;z-index:50}
+#intro h1{font-size:22px;margin:0 0 10px}
+#intro p{color:var(--mut);font-size:15px;line-height:1.9;max-width:380px;margin:0 0 22px}
+#intro .warn{color:#ff9aa4;font-size:13px;margin-top:14px}
+#intro button{width:100%;max-width:300px;padding:15px;font-size:16px}
+#stage{position:fixed;inset:0;display:none}
+video{display:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000c,transparent);display:flex;flex-direction:column;gap:10px;align-items:center;z-index:10}
+#bar .msg{font-size:14px;text-align:center;background:#000a;padding:8px 14px;border-radius:10px}
+#bar .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#bar .row button{padding:10px 14px;font-size:13px}
+#alarm{position:fixed;inset:0;background:#c21e2bdd;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:30;text-align:center;padding:24px}
+#alarm h2{font-size:30px;margin:0}
+#alarm button{padding:16px 26px;font-size:16px}
+#top{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;left:14px;display:flex;justify-content:space-between;z-index:10}
+#top .pill{background:#000a;padding:6px 12px;border-radius:20px;font-size:12px}
+.hide{display:none!important}
+</style></head>
+<body>
+
+<div id="intro">
+  <img src="logo.png" style="width:56px;height:56px;border-radius:14px;margin-bottom:14px" alt="">
+  <h1>📷 الآيفون كاميرا حارسة</h1>
+  <p>
+    حدّد منطقة الرف، منطقة الدفع (اختياري)، والباب — ثم اضغط «ابدأ الحراسة».
+    الآيفون سيراقب بنفسه ويصدر صفارة إذا أخذ أحد غرضًا وخرج من الباب دون أن يمر بمنطقة الدفع.
+    <br><br>
+    كل شيء يعمل داخل المتصفح نفسه، ولا تُرسل أي صورة لأي خادم.
+  </p>
+  <button class="gold" id="introGo">ابدأ الإعداد</button>
+  <div class="warn" id="introErr"></div>
+</div>
+
+<div id="stage">
+  <video id="v" autoplay playsinline muted></video>
+  <canvas id="cv"></canvas>
+  <div id="top">
+    <span class="pill" id="statePill">إعداد</span>
+    <span class="pill hide" id="loadPill">⏳ تحميل الكشف…</span>
+  </div>
+  <div id="bar">
+    <div class="msg" id="msg">اسحب على الشاشة لتحديد منطقة الرف</div>
+    <div class="row">
+      <button class="ghost" id="bUndo">تراجع</button>
+      <button class="ghost" id="bReset">إعادة ضبط</button>
+      <button class="ghost hide" id="bSkip">تخطي الدفع</button>
+      <button class="gold" id="bStart" disabled>ابدأ الحراسة</button>
+    </div>
+  </div>
+</div>
+
+<div id="alarm">
+  <h2>⚠️ تنبيه: سرقة محتملة</h2>
+  <button class="gold" id="bClear">إيقاف الإنذار ومتابعة الحراسة</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@latest/dist/pose-detection.min.js"></script>
+<script>
+/* ===== منطق الحراسة (نفس GuardEngine.java حرفيًا) ===== */
+function inside(poly, p){
+  let c=false; const n=poly.length;
+  for(let i=0;i<n;i++){
+    const a=poly[i], b=poly[(i+1)%n];
+    if((a.y>p.y)!==(b.y>p.y) && p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x) c=!c;
+  }
+  return c;
+}
+function side(a,b,p){
+  const v=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+  return v>0?1:(v<0?-1:0);
+}
+class GuardEngine{
+  constructor(cfg){
+    this.cfg=cfg;
+    this.outSign=side(cfg.exitA,cfg.exitB,cfg.outsidePoint);
+    this.reset();
+  }
+  reset(){ this.shelfDwell=0; this.payDwell=0; this.pickups=0; this.lastSide=0; this.alarmed=false; }
+  update(foot, wrists, dt){
+    const cfg=this.cfg;
+    let atShelf=false;
+    for(const w of wrists) if(inside(cfg.shelf,w)){ atShelf=true; break; }
+    if(atShelf){ this.shelfDwell+=dt; }
+    else{
+      if(this.shelfDwell>=cfg.pickSeconds){ this.pickups++; this.payDwell=0; }
+      this.shelfDwell=0;
+    }
+    if(cfg.checkout && cfg.checkout.length && inside(cfg.checkout, foot)){
+      this.payDwell+=dt;
+      if(this.payDwell>=cfg.paySeconds) this.pickups=0;
+    }
+    const s=side(cfg.exitA, cfg.exitB, foot);
+    let event=false;
+    if(s!==0){
+      if(this.lastSide!==0 && s!==this.lastSide && s===this.outSign){
+        if(this.pickups>=cfg.minPickups && !this.alarmed){ this.alarmed=true; event=true; }
+      }
+      this.lastSide=s;
+    }
+    return event;
+  }
+}
+
+/* ===== عناصر الصفحة ===== */
+const $=id=>document.getElementById(id);
+const video=$("v"), canvas=$("cv"), ctx=canvas.getContext("2d");
+const msg=$("msg"), statePill=$("statePill"), loadPill=$("loadPill");
+const bUndo=$("bUndo"), bReset=$("bReset"), bSkip=$("bSkip"), bStart=$("bStart");
+
+let detector=null, engine=null, guarding=false;
+let lastTs=0;
+
+/* ===== إعداد المناطق (نفس الترتيب: رف، دفع، باب، نقطة الخارج) ===== */
+const MODES=["SHELF","CHECKOUT","DOOR","OUTSIDE","DONE"];
+let modeIdx=0;
+const zones={shelf:null, checkout:undefined, door:null, outside:null}; // door: {x1,y1,x2,y2} rect
+let dragStart=null, dragNow=null;
+
+function mode(){ return MODES[modeIdx]; }
+
+function setMsg(){
+  switch(mode()){
+    case "SHELF": msg.textContent="اسحب على الشاشة لتحديد منطقة الرف"; break;
+    case "CHECKOUT": msg.textContent="اسحب لتحديد منطقة الدفع، أو اضغط «تخطي الدفع»"; break;
+    case "DOOR": msg.textContent="اسحب لتحديد منطقة الباب"; break;
+    case "OUTSIDE": msg.textContent="اضغط نقطة واحدة خارج الباب"; break;
+    case "DONE": msg.textContent="تم تحديد المناطق ✓"; break;
+  }
+  bSkip.classList.toggle("hide", mode()!=="CHECKOUT");
+  statePill.textContent = guarding ? "الحراسة تعمل" : (mode()==="DONE" ? "جاهز" : "إعداد");
+  bStart.disabled = mode()!=="DONE";
+}
+
+function rectToPoly(r){
+  return [{x:r.x1,y:r.y1},{x:r.x2,y:r.y1},{x:r.x2,y:r.y2},{x:r.x1,y:r.y2}];
+}
+function norm(r){
+  return {x1:Math.min(r.x1,r.x2), y1:Math.min(r.y1,r.y2), x2:Math.max(r.x1,r.x2), y2:Math.max(r.y1,r.y2)};
+}
+
+function pointerDown(x,y){
+  if(guarding) return;
+  if(mode()==="OUTSIDE"){
+    zones.outside={x,y};
+    modeIdx++; setMsg();
+    return;
+  }
+  if(mode()==="DONE") return;
+  dragStart={x,y}; dragNow={x,y};
+}
+function pointerMove(x,y){
+  if(!dragStart) return;
+  dragNow={x,y};
+}
+function pointerUp(){
+  if(!dragStart) return;
+  const r=norm({x1:dragStart.x,y1:dragStart.y,x2:dragNow.x,y2:dragNow.y});
+  const big = Math.abs(r.x2-r.x1)>24 && Math.abs(r.y2-r.y1)>24;
+  dragStart=null; dragNow=null;
+  if(!big) return;
+  if(mode()==="SHELF"){ zones.shelf=r; modeIdx++; }
+  else if(mode()==="CHECKOUT"){ zones.checkout=r; modeIdx++; }
+  else if(mode()==="DOOR"){ zones.door=r; modeIdx++; }
+  setMsg();
+}
+
+bUndo.onclick=()=>{
+  if(guarding) return;
+  if(mode()==="OUTSIDE"||mode()==="DONE"){ if(zones.door){ zones.door=null; modeIdx=2; } }
+  else if(mode()==="DOOR"){ if(zones.checkout!==undefined){ zones.checkout=undefined; modeIdx=1; } else { zones.shelf=null; modeIdx=0; } }
+  else if(mode()==="CHECKOUT"){ zones.shelf=null; modeIdx=0; }
+  setMsg();
+};
+bReset.onclick=()=>{
+  if(guarding) return;
+  zones.shelf=null; zones.checkout=undefined; zones.door=null; zones.outside=null; modeIdx=0;
+  setMsg();
+};
+bSkip.onclick=()=>{
+  if(mode()!=="CHECKOUT") return;
+  zones.checkout=null; modeIdx++; setMsg();
+};
+bStart.onclick=()=>startGuarding();
+
+/* ===== رسم المناطق والفيديو ===== */
+function resizeCanvas(){
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+
+function drawVideoFrame(){
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh) return {scale:1, dx:0, dy:0};
+  const scale=Math.max(canvas.width/vw, canvas.height/vh);
+  const dw=vw*scale, dh=vh*scale;
+  const dx=(canvas.width-dw)/2, dy=(canvas.height-dh)/2;
+  ctx.drawImage(video, dx, dy, dw, dh);
+  return {scale, dx, dy};
+}
+
+function strokeRect(r, color, label){
+  ctx.strokeStyle=color; ctx.lineWidth=3;
+  ctx.fillStyle=color+"33";
+  const x=Math.min(r.x1,r.x2), y=Math.min(r.y1,r.y2), w=Math.abs(r.x2-r.x1), h=Math.abs(r.y2-r.y1);
+  ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h);
+  if(label){ ctx.fillStyle=color; ctx.font="bold 15px sans-serif"; ctx.fillText(label, x+6, y-8<14?y+18:y-8); }
+}
+
+function drawZones(){
+  if(zones.shelf) strokeRect(zones.shelf, "#4f7bff", "الرف");
+  if(zones.checkout) strokeRect(zones.checkout, "#22c55e", "الدفع");
+  if(zones.door) strokeRect(zones.door, "#e3c485", "🚪 الباب");
+  if(zones.outside){
+    ctx.fillStyle="#ff9aa4"; ctx.beginPath(); ctx.arc(zones.outside.x, zones.outside.y, 9, 0, Math.PI*2); ctx.fill();
+  }
+  if(dragStart && dragNow){
+    const color = mode()==="SHELF"?"#4f7bff":mode()==="CHECKOUT"?"#22c55e":"#e3c485";
+    strokeRect({x1:dragStart.x,y1:dragStart.y,x2:dragNow.x,y2:dragNow.y}, color, null);
+  }
+}
+
+/* ===== كشف الوضعية (MoveNet) ===== */
+const KP_THRESH=0.3;
+function kp(pose,name){
+  if(!pose) return null;
+  const k=pose.keypoints.find(p=>p.name===name);
+  if(!k || (k.score||0) < KP_THRESH) return null;
+  return k;
+}
+
+let poseBusy=false;
+function loop(ts){
+  requestAnimationFrame(loop);
+  resizeIfNeeded();
+  const xform=drawVideoFrame();
+  drawZones();
+
+  if(!detector || video.readyState<2 || poseBusy){ return; }
+  poseBusy=true;
+  detector.estimatePoses(video, {maxPoses:1}).then(poses=>{
+    poseBusy=false;
+    const pose=poses && poses[0];
+    handlePose(pose, ts, xform);
+  }).catch(()=>{ poseBusy=false; });
+}
+
+function handlePose(pose, ts, xform){
+  if(guarding && engine && pose){
+    const la=kp(pose,"left_ankle"), ra=kp(pose,"right_ankle");
+    const lw=kp(pose,"left_wrist"), rw=kp(pose,"right_wrist");
+    if(la||ra){
+      let fx,fy;
+      if(la&&ra){ fx=(la.x+ra.x)/2; fy=(la.y+ra.y)/2; } else if(la){ fx=la.x; fy=la.y; } else { fx=ra.x; fy=ra.y; }
+      const toScreen=(x,y)=>({x:x*xform.scale+xform.dx, y:y*xform.scale+xform.dy});
+      const foot=toScreen(fx,fy);
+      const wrists=[];
+      if(lw) wrists.push(toScreen(lw.x,lw.y));
+      if(rw) wrists.push(toScreen(rw.x,rw.y));
+
+      const now=ts||performance.now();
+      const dt = lastTs===0 ? 0.1 : Math.min(0.5, (now-lastTs)/1000);
+      lastTs=now;
+
+      const alarm=engine.update(foot, wrists, dt);
+      if(alarm) raiseAlarm();
+    }
+  } else if(guarding){
+    lastTs = ts||performance.now();
+  }
+}
+let lastResize=0;
+function resizeIfNeeded(){
+  if(canvas.width!==window.innerWidth || canvas.height!==window.innerHeight) resizeCanvas();
+}
+
+/* ===== بدء/إيقاف الحراسة ===== */
+function startGuarding(){
+  const shelf=rectToPoly(zones.shelf);
+  const checkout = zones.checkout ? rectToPoly(zones.checkout) : null;
+  const d=zones.door;
+  const exitA={x:(d.x1+d.x2)/2, y:Math.min(d.y1,d.y2)};
+  const exitB={x:(d.x1+d.x2)/2, y:Math.max(d.y1,d.y2)};
+  const cfg={ shelf, checkout, exitA, exitB, outsidePoint: zones.outside, pickSeconds:0.3, paySeconds:3.0, minPickups:1 };
+  engine=new GuardEngine(cfg);
+  lastTs=0;
+  guarding=true;
+  $("bar").classList.add("hide");
+  ensureAudio();
+  requestWakeLock();
+  setMsg();
+}
+
+/* ===== الإنذار: صفارة صوتية + ذبذبة (إن توفرت) ===== */
+let actx=null, sirenTimer=null, sirenHigh=false, oscGain=null;
+function ensureAudio(){
+  if(!actx){ actx=new (window.AudioContext||window.webkitAudioContext)(); }
+  if(actx.state==="suspended") actx.resume();
+}
+function raiseAlarm(){
+  $("alarm").style.display="flex";
+  if(navigator.vibrate) navigator.vibrate([0,500,200,500,200,500]);
+  ensureAudio();
+  sirenHigh=false;
+  stepSiren();
+}
+function stepSiren(){
+  if(!actx) return;
+  const osc=actx.createOscillator(), gain=actx.createGain();
+  osc.frequency.value = sirenHigh ? 1200 : 750;
+  osc.type="square";
+  gain.gain.value=0.15;
+  osc.connect(gain); gain.connect(actx.destination);
+  osc.start(); osc.stop(actx.currentTime+0.33);
+  sirenHigh=!sirenHigh;
+  sirenTimer=setTimeout(stepSiren, 350);
+}
+function clearAlarm(){
+  $("alarm").style.display="none";
+  if(sirenTimer) clearTimeout(sirenTimer);
+  if(navigator.vibrate) navigator.vibrate(0);
+  if(engine) engine.reset();
+}
+$("bClear").onclick=clearAlarm;
+
+/* ===== قفل الشاشة أثناء الحراسة ===== */
+let wakeLock=null;
+async function requestWakeLock(){
+  try{ if("wakeLock" in navigator) wakeLock=await navigator.wakeLock.request("screen"); }catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{ if(guarding && document.visibilityState==="visible") requestWakeLock(); });
+
+/* ===== أحداث اللمس/الفأرة ===== */
+function xy(e){
+  const t = e.touches ? e.touches[0] : e;
+  const r = canvas.getBoundingClientRect();
+  return {x:t.clientX-r.left, y:t.clientY-r.top};
+}
+canvas.addEventListener("touchstart", e=>{ e.preventDefault(); const p=xy(e); pointerDown(p.x,p.y); }, {passive:false});
+canvas.addEventListener("touchmove", e=>{ e.preventDefault(); const p=xy(e); pointerMove(p.x,p.y); }, {passive:false});
+canvas.addEventListener("touchend", e=>{ e.preventDefault(); pointerUp(); }, {passive:false});
+canvas.addEventListener("mousedown", e=>{ const p=xy(e); pointerDown(p.x,p.y); });
+canvas.addEventListener("mousemove", e=>{ const p=xy(e); pointerMove(p.x,p.y); });
+canvas.addEventListener("mouseup", ()=>pointerUp());
+
+/* ===== البدء: إذن الكاميرا + تحميل النموذج ===== */
+$("introGo").onclick=async ()=>{
+  $("introErr").textContent="";
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false});
+    video.srcObject=stream;
+    await video.play();
+  }catch(e){
+    $("introErr").textContent="تعذّر الوصول للكاميرا — تأكد من السماح بإذن الكاميرا لهذا الموقع من إعدادات Safari.";
+    return;
+  }
+  $("intro").style.display="none";
+  $("stage").style.display="block";
+  resizeCanvas();
+  setMsg();
+  requestAnimationFrame(loop);
+
+  loadPill.classList.remove("hide");
+  try{
+    await tf.setBackend("webgl"); await tf.ready();
+    detector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, {
+      modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING
+    });
+  }catch(e){
+    msg.textContent="تعذّر تحميل نظام الكشف — تأكد من اتصال الإنترنت وحدّث الصفحة.";
+  }
+  loadPill.classList.add("hide");
+};
+</script>
+</body></html>
