@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>جسر | الإدارة</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div><h1><span data-t="app_name"></span> · <span data-t="admin"></span></h1></div>
+  <div class="langs">
+    <button data-lang="ar">ع</button><button data-lang="fr">FR</button><button data-lang="en">EN</button>
+    <button id="logout" style="display:none" data-t="logout"></button>
+  </div>
+</header>
+<main class="wide" id="app"></main>
+<div class="toast" id="toast"></div>
+<script src="/static/i18n.js"></script>
+<script>
+const app = document.getElementById("app");
+const S = { tab: "orders", status: "", countryId: "", editing: null, armed: null, countries: [] };
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2200);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || "GET",
+    headers: opts.body ? { "Content-Type": "application/json" } : {},
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({ ok: false, error: "error_generic" }));
+  if (res.status === 401 && path !== "/api/admin/login") { showLogin(); throw new Error("unauthorized"); }
+  if (!data.ok) throw new Error(data.error || "error_generic");
+  return data;
+}
+
+function paintStatic() {
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+}
+
+async function start() {
+  paintStatic();
+  const me = await api("/api/admin/me");
+  if (!me.configured) {
+    app.innerHTML = `<div class="card center">${t("admin_not_configured")}</div>`; return;
+  }
+  me.logged_in ? showPanel() : showLogin();
+}
+
+function showLogin() {
+  document.getElementById("logout").style.display = "none";
+  app.innerHTML = `
+    <div class="card" style="max-width:420px;margin:30px auto">
+      <h2>${t("login")}</h2>
+      <label>${t("username")}</label><input id="u" autocomplete="username">
+      <label>${t("password")}</label><input id="p" type="password" autocomplete="current-password">
+      <div class="error" id="err"></div>
+      <button class="btn block" id="go">${t("login")}</button>
+    </div>`;
+  const go = async () => {
+    try {
+      await api("/api/admin/login", { method: "POST", body: { username: u.value, password: p.value } });
+      showPanel();
+    } catch (e) { document.getElementById("err").textContent = t(e.message); }
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("p").onkeydown = e => { if (e.key === "Enter") go(); };
+}
+
+function showPanel() {
+  document.getElementById("logout").style.display = "";
+  app.innerHTML = `
+    <div class="tabs">
+      <button data-tab="orders">${t("orders")}</button>
+      <button data-tab="countries">${t("countries")}</button>
+      <button data-tab="accounts">${t("payment_accounts_nav")}</button>
+    </div>
+    <div id="body"></div>`;
+  app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.editing = null; loadTab(); });
+  loadTab();
+}
+
+function loadTab() {
+  app.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+  if (S.tab === "orders") return loadOrders();
+  if (S.tab === "countries") return loadCountries();
+  return loadAccounts();
+}
+
+const body = () => document.getElementById("body");
+
+// ------------------------------------------------ orders
+async function loadOrders() {
+  const q = new URLSearchParams();
+  if (S.status) q.set("status", S.status);
+  if (S.countryId) q.set("country_id", S.countryId);
+  const [data, cs] = await Promise.all([api("/api/admin/orders?" + q), api("/api/admin/countries")]);
+  S.countries = cs.countries;
+  const st = data.stats;
+  const transferred = st.transferred.map(x => `${fmt(x.total)} ${esc(x.currency_code)}`).join(" · ") || "0";
+  body().innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${st.new}</b><span>${t("stats_new")}</span></div>
+      <div class="stat"><b>${st.all}</b><span>${t("stats_all")}</span></div>
+      <div class="stat"><b>${fmt(st.mru)}</b><span>${t("stats_mru")}</span></div>
+      <div class="stat"><b style="font-size:16px">${transferred}</b><span>${t("stats_transferred")}</span></div>
+    </div>
+    <div class="filters">
+      <select id="fs">
+        <option value="">${t("filter_all")}</option>
+        ${["new", "done", "rejected"].map(s => `<option value="${s}" ${S.status === s ? "selected" : ""}>${t("status_" + s)}</option>`).join("")}
+      </select>
+      <select id="fc">
+        <option value="">${t("all_countries")}</option>
+        ${S.countries.map(c => `<option value="${c.id}" ${S.countryId == c.id ? "selected" : ""}>${esc(c.flag)} ${esc(loc(c, "name"))}</option>`).join("")}
+      </select>
+      <a class="btn small light" href="/api/admin/orders.csv">${t("export_csv")}</a>
+    </div>
+    <div class="tablewrap card" style="padding:0">
+      ${data.orders.length ? `<table>
+        <tr><th>${t("date")}</th><th>${t("country")}</th><th>${t("amount")}</th><th>${t("amount_receive")}</th>
+            <th>${t("receiving_number")}</th><th>${t("receipt")}</th><th>${t("actions")}</th></tr>
+        ${data.orders.map(o => `<tr>
+          <td><span class="ltr">${esc(o.created_at.replace("T", " ").slice(0, 16))}</span><br>
+              <span class="muted ltr">#${esc(o.public_id)}</span><br><span class="pill ${o.status}">${t("status_" + o.status)}</span></td>
+          <td>${esc(o.country_flag)} ${esc(loc({ name_ar: o.country_name_ar, name_fr: o.country_name_fr, name_en: o.country_name_en }, "name"))}</td>
+          <td>${fmt(o.amount_mru)} MRU<br><span class="muted">${t("rate_used")}: ${fmt(o.rate_used)}</span></td>
+          <td><b>${fmt(o.amount_receive)} ${esc(o.currency_code)}</b></td>
+          <td><b class="ltr">${esc(o.mobile_number)}</b></td>
+          <td>${o.receipt_path ? `<a href="/api/admin/orders/${encodeURIComponent(o.public_id)}/receipt" target="_blank" rel="noopener">${t("view")}</a>` : "-"}</td>
+          <td class="actions">
+            ${o.status !== "done" ? `<button class="btn small" data-st="done" data-id="${esc(o.public_id)}">${t("mark_transferred")}</button>` : ""}
+            ${o.status !== "rejected" ? `<button class="btn small red" data-st="rejected" data-id="${esc(o.public_id)}">${t("reject")}</button>` : ""}
+            ${o.status !== "new" ? `<button class="btn small light" data-st="new" data-id="${esc(o.public_id)}">${t("back_to_new")}</button>` : ""}
+          </td></tr>`).join("")}
+      </table>` : `<div class="center muted" style="padding:24px">${t("no_orders")}</div>`}
+    </div>`;
+  document.getElementById("fs").onchange = e => { S.status = e.target.value; loadOrders(); };
+  document.getElementById("fc").onchange = e => { S.countryId = e.target.value; loadOrders(); };
+  body().querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
+    try { await api(`/api/admin/orders/${encodeURIComponent(b.dataset.id)}/status`, { method: "POST", body: { status: b.dataset.st } }); loadOrders(); }
+    catch (e) { toast(t(e.message)); }
+  });
+}
+
+// ------------------------------------------------ generic CRUD for countries / accounts
+const CONFIG = {
+  countries: {
+    list: "/api/admin/countries", key: "countries", addLabel: "add_country",
+    fields: [["name_ar"], ["name_fr"], ["name_en"], ["flag"], ["currency"], ["rate_per_100", "decimal"],
+             ["payout_method_ar"], ["payout_method_fr"], ["payout_method_en"], ["sort_order", "numeric"]],
+    fieldKey: f => f === "currency" ? "currency_code" : f,
+    line: c => `${esc(c.flag)} <b>${esc(loc(c, "name"))}</b> · ${esc(loc(c, "payout_method"))} · ${t("rate_format", { rate: fmt(c.rate_per_100), currency: esc(c.currency_code) })}`,
+  },
+  accounts: {
+    list: "/api/admin/payment-accounts", key: "accounts", addLabel: "add_account",
+    fields: [["name_ar"], ["name_fr"], ["name_en"], ["account_number"], ["sort_order", "numeric"]],
+    fieldKey: f => f === "account_number" ? "number" : f,
+    line: a => `<b>${esc(loc(a, "name"))}</b> · <span class="ltr">${esc(a.number)}</span>`,
+  },
+};
+
+function loadCountries() { return loadCrud("countries"); }
+function loadAccounts() { return loadCrud("accounts"); }
+
+async function loadCrud(kind) {
+  const cfg = CONFIG[kind];
+  const data = await api(cfg.list);
+  const items = data[cfg.key];
+  body().innerHTML = `
+    <div class="card" id="form"></div>
+    <div class="card">
+      ${items.map(it => `<div class="row"><div>${cfg.line(it)}
+          <span class="pill ${it.is_active ? "done" : "rejected"}">${t(it.is_active ? "active" : "inactive")}</span></div>
+        <div class="actions"><button class="btn small light" data-edit="${it.id}">${t("edit")}</button>
+        <button class="btn small red" data-del="${it.id}">${t(S.armed === kind + it.id ? "confirm_delete" : "delete")}</button></div></div>`).join("")
+      || `<div class="center muted">${t("no_orders")}</div>`}
+    </div>`;
+  renderForm(kind, items.find(it => it.id === S.editing) || null);
+  body().querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { S.editing = +b.dataset.edit; loadCrud(kind); });
+  body().querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    const tag = kind + b.dataset.del;
+    if (S.armed !== tag) { S.armed = tag; return loadCrud(kind); }
+    S.armed = null;
+    try {
+      const r = await api(`${cfg.list}/${b.dataset.del}`, { method: "DELETE" });
+      toast(t(r.deactivated_only ? "deactivated_only" : "saved"));
+    } catch (e) { toast(t(e.message)); }
+    loadCrud(kind);
+  });
+}
+
+function renderForm(kind, item) {
+  const cfg = CONFIG[kind], v = item || { is_active: 1 };
+  const form = document.getElementById("form");
+  form.innerHTML = `<h2>${item ? t("edit") : t(cfg.addLabel)}</h2><div class="grid2">
+    ${cfg.fields.map(([f, mode]) => `<div><label>${t(f)}</label>
+      <input data-f="${cfg.fieldKey(f)}" ${mode ? `inputmode="${mode}"` : ""} value="${esc(v[cfg.fieldKey(f)] ?? "")}"></div>`).join("")}
+    <div><label><input type="checkbox" id="active" style="width:auto" ${v.is_active ? "checked" : ""}> ${t("active")}</label></div>
+    </div><div class="error" id="ferr"></div>
+    <div class="actions"><button class="btn" id="save">${t("save")}</button>
+    ${item ? `<button class="btn light" id="cancel">${t("cancel")}</button>` : ""}</div>`;
+  form.querySelector("#save").onclick = async () => {
+    const payload = { is_active: form.querySelector("#active").checked };
+    form.querySelectorAll("[data-f]").forEach(i => payload[i.dataset.f] = i.value);
+    try {
+      await api(item ? `${cfg.list}/${item.id}` : cfg.list, { method: item ? "PUT" : "POST", body: payload });
+      S.editing = null; toast(t("saved")); loadCrud(kind);
+    } catch (e) { form.querySelector("#ferr").textContent = t(e.message); }
+  };
+  if (item) form.querySelector("#cancel").onclick = () => { S.editing = null; loadCrud(kind); };
+}
+
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { setLang(b.dataset.lang); start(); });
+document.getElementById("logout").onclick = async () => { await api("/api/admin/logout", { method: "POST" }); showLogin(); };
+start().catch(() => {});
+</script>
+</body>
+</html>
