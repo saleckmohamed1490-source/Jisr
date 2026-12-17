@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جسر | Jisr</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div><h1 data-t="app_name"></h1><small data-t="tagline"></small></div>
+  <div class="langs">
+    <button data-lang="ar">ع</button><button data-lang="fr">FR</button><button data-lang="en">EN</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer><a href="/admin" data-t="admin"></a></footer>
+<div class="toast" id="toast"></div>
+<script src="/static/i18n.js"></script>
+<script>
+const state = { step: "countries", countries: [], accounts: [], country: null, amount: "", number: "", result: null };
+const app = document.getElementById("app");
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 1800);
+}
+
+function paintStatic() {
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+}
+
+function receiveOf(amount) {
+  const a = parseFloat(String(amount).replace(",", "."));
+  if (!state.country || !(a > 0)) return 0;
+  return Math.round(a * state.country.rate_per_100) / 100;
+}
+
+function render() {
+  paintStatic();
+  if (state.step === "countries") return renderCountries();
+  if (state.step === "amount") return renderAmount();
+  if (state.step === "pay") return renderPay();
+  if (state.step === "done") return renderDone();
+}
+
+function renderCountries() {
+  if (!state.countries.length) {
+    app.innerHTML = `<div class="card center muted">${t(state.loaded ? "no_countries" : "loading")}</div>`;
+    return;
+  }
+  app.innerHTML = `<h2>${t("choose_country")}</h2>` + state.countries.map(c => `
+    <button class="country" data-id="${c.id}">
+      <span class="flag">${esc(c.flag)}</span>
+      <div><b>${esc(loc(c, "name"))}</b>
+      <span>${esc(loc(c, "payout_method"))} · ${t("rate_format", { rate: fmt(c.rate_per_100), currency: esc(c.currency_code) })}</span></div>
+    </button>`).join("");
+  app.querySelectorAll(".country").forEach(b => b.onclick = () => {
+    state.country = state.countries.find(c => c.id == b.dataset.id);
+    state.step = "amount"; render();
+  });
+}
+
+function renderAmount() {
+  const c = state.country, method = loc(c, "payout_method");
+  app.innerHTML = `
+    <div class="card">
+      <h2>${esc(c.flag)} ${esc(loc(c, "name"))}</h2>
+      <div class="muted">${t("rate_format", { rate: fmt(c.rate_per_100), currency: esc(c.currency_code) })}</div>
+      <label for="amount">${t("amount_mru")}</label>
+      <input id="amount" inputmode="decimal" value="${esc(state.amount)}" autocomplete="off">
+      <div class="receive"><span>${t("amount_receive")}</span><span id="recv"></span></div>
+      <label for="number">${t("mobile_number", { method: esc(method) })}</label>
+      <input id="number" class="ltr" inputmode="tel" value="${esc(state.number)}" autocomplete="off">
+      <div class="error" id="err"></div>
+      <button class="btn block" id="next">${t("next")}</button>
+      <button class="btn light block" id="back">${t("back")}</button>
+    </div>`;
+  const amount = document.getElementById("amount"), recv = document.getElementById("recv");
+  const update = () => { state.amount = amount.value; recv.textContent = fmt(receiveOf(amount.value)) + " " + c.currency_code; };
+  amount.oninput = update; update();
+  document.getElementById("number").oninput = e => state.number = e.target.value;
+  document.getElementById("back").onclick = () => { state.step = "countries"; render(); };
+  document.getElementById("next").onclick = () => {
+    const err = document.getElementById("err");
+    if (!(receiveOf(state.amount) > 0)) return err.textContent = t("error_amount");
+    const digits = state.number.replace(/[^\d]/g, "");
+    if (digits.length < 7 || digits.length > 15) return err.textContent = t("error_number");
+    state.step = "pay"; render();
+  };
+}
+
+function renderPay() {
+  const c = state.country;
+  app.innerHTML = `
+    <div class="card">
+      <h2>${t("summary")}</h2>
+      <div class="row"><span>${t("country")}</span><b>${esc(c.flag)} ${esc(loc(c, "name"))}</b></div>
+      <div class="row"><span>${t("pay_amount")}</span><b>${fmt(state.amount)} MRU</b></div>
+      <div class="row"><span>${t("amount_receive")}</span><b>${fmt(receiveOf(state.amount))} ${esc(c.currency_code)}</b></div>
+      <div class="row"><span>${t("receiving_number")}</span><b class="ltr">${esc(state.number)}</b></div>
+    </div>
+    <div class="card">
+      <h2>${t("payment_accounts")}</h2>
+      ${state.accounts.map(a => `
+        <div class="account"><div><div class="muted">${esc(loc(a, "name"))}</div><b>${esc(a.number)}</b></div>
+        <button class="btn small light" data-copy="${esc(a.number)}">${t("copy")}</button></div>`).join("")}
+      <label for="receipt">${t("upload_receipt")}</label>
+      <input type="file" id="receipt" accept="image/*">
+      <div class="hint">${t("receipt_hint")}</div>
+      <div class="error" id="err"></div>
+      <button class="btn block" id="send">${t("send")}</button>
+      <button class="btn light block" id="back">${t("back")}</button>
+    </div>`;
+  app.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) {}
+    toast(t("copied"));
+  });
+  document.getElementById("back").onclick = () => { state.step = "amount"; render(); };
+  document.getElementById("send").onclick = submitOrder;
+}
+
+async function submitOrder() {
+  const err = document.getElementById("err"), btn = document.getElementById("send");
+  const file = document.getElementById("receipt").files[0];
+  if (!file) return err.textContent = t("error_receipt");
+  if (file.size > 5 * 1024 * 1024) return err.textContent = t("file_too_large");
+  const form = new FormData();
+  form.append("country_id", state.country.id);
+  form.append("amount_mru", state.amount);
+  form.append("mobile_number", state.number);
+  form.append("receipt", file);
+  btn.disabled = true; btn.textContent = t("sending"); err.textContent = "";
+  try {
+    const res = await fetch("/api/orders", { method: "POST", body: form });
+    const data = await res.json().catch(() => ({ error: res.status === 413 ? "file_too_large" : "error_generic" }));
+    if (!data.ok) throw new Error(data.error || "error_generic");
+    state.result = data; state.step = "done"; render();
+  } catch (e) {
+    err.textContent = t(e.message || "error_generic");
+    btn.disabled = false; btn.textContent = t("send");
+  }
+}
+
+function renderDone() {
+  app.innerHTML = `
+    <div class="card center">
+      <div class="big-check">✓</div>
+      <h2>${t("success_title")}</h2>
+      <p>${t("success_msg")}</p>
+      <p class="muted">${t("order_number")}: <b class="ltr">${esc(state.result.order_id)}</b></p>
+      <button class="btn block" id="again">${t("new_order")}</button>
+    </div>`;
+  document.getElementById("again").onclick = () => {
+    Object.assign(state, { step: "countries", country: null, amount: "", number: "", result: null });
+    render();
+  };
+}
+
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { setLang(b.dataset.lang); render(); });
+
+(async () => {
+  render();
+  try {
+    const [c, a] = await Promise.all([fetch("/api/countries").then(r => r.json()), fetch("/api/payment-accounts").then(r => r.json())]);
+    state.countries = c.countries || []; state.accounts = a.accounts || [];
+  } catch (e) {}
+  state.loaded = true; render();
+})();
+</script>
+</body>
+</html>
