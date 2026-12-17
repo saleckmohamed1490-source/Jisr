@@ -1,0 +1,87 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>Vigil — كاميرا الهاتف</title>
+<link rel="icon" href="/static/icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#e5e7eb}
+video{display:none}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000c,transparent);text-align:center}
+#msg{display:inline-block;background:#000a;padding:9px 16px;border-radius:10px;font-size:14px}
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;left:14px;text-align:center}
+#top span{background:#000a;padding:6px 12px;border-radius:20px;font-size:12px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center;background:#0b1220}
+#start h1{font-size:20px;margin:0}#start p{color:#8b9bb4;font-size:14px;line-height:1.8;max-width:340px;margin:0}
+#start button{padding:15px 28px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.err{color:#f59e0b;font-size:13px}
+.hide{display:none!important}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-inline-end:6px}
+.dot.on{background:#22c55e}
+</style></head><body>
+
+<div id="start">
+  <h1>📷 كاميرا الهاتف</h1>
+  <p>هذا الهاتف سيصبح كاميرا مراقبة متصلة بحاسوبك. حدّد المناطق (الرف/الكاشير/الباب) من الحاسوب كالمعتاد.
+  أبقِ هذه الصفحة مفتوحة والهاتف على نفس الواي فاي.</p>
+  <button id="go">ابدأ الإرسال</button>
+  <div class="err" id="e"></div>
+</div>
+
+<video id="v" autoplay playsinline muted></video>
+<canvas id="cv"></canvas>
+<div id="top" class="hide"><span><span class="dot" id="dot"></span><span id="st">—</span></span></div>
+<div id="bar" class="hide"><div id="msg">—</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.search).get("t")||"";
+const video=$("v"), canvas=$("cv"), ctx=canvas.getContext("2d");
+const SEND_W=640, SEND_EVERY_MS=200, QUALITY=0.6;
+let sending=false, okCount=0, failCount=0;
+
+function setStatus(ok, text){
+  $("dot").classList.toggle("on", ok);
+  $("st").textContent=ok?"متصل":"غير متصل";
+  $("msg").textContent=text;
+}
+
+async function sendLoop(){
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh){ requestAnimationFrame(sendLoop); return; }
+  const w=SEND_W, h=Math.round(vh*(SEND_W/vw));
+  canvas.width=w; canvas.height=h;
+  ctx.drawImage(video,0,0,w,h);
+  canvas.toBlob(async blob=>{
+    if(!blob){ schedule(); return; }
+    try{
+      const r=await fetch("/cam/push/"+token,{method:"POST",body:blob});
+      if(r.ok){ okCount++; failCount=0; setStatus(true, "متصل بالحاسوب ✅ (أُرسلت "+okCount+" صورة)"); }
+      else { failCount++; setStatus(false, "رابط غير صالح أو انتهت صلاحيته"); }
+    }catch(e){
+      failCount++;
+      setStatus(false, failCount>3 ? "لا يوجد اتصال بالحاسوب — تأكد من الواي فاي" : "جارٍ المحاولة…");
+    }
+    schedule();
+  }, "image/jpeg", QUALITY);
+}
+function schedule(){ if(sending) setTimeout(()=>requestAnimationFrame(sendLoop), SEND_EVERY_MS); }
+
+let wakeLock=null;
+async function requestWakeLock(){ try{ if("wakeLock" in navigator) wakeLock=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange", ()=>{ if(sending && document.visibilityState==="visible") requestWakeLock(); });
+
+$("go").onclick=async ()=>{
+  if(!token){ $("e").textContent="الرابط غير صحيح — افتحه من شاشة إضافة كاميرا الهاتف في الحاسوب."; return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false});
+    video.srcObject=stream; await video.play();
+  }catch(e){
+    $("e").textContent="تعذّر الوصول للكاميرا — اسمح بإذن الكاميرا لهذا الموقع من إعدادات Safari."; return;
+  }
+  $("start").classList.add("hide"); $("top").classList.remove("hide"); $("bar").classList.remove("hide");
+  sending=true; requestWakeLock(); sendLoop();
+};
+</script>
+</body></html>

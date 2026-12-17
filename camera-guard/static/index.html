@@ -41,6 +41,9 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
  <div class="mut">يبحث تلقائيًا عن كاميرات مجمّعك. إن طلبت الكاميرا دخولًا فاكتب اسم المستخدم وكلمة السر (التي وضعتها أنت) ثم أعد البحث.</div>
  <div class="row"><input id="du" placeholder="اسم مستخدم الكاميرا (اختياري)" dir="ltr"><input id="dp" type="password" placeholder="كلمة السر (اختياري)" dir="ltr"><button class="g" id="dbtn" onclick="discoverCams()">ابحث الآن</button></div>
  <div id="dres"></div></div>
+ <div class="card"><b>📱 كاميرا من الهاتف (بدون سلك ولا RTSP)</b>
+ <div class="mut">اجعل أي هاتف (آيفون أو أندرويد) كاميرا متصلة بهذا الحاسوب عبر الواي فاي مباشرة من متصفحه.</div>
+ <div class="row"><input id="pn" placeholder="اسم الكاميرا (مثلًا: هاتف الباب)"><button class="g" onclick="addPhoneCam()">+ إنشاء رابط الكاميرا</button></div></div>
  <div class="grid" id="camlist"></div></section>
 
 <section id="alerts" hidden><div class="card" id="astats"></div><div class="grid" id="alist"></div></section>
@@ -77,6 +80,9 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
  <div class="mut" id="zhelp" style="margin:8px 0"></div>
  <div class="row"><button class="g" onclick="saveZones()">حفظ</button><button class="x" onclick="clearZone()">مسح هذه المنطقة</button><button class="x" onclick="closeM('mz')">إغلاق</button></div></div></div>
 <div class="modal" id="ml"><div class="box"><b id="lt"></b><img id="limg" style="width:100%;border-radius:8px;margin-top:8px"><div class="row"><button class="x" onclick="closeLive()">إغلاق</button></div></div></div>
+<div class="modal" id="mp"><div class="box"><b>📱 افتح هذا الرابط من متصفح الهاتف (Safari/Chrome)، على نفس الواي فاي</b>
+ <div class="mut" dir="ltr" style="word-break:break-all;background:#0b1220;padding:10px;border-radius:8px;margin-top:10px" id="plink"></div>
+ <div class="row"><button class="g" onclick="copyLink()">نسخ الرابط</button><button class="x" onclick="closeM('mp')">إغلاق</button></div></div></div>
 <div id="toast"><span id="tmsg"></span></div>
 
 <script>
@@ -109,6 +115,11 @@ async function discoverCams(ip){const b=$('dbtn');b.disabled=true;$('dres').inne
   $('dres').innerHTML=s.found.length?s.found.map((c,i)=>`<div class="row" style="margin-top:8px"><span dir="ltr">${esc(c.ip)}${c.port?':'+c.port:''}</span><span class="mut">${esc(c.name||'')}${c.onvif?' · ONVIF':''}</span>
    ${c.status=='ready'?`<button class="g" onclick="addFound(${i})">إضافة</button>`:c.status=='login'?'<span class="mut">تحتاج اسم مستخدم وكلمة سر ← اكتبها وأعد البحث</span>':c.status=='badlogin'?'<span class="mut">اسم المستخدم أو كلمة السر غير صحيحة</span>':'<span class="mut">وُجدت لكن لم أعثر على مسار البث، أضفها يدويًا</span>'}</div>`).join(''):'<div class="mut" style="margin-top:8px">لم أجد كاميرات. تأكد أن الحاسوب على نفس شبكة الكاميرات، أو أضفها يدويًا.</div>';
   window._found=s.found},1000)}
+async function addPhoneCam(){
+ const name=$('pn').value.trim();if(!name)return toast('اكتب اسم الكاميرا');
+ const r=await api('/api/cameras/phone','POST',{name});$('pn').value='';
+ $('plink').textContent=r.link;$('mp').classList.add('show');loadCams()}
+function copyLink(){navigator.clipboard?.writeText($('plink').textContent);toast('نُسخ الرابط')}
 async function addFound(i){const c=window._found[i];await api('/api/cameras','POST',{name:'كاميرا '+c.ip.split('.').pop(),source:c.url});toast('تمت الإضافة، حدّد مناطقها ثم شغّلها');loadCams()}
 async function addCam(){await api('/api/cameras','POST',{name:$('cn').value,source:$('cs').value});$('cn').value=$('cs').value='';toast('تمت الإضافة، حدّد مناطقها ثم شغّلها');loadCams()}
 async function act(id,a){await api(`/api/cameras/${id}/${a}`,'POST');loadCams()}

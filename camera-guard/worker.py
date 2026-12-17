@@ -5,6 +5,7 @@ import cv2
 import numpy as np
 
 import alarm
+import camsrc
 from logic import Config, Detector
 
 now, sleep = time.time, time.sleep          # قابلة للاستبدال في الاختبارات
@@ -15,10 +16,6 @@ MIN_FRAME_GAP = 0.12                        # ~8 إطارات/ث كحد أقصى
 def load_model():
     from ultralytics import YOLO
     return YOLO("yolov8n-pose.pt")
-
-
-def _src(s):
-    return int(s) if str(s).isdigit() else s
 
 
 class CameraWorker(threading.Thread):
@@ -49,12 +46,12 @@ class CameraWorker(threading.Thread):
 
     def _loop(self):
         model = (self.model_factory or load_model)()
-        cap, det, prev = cv2.VideoCapture(_src(self.cam["source"])), None, now()
+        cap, det, prev = camsrc.open_capture(self.cam["source"]), None, now()
         while not self.stop_evt.is_set():
             ok, frame = cap.read()
             if not ok:
                 self.status = "إعادة الاتصال بالكاميرا…"
-                cap.release(); sleep(2); cap = cv2.VideoCapture(_src(self.cam["source"])); continue
+                cap.release(); sleep(2); cap = camsrc.open_capture(self.cam["source"]); continue
             h, w = frame.shape[:2]
             if w > MAX_W:
                 frame = cv2.resize(frame, (MAX_W, int(h * MAX_W / w))); h, w = frame.shape[:2]

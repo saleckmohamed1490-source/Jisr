@@ -202,4 +202,19 @@ assert _r["c4"]["status"] == "error"
 assert any(c["name"] == "الباب" and "SECRET" in c["source"] for c in m.cameras())
 print("cloud commands OK")
 
+# ---------- كاميرا الهاتف (push) ----------
+_pc = c.post("/api/cameras/phone", json={"name": "هاتف الباب"}, headers=H)
+res.append(ok("إنشاء كاميرا هاتف", _pc.status_code == 201 and "/phone?t=" in _pc.json["link"]))
+_token = _pc.json["link"].split("t=")[1]
+_c2 = m.app.test_client()  # بلا جلسة دخول: يحاكي متصفح الهاتف
+res.append(ok("صفحة الهاتف بلا دخول", _c2.get(f"/phone?t={_token}").status_code == 200))
+_ok2, _buf2 = cv2.imencode(".jpg", np.full((80, 120, 3), 50, np.uint8))
+res.append(ok("إرسال صورة بلا دخول", _c2.post(f"/cam/push/{_token}", data=_buf2.tobytes(),
+            content_type="image/jpeg").status_code == 200))
+res.append(ok("رفض غير JPEG", _c2.post(f"/cam/push/{_token}", data=b"not a jpeg",
+            content_type="image/jpeg").status_code == 400))
+_pcid = next(x["id"] for x in c.get("/api/cameras", headers=H).json if x["name"] == "هاتف الباب")
+_snap2 = c.get(f"/api/cameras/{_pcid}/snapshot")
+res.append(ok("صورة إعداد كاميرا الهاتف", _snap2.status_code == 200 and _snap2.data[:2] == b"\xff\xd8"))
+
 sys.exit(0 if all(res) else 1)

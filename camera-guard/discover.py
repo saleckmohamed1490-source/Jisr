@@ -21,6 +21,17 @@ def local_net():
     return ipaddress.ip_network(f"{ip}/24", strict=False) if a.is_private else None
 
 
+def local_ip():
+    """عنوان هذا الحاسوب في الشبكة المحلية (ليُعطى للهاتف ليتصل به)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1)); return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
 def hosts_of(net):
     return [str(h) for h in net.hosts()]
 
