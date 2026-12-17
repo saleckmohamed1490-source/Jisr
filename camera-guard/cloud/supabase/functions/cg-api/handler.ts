@@ -9,7 +9,6 @@ export interface Storage {
 export interface Deps {
   sql: any;                 // postgres.js
   storage: Storage;
-  inviteCode: string;       // فارغ = التسجيل مغلق
   keepAlerts?: number;      // أقصى عدد إنذارات لكل موقع (الافتراضي 500)
 }
 
@@ -86,14 +85,12 @@ async function userRoute(req: Request, d: Deps, b: any): Promise<Response> {
   const addr = ip(req);
 
   if (a === "signup") {
-    if (!d.inviteCode) return err("التسجيل مغلق", 403);
     if (await tooMany(sql, `signup:${addr}`, 60, 10, false)) return err("محاولات كثيرة، حاول لاحقًا", 429);
     await note(sql, `signup:${addr}`, false);
     const email = String(b.email ?? "").trim().toLowerCase();
     const pw = String(b.password ?? "");
     if (!EMAIL.test(email) || email.length > 120) return err("بريد إلكتروني غير صحيح");
     if (pw.length < 8 || pw.length > 72) return err("كلمة المرور من 8 إلى 72 حرفًا");
-    if (!(await safeEq(String(b.invite ?? ""), d.inviteCode))) return err("رمز الدعوة غير صحيح", 403);
     const [u] = await sql`insert into camera_guard.users (email, pw_hash)
       values (${email}, extensions.crypt(${pw}, extensions.gen_salt('bf', 10)))
       on conflict (email) do nothing returning id`;

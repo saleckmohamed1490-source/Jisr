@@ -26,4 +26,4 @@ const storage = {
   },
 };
 
-Deno.serve((req) => handle(req, { sql, storage, inviteCode: Deno.env.get("CG_INVITE_CODE") ?? "" }));
+Deno.serve((req) => handle(req, { sql, storage }));
