@@ -13,7 +13,7 @@ alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
 notify.init(DATA); tv.init(DATA)
 def tv_hook(aid, cam, jpg, s): tv.push_event(cam, aid)
 alarm.HOOKS += [notify.on_alert, tv_hook, cloud.on_alert]
-PASSWORD = os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)
+PASSWORD = (os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)).strip()
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 PORT = int(os.environ.get("PORT", 8080))
 PORT_HTTPS = int(os.environ.get("PORT_HTTPS", 8443))       # لرابط كاميرا الهاتف: المتصفحات (خصوصًا آيفون) تمنع الكاميرا على http عبر الشبكة المحلية
@@ -69,7 +69,7 @@ def guard():
 def login():
     if time.time() < fails["until"]:
         return jsonify(error="محاولات كثيرة، انتظر قليلًا"), 429
-    pw = str((request.get_json(silent=True) or {}).get("password", ""))
+    pw = str((request.get_json(silent=True) or {}).get("password", "")).strip()
     pw = pw.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
     try:
         ok = hmac.compare_digest(pw, PASSWORD)
