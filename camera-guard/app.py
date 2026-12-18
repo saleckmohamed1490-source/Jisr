@@ -69,8 +69,13 @@ def guard():
 def login():
     if time.time() < fails["until"]:
         return jsonify(error="محاولات كثيرة، انتظر قليلًا"), 429
-    pw = (request.get_json(silent=True) or {}).get("password", "")
-    if hmac.compare_digest(str(pw), PASSWORD):
+    pw = str((request.get_json(silent=True) or {}).get("password", ""))
+    pw = pw.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    try:
+        ok = hmac.compare_digest(pw, PASSWORD)
+    except TypeError:
+        ok = False
+    if ok:
         session["ok"] = True; fails["n"] = 0
         return jsonify(ok=True)
     fails["n"] += 1
