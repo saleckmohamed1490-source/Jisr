@@ -13,9 +13,8 @@ alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
 notify.init(DATA); tv.init(DATA)
 def tv_hook(aid, cam, jpg, s): tv.push_event(cam, aid)
 alarm.HOOKS += [notify.on_alert, tv_hook, cloud.on_alert]
-_raw_pw = os.environ.get("CG_PASSWORD")
-NO_LOGIN = bool(_raw_pw) and _raw_pw.strip().lower() == "off"   # اكتب "off" في data/password.txt لإلغاء طلب كلمة المرور
-PASSWORD = None if NO_LOGIN else (_raw_pw or secrets.token_urlsafe(6)).strip()
+NO_LOGIN = True   # لا يوجد طلب كلمة مرور إطلاقًا — بطلب صريح من صاحب الجهاز
+PASSWORD = None
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 PORT = int(os.environ.get("PORT", 8080))
 PORT_HTTPS = int(os.environ.get("PORT_HTTPS", 8443))       # لرابط كاميرا الهاتف: المتصفحات (خصوصًا آيفون) تمنع الكاميرا على http عبر الشبكة المحلية

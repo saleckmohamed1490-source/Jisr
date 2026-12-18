@@ -24,10 +24,10 @@ input,select{background:#0b1220;color:var(--tx);border:1px solid #2b3a57;border-
 #login{max-width:340px;margin:12vh auto}label{display:block;margin-top:10px}#toast{position:fixed;bottom:16px;inset-inline:0;text-align:center;pointer-events:none}
 #toast span{background:#000d;padding:9px 16px;border-radius:9px;display:none}
 </style></head><body>
-<div id="login" class="card"><h2>🛡️ Vigil</h2><input id="pw" type="password" placeholder="كلمة المرور" style="width:100%">
+<div id="login" class="card" hidden><h2>🛡️ Vigil</h2><input id="pw" type="password" placeholder="كلمة المرور" style="width:100%">
 <div class="row"><button style="width:100%" onclick="login()">دخول</button></div></div>
 
-<div id="app" hidden>
+<div id="app">
 <header><h1>🛡️ <span id="brand">Vigil</span></h1><nav>
 <button id="t-cams" class="on" onclick="tab('cams')">الكاميرات</button>
 <button id="t-alerts" onclick="tab('alerts')">الإنذارات <span id="cnt"></span></button>
