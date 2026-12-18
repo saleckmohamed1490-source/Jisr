@@ -57,7 +57,7 @@ async function sendLoop(){
     if(!blob){ schedule(); return; }
     try{
       const r=await fetch("/cam/push/"+token,{method:"POST",body:blob});
-      if(r.ok){ okCount++; failCount=0; setStatus(true, "متصل بالحاسوب ✅ (أُرسلت "+okCount+" صورة)"); }
+      if(r.ok){ okCount++; failCount=0; setStatus(true, "📹 بث مباشر متصل بالحاسوب ✅"); }
       else { failCount++; setStatus(false, "رابط غير صالح أو انتهت صلاحيته"); }
     }catch(e){
       failCount++;
