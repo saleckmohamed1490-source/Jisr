@@ -38,7 +38,7 @@ video{display:none}
 const $=id=>document.getElementById(id);
 const token=new URLSearchParams(location.search).get("t")||"";
 const video=$("v"), canvas=$("cv"), ctx=canvas.getContext("2d");
-const SEND_W=640, SEND_EVERY_MS=200, QUALITY=0.6;
+const SEND_W=640, SEND_EVERY_MS=120, QUALITY=0.6;
 let sending=false, okCount=0, failCount=0;
 
 function setStatus(ok, text){
