@@ -16,6 +16,7 @@ alarm.HOOKS += [notify.on_alert, tv_hook, cloud.on_alert]
 PASSWORD = os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 PORT = int(os.environ.get("PORT", 8080))
+PORT_HTTPS = int(os.environ.get("PORT_HTTPS", 8443))       # لرابط كاميرا الهاتف: المتصفحات (خصوصًا آيفون) تمنع الكاميرا على http عبر الشبكة المحلية
 
 app = Flask(__name__, static_folder=str(BASE / "static"), static_url_path="/static")
 sk = DATA / "secret.key"
@@ -131,7 +132,7 @@ def add_phone_camera():
         cams.append({"id": secrets.token_hex(4), "name": name, "source": f"push:{token}", "enabled": False, "zones": None})
         jsave("cameras.json", cams)
     host = (discover.local_ip() or request.host.split(":")[0])
-    return jsonify(ok=True, link=f"http://{host}:{PORT}/phone?t={token}"), 201
+    return jsonify(ok=True, link=f"https://{host}:{PORT_HTTPS}/phone?t={token}"), 201
 
 
 @app.delete("/api/cameras/<cid>")
@@ -498,9 +499,20 @@ def boot():
         if c.get("enabled") and c.get("zones"): start_worker(c)
 
 
+def start_https():
+    """خادم ثانٍ بشهادة ذاتية التوقيع، لرابط كاميرا الهاتف فقط: المتصفحات (آيفون خصوصًا)
+    تمنع الوصول للكاميرا على عنوان شبكة محلية بدون https، فنحتاج https ولو بشهادة غير موثّقة
+    (يقبلها المستخدم مرة واحدة من تحذير المتصفح)."""
+    try:
+        app.run(host="0.0.0.0", port=PORT_HTTPS, threaded=True, ssl_context="adhoc")
+    except Exception as e:
+        print(f"\n⚠️ تعذّر تشغيل رابط https لكاميرا الهاتف ({e}). ثبّت الحزمة: pip install pyopenssl\n")
+
+
 if __name__ == "__main__":
     cloud.start_agent(settings, cloud_cameras)
     if not os.environ.get("CG_PASSWORD"):
         print(f"\n🔑 كلمة مرور الدخول لهذه الجلسة: {PASSWORD}\n   (ثبّتها عبر CG_PASSWORD=...)\n")
     boot()
+    threading.Thread(target=start_https, daemon=True).start()
     app.run(host=os.environ.get("HOST", "0.0.0.0"), port=PORT, threaded=True)
