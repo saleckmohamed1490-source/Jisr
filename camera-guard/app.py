@@ -13,7 +13,9 @@ alarm.OUT = DATA / "alerts"; alarm.OUT.mkdir(exist_ok=True)
 notify.init(DATA); tv.init(DATA)
 def tv_hook(aid, cam, jpg, s): tv.push_event(cam, aid)
 alarm.HOOKS += [notify.on_alert, tv_hook, cloud.on_alert]
-PASSWORD = (os.environ.get("CG_PASSWORD") or secrets.token_urlsafe(6)).strip()
+_raw_pw = os.environ.get("CG_PASSWORD")
+NO_LOGIN = bool(_raw_pw) and _raw_pw.strip().lower() == "off"   # اكتب "off" في data/password.txt لإلغاء طلب كلمة المرور
+PASSWORD = None if NO_LOGIN else (_raw_pw or secrets.token_urlsafe(6)).strip()
 ALLOW_FILES = os.environ.get("CG_ALLOW_FILES") == "1"      # للتجربة بملف فيديو فقط
 PORT = int(os.environ.get("PORT", 8080))
 PORT_HTTPS = int(os.environ.get("PORT_HTTPS", 8443))       # لرابط كاميرا الهاتف: المتصفحات (خصوصًا آيفون) تمنع الكاميرا على http عبر الشبكة المحلية
@@ -56,6 +58,8 @@ def mask(src):
 
 @app.before_request
 def guard():
+    if NO_LOGIN:
+        return
     open_paths = ("/", "/tv", "/phone", "/api/login", "/sw.js", "/manifest.webmanifest")
     if request.path in open_paths or request.path.startswith(("/static/", "/api/tv/", "/cam/push/")):
         return                                    # /api/tv/* و /cam/push/* تتحقق برمزها الخاص بنفسها
@@ -67,6 +71,9 @@ def guard():
 
 @app.post("/api/login")
 def login():
+    if NO_LOGIN:
+        session["ok"] = True
+        return jsonify(ok=True)
     if time.time() < fails["until"]:
         return jsonify(error="محاولات كثيرة، انتظر قليلًا"), 429
     pw = str((request.get_json(silent=True) or {}).get("password", "")).strip()
