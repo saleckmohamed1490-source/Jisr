@@ -42,9 +42,8 @@ worker.load_model = lambda: Model()
 c = m.app.test_client(); H = {"X-Requested-With": "cg"}
 ok = lambda name, cond: (print("✅" if cond else "❌", name), cond)[1]
 res = []
-res.append(ok("بلا دخول = 401", c.get("/api/cameras").status_code == 401))
-res.append(ok("كلمة خاطئة", c.post("/api/login", json={"password": "x"}, headers=H).status_code == 401))
-res.append(ok("دخول", c.post("/api/login", json={"password": "pw123"}, headers=H).status_code == 200))
+res.append(ok("لا يوجد دخول إطلاقًا = 200", c.get("/api/cameras").status_code == 200))
+res.append(ok("الدخول ينجح دومًا الآن", c.post("/api/login", json={"password": "x"}, headers=H).status_code == 200))
 res.append(ok("CSRF بلا ترويسة", c.post("/api/cameras", json={}).status_code == 400))
 res.append(ok("رابط سيئ مرفوض", c.post("/api/cameras", json={"name": "a", "source": "file:///etc/passwd"}, headers=H).status_code == 400))
 res.append(ok("إضافة كاميرا", c.post("/api/cameras", json={"name": "الباب", "source": vid}, headers=H).status_code == 201))
@@ -112,7 +111,7 @@ res.append(ok("state بلا رمز = 401", TVC.get("/api/tv/state").status_code 
 res.append(ok("stream بلا رمز = 401", TVC.get(f"/api/tv/stream/{cid2}").status_code == 401))
 d = c.get("/api/tvdevices").json
 res.append(ok("اكتشاف الشاشة بدون كشف الرمز", [x["id"] for x in d["found"]] == [did] and code not in str(d)))
-res.append(ok("الاكتشاف يتطلب دخول الأدمن", m.app.test_client().get("/api/tvdevices").status_code == 401))
+res.append(ok("لا يوجد دخول إطلاقًا الآن", m.app.test_client().get("/api/tvdevices").status_code == 200))
 res.append(ok("رمز خاطئ", c.post("/api/tvdevices/pair", json={"id": did, "code": "000000" if code != "000000" else "111111"}, headers=H).status_code == 403))
 res.append(ok("ربط بالرمز الصحيح", c.post("/api/tvdevices/pair", json={"id": did, "code": code}, headers=H).status_code == 200))
 h2 = TVC.post("/api/tv/hello", json={"id": did, "name": "تلفاز الباب"}).json

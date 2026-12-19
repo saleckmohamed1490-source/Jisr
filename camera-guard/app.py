@@ -142,8 +142,12 @@ def add_phone_camera():
         cams = cameras()
         cams.append({"id": secrets.token_hex(4), "name": name, "source": f"push:{token}", "enabled": False, "zones": None})
         jsave("cameras.json", cams)
-    host = (discover.local_ip() or request.host.split(":")[0])
-    return jsonify(ok=True, link=f"https://{host}:{PORT_HTTPS}/phone?t={token}"), 201
+    if request.headers.get("X-Forwarded-Proto", request.scheme) == "https":
+        link = f"https://{request.host}/phone?t={token}"   # موقع منشور: https جاهزة من المضيف نفسه
+    else:
+        host = (discover.local_ip() or request.host.split(":")[0])
+        link = f"https://{host}:{PORT_HTTPS}/phone?t={token}"
+    return jsonify(ok=True, link=link), 201
 
 
 @app.delete("/api/cameras/<cid>")
@@ -529,10 +533,9 @@ def start_https():
         print(f"\n⚠️ تعذّر تشغيل رابط https لكاميرا الهاتف ({e}). ثبّت الحزمة: pip install pyopenssl\n")
 
 
+cloud.start_agent(settings, cloud_cameras)
+boot()
+
 if __name__ == "__main__":
-    cloud.start_agent(settings, cloud_cameras)
-    if not os.environ.get("CG_PASSWORD"):
-        print(f"\n🔑 كلمة مرور الدخول لهذه الجلسة: {PASSWORD}\n   (ثبّتها عبر CG_PASSWORD=...)\n")
-    boot()
     threading.Thread(target=start_https, daemon=True).start()
     app.run(host=os.environ.get("HOST", "0.0.0.0"), port=PORT, threaded=True)
