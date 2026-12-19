@@ -220,14 +220,23 @@ def stream(cid):
 
 
 def _mjpeg(cid):
+    cam = find(cid)
+    src = str(cam["source"]) if cam else ""
     def gen():
         last = None
+        token = src[5:] if src.startswith("push:") else None
         while True:
             w = workers.get(cid)
-            if not w: return
-            if w.jpg is not None and w.jpg is not last:
-                last = w.jpg
-                yield b"--f\r\nContent-Type: image/jpeg\r\n\r\n" + last + b"\r\n"
+            if w and w.jpg is not None:
+                jpg = w.jpg
+            elif token:
+                item = pushcam.latest_jpg(token)
+                jpg = item[0] if item else None
+            else:
+                return  # كاميرا RTSP بلا بث مباشر إلا بعد الضغط على "تشغيل"
+            if jpg is not None and jpg is not last:
+                last = jpg
+                yield b"--f\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n"
             time.sleep(0.1)
     return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=f")
 
